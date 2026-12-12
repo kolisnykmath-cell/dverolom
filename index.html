@@ -545,7 +545,7 @@ body.fit .pz:not(.me) .slot{border-width:1.5px;border-radius:5px}
       <button class="go" id="create" disabled>Створити стіл</button>
       <form id="joinf" class="row2"><input id="code" maxlength="4" placeholder="Код столу" autocomplete="off" aria-label="Код столу"><button id="joinb" disabled>Зайти</button></form>
       <div id="tables"></div>
-      <p class="hint">Друг має бути в Claude, і ти маєш поділитися з ним цією сторінкою через кнопку «Поділитися» вгорі. Тоді він побачить твій стіл тут або введе код.</p>
+      <p class="hint">Скинь другу посилання на цей сайт і код столу. Друг відкриє сайт, введе код і зайде за стіл.</p>
       <div id="resumeH"></div>
     </section>
 
@@ -1262,7 +1262,7 @@ function flyAll(){if(RM()||view!=='game')return;const src=document.querySelector
       an.onfinish=()=>f.remove();setTimeout(()=>f.remove(),2500)}})}
 function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
   const le=g.log&&g.log.length?ent(g.log[g.log.length-1]):null,news=le?`<p class="news k-${le[1]||'n'}">${KI[le[1]]?`<i>${KI[le[1]]}</i> `:''}${esc(le[0])}</p>`:'';
-  if(g.ph==='lobby')return`<div class="lobby"><p class="rl">${rulesLine(RULES)}${isH&&CAN_EDIT?' Змінити правила можна у вкладці «Карти».':''}</p>${setsHTML(setsOf(g),isH?(on=>`data-a='${esc(JSON.stringify({t:'sets',on}))}'`):null)}<div class="code" aria-label="Код столу">${esc(CODE||'')}</div><p>Скажи друзям цей код. Вони побачать стіл у списку на головній або введуть код вручну. За столом до 6 гравців.</p><div class="lseats">${g.seats.map((s,i)=>`<div class="lseat">${avatar(s)}<span>${esc(s.nm)}${s.u===g.host?' · ведучий':''}${s.bot?' · бот':''}</span>${isH&&i>0?`<button data-a="${esc(JSON.stringify({t:'kickp',j:i}))}">Прибрати</button>`:''}</div>`).join('')}</div>${isH?`<div class="acts">${g.seats.length<6?`<button data-a='{"t":"addbot"}'>Додати бота</button>`:''}<button class="go" data-a='{"t":"start"}'>Почати гру${g.seats.length<2?' самому':''}</button></div>`:'<p>Чекаємо, поки ведучий почне гру…</p>'}</div>`;
+  if(g.ph==='lobby')return`<div class="lobby"><p class="rl">${rulesLine(RULES)}${isH&&CAN_EDIT?' Змінити правила можна у вкладці «Карти».':''}</p>${setsHTML(setsOf(g),isH?(on=>`data-a='${esc(JSON.stringify({t:'sets',on}))}'`):null)}<div class="code" aria-label="Код столу">${esc(CODE||'')}</div><p>Скажи друзям цей код. Вони відкриють цей сайт і введуть код. За столом до 6 гравців.</p><div class="lseats">${g.seats.map((s,i)=>`<div class="lseat">${avatar(s)}<span>${esc(s.nm)}${s.u===g.host?' · ведучий':''}${s.bot?' · бот':''}</span>${isH&&i>0?`<button data-a="${esc(JSON.stringify({t:'kickp',j:i}))}">Прибрати</button>`:''}</div>`).join('')}</div>${isH?`<div class="acts">${g.seats.length<6?`<button data-a='{"t":"addbot"}'>Додати бота</button>`:''}<button class="go" data-a='{"t":"start"}'>Почати гру${g.seats.length<2?' самому':''}</button></div>`:'<p>Чекаємо, поки ведучий почне гру…</p>'}</div>`;
   if(g.ph==='over'){const w=g.seats[g.win];return`${news}<div class="center win fx-over">${avatar(w,{mood:'happy'})}<div class="big-t">${esc(w.nm)} перемагає!</div><p>${(g.cfg||U()).wl}-й рівень здобуто. Слава, пісні й безкоштовний торт.</p>${isH?`<button class="go" data-a='{"t":"again"}'>Зіграти ще раз</button>`:''}</div>`}
   const f=g.seats[g.cur],mine=me===g.cur,nm=esc(f.nm);
   const skip=!LOCAL&&isH&&!present(f.u)?`<button data-a='{"t":"skip"}'>Пропустити хід: ${nm} немає</button>`:'';
