@@ -62,6 +62,11 @@ def main():
     # every picture the game names must exist on the site
     missing = sorted({p for p in re.findall(r'art/[A-Za-z0-9_/]+\.webp', html)
                       if not os.path.exists(os.path.join(ROOT, p))})
+    # painted avatar layers are named in a set, not as full paths
+    m = re.search(r"const AVR=new Set\(\[([^\]]*)\]\)", html)
+    if m:
+        missing += sorted(f'art/av/{n}.webp' for n in re.findall(r"'([^']+)'", m.group(1))
+                          if not os.path.exists(os.path.join(ROOT, 'art', 'av', n + '.webp')))
     if missing:
         sys.exit('BUILD FAILED: missing pictures: ' + ', '.join(missing))
     with open(OUT, 'w', encoding='utf-8') as f:
