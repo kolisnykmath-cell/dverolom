@@ -67,6 +67,20 @@ function type(p, sel, v) { const e = p.$(sel); e.value = v; e.dispatchEvent(new 
   ok(!/Чекаємо, поки ведучий почне гру/.test(tB), 'friend left the lobby after the host started');
   const cards = B.w.document.querySelectorAll('#hand [data-card]').length;
   ok(cards > 0, 'friend got a hand of ' + cards + ' cards');
+  // chat and emoji reactions travel between browsers
+  click(B, B.$('#bChat'));
+  B.$('#chi').value = 'Привіт зі столу!';
+  B.$('#chf').dispatchEvent(new B.w.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(900);
+  ok(/Привіт зі столу!/.test(A.$('#tbl').textContent), 'host sees the friend\'s chat message over the table');
+  ok(/1/.test(A.$('#chc').textContent) && !A.$('#chc').hidden, 'host gets an unread chat badge');
+  click(A, A.$('#bChat'));
+  ok(/Друг/.test(A.$('#chl').textContent) && /Привіт зі столу!/.test(A.$('#chl').textContent), 'host chat panel lists the message with the sender');
+  const ej = A.$('#hand .emos.ej button');
+  ok(!!ej, 'emoji buttons are in the hand bar');
+  if (ej) click(A, ej);
+  await wait(900);
+  ok(!!B.$('.bub.ej'), 'friend sees the host\'s emoji over the host avatar');
   // whoever's turn it is makes a move; both browsers then show the same stage
   const stage = P => (P.$('#stage') || {}).textContent || '';
   const st0 = stage(B);
