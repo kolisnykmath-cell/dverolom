@@ -12,4 +12,6 @@ document.getElementById('j').onclick=async()=>{o.textContent='підключаю
  try{T=await room.join('dv-'+document.getElementById('c').value)}catch(e){o.textContent='помилка: '+(e.uaMsg||e.message);return}
  T.onPeers(ch=>{last=ch.peers;show()});await T.presence({nm});show();o.textContent+='\nсів за '+((Date.now()-s)/1000).toFixed(1)+' с'};
 setInterval(()=>{if(T)show()},2000);
+const q=new URLSearchParams(location.search);if(q.get('c'))document.getElementById('c').value=q.get('c');
+if(q.get('auto'))setTimeout(()=>document.getElementById('j').click(),+q.get('auto'));
 </script>
