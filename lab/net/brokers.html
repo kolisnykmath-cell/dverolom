@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>brokers</title><body style="font:14px monospace;background:#111;color:#ddd"><pre id="o"></pre>
+<script src="../../web/mqtt.min.js"></script><script>
+const B=[['wss://broker.hivemq.com:8884/mqtt'],['wss://broker.emqx.io:8084/mqtt'],['wss://test.mosquitto.org:8081/mqtt'],['wss://public.cloud.shiftr.io',{username:'public',password:'public'}],['wss://broker.emqx.io:443/mqtt'],['wss://broker.hivemq.com:443/mqtt']];
+const o=document.getElementById('o');
+B.forEach(([u,x])=>{const s=Date.now();const c=mqtt.connect(u,Object.assign({connectTimeout:8000,reconnectPeriod:0},x||{}));
+ const t=setTimeout(()=>{o.textContent+=u+': TIMEOUT\n';c.end(true)},10000);
+ c.on('connect',()=>{const tp='dverolom/probe/'+Math.random();c.subscribe(tp,()=>c.publish(tp,'x'));c.on('message',()=>{clearTimeout(t);o.textContent+=u+': OK '+(Date.now()-s)+'ms\n';c.end(true)})});
+ c.on('error',e=>{o.textContent+=u+': ERR '+e.message+'\n'})});
+</script>
