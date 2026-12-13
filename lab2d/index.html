@@ -50,7 +50,7 @@ function pose(anim,p,t,opt){
 function world(st,opt){
   const W={};const B=R.bones;
   const get=n=>{if(W[n])return W[n];const b=B[n];let m;
-    if(!b.p)m=new DOMMatrix().translate(st.x,st.a.y).translate(-b.pivot[0],-b.pivot[1]);
+    if(!b.p)m=new DOMMatrix().translate(st.x,st.a.y);
     else{const par=get(b.p);const at=b.at,pv=n==='handR'&&opt.dagger?[893,606]:n==='dagger'?b.pivot:b.pivot;
       const atp=n==='dagger'?[891,636]:at;
       m=par.translate(atp[0],atp[1]).rotate((st.a[n]||0)+(b.r||0)).scale(b.s||1).translate(-pv[0],-pv[1])}
