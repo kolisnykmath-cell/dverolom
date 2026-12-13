@@ -34,7 +34,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .pill b{color:var(--gold);letter-spacing:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
 .hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:20px;align-items:center;padding:26px 0 6px}
-.hero h1{font-family:'Ruslan Display',Rubik,serif;font-weight:400;font-size:clamp(46px,8vw,86px);color:var(--gold);text-shadow:0 0 30px #ff9a3c77,0 4px 0 #5a2a0a}
+.hero>div:first-child{container-type:inline-size;min-width:0}
+.hero h1{font-family:'Ruslan Display',Rubik,serif;font-weight:400;font-size:clamp(30px,13.5cqw,86px);white-space:nowrap;color:var(--gold);text-shadow:0 0 30px #ff9a3c77,0 4px 0 #5a2a0a}
 .hero p{font-size:17px;color:var(--dim);max-width:34ch;margin:12px 0 0}
 .parade{position:relative;height:300px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 92%,#5a3417 0%,transparent 62%),linear-gradient(#1f1712,#0f0a08);border:1px solid var(--line)}
 .parade .floor{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#2b211b 0 58px,#241b16 58px 60px);border-top:2px solid #3b2e25}
@@ -47,8 +48,11 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 0}
 .panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .panel p{margin:0;color:var(--dim);font-size:15px}
-.mk{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
-.mk svg{width:110px;height:auto}
+.hpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hpick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;min-height:0;border-radius:14px;border:2px solid var(--line);background:var(--s2,#241b16);color:var(--ink,#f3e6d6);font-size:14px}
+.hpick button svg{width:100%;max-width:96px;height:auto}
+.hpick button[aria-pressed=true]{border-color:var(--gold);background:#3a2614}
+.hpick button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sw{display:flex;flex-wrap:wrap;gap:6px}
 .sw button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:3px solid transparent}
 .sw button[aria-pressed=true]{border-color:var(--gold)}
@@ -225,7 +229,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.below{grid-template-columns:minmax(0,1fr)}#log{max-height:170px}}
 @media(max-width:980px){.tbl{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;border-width:9px;border-radius:28px;padding:12px;min-height:0}.tops,.sideL,.sideR,.mid,.bot{grid-column:auto;grid-row:auto}.tops{grid-column:1/-1;flex-wrap:wrap}.sideL:empty,.sideR:empty{display:none}.mid,.bot{grid-column:1/-1}.mid{grid-template-columns:minmax(0,1fr)}.piles{grid-template-columns:repeat(4,72px);justify-content:center}.pz{max-width:none}}
 @media(max-width:720px){.parade{height:230px}.vs{font-size:22px}.fs .why{display:none}}
-@media(max-width:600px){.parade .row svg:nth-child(4){display:none}.tbl{grid-template-columns:minmax(0,1fr)}.pz.me .pa svg{width:80px}.pz.me .mini{width:58px;height:84px}.pz.me .mini svg{width:50px;height:58px}}
+@media(max-width:600px){.parade .row svg{width:24%}.tbl{grid-template-columns:minmax(0,1fr)}.pz.me .pa svg{width:80px}.pz.me .mini{width:58px;height:84px}.pz.me .mini svg{width:50px;height:58px}}
 /* v3: дубовий стіл, свічки, редактор, повний екран, анімації */
 [hidden]{display:none!important}
 .top button{min-height:38px;padding:6px 12px;font-size:14px}
@@ -526,17 +530,11 @@ body.fit .pz:not(.me) .slot{border-width:1.5px;border-radius:5px}
   <div class="cols">
     <section class="panel">
       <h2>Твій персонаж</h2>
-      <div class="mk">
-        <div id="preview"></div>
-        <div>
-          <div class="lbl">Ім’я</div>
-          <input id="nm" maxlength="16" placeholder="Наприклад, Богдан" autocomplete="off">
-        </div>
+      <div>
+        <div class="lbl">Ім’я</div>
+        <input id="nm" maxlength="16" placeholder="Твоє ім’я" autocomplete="off" aria-label="Ім’я">
       </div>
-      <div><div class="lbl">Шкіра</div><div class="sw" id="swS"></div></div>
-      <div><div class="lbl">Волосся</div><div class="sw" id="swH"></div></div>
-      <div><div class="lbl">Зачіска</div><div class="sw txt" id="swHs"></div></div>
-      <div><div class="lbl">Герой</div><div class="sw txt" id="swHr"></div></div>
+      <div><div class="lbl">Герой</div><div class="hpick" id="swHr"></div></div>
       <p class="hint">Расу, клас і спорядження персонаж отримує вже в грі, з карт.</p>
     </section>
 
@@ -1614,11 +1612,7 @@ function setsHTML(on,act){const cnt=id=>EFF.filter(c=>c.set===id).reduce((p,c)=>
   return`<div class="sets"><p class="setsh">Колоди в грі</p><div class="setl">${SETS.map(z=>{const has=on.includes(z.id),nx=has?on.filter(x=>x!==z.id):on.concat(z.id),last=has&&on.length===1;
     return`<button class="setb" aria-pressed="${has}" ${act&&!last?act(nx):'disabled'} title="${esc(z.d||'')}${last?' Потрібна хоча б одна колода.':''}"><span class="setk" aria-hidden="true">${has?'✓':''}</span><span><b>${esc(z.n)}</b><small>${cnt(z.id)} карт</small></span></button>`}).join('')}</div>${act?'':'<p class="hint">Колоди обирає ведучий.</p>'}</div>`}
 function renderHome(){
-  $('#preview').innerHTML=avatar({lk:prof.lk});
-  $('#swS').innerHTML=SK.map((c,i)=>`<button style="background:${c}" aria-label="Шкіра ${i+1}" aria-pressed="${prof.lk.s===i}" data-lk="s:${i}"></button>`).join('');
-  $('#swH').innerHTML=HC.map((c,i)=>`<button style="background:${c}" aria-label="Волосся ${i+1}" aria-pressed="${prof.lk.h===i}" data-lk="h:${i}"></button>`).join('');
-  $('#swHs').innerHTML=['Коротка','Довга','Їжачок'].map((t,i)=>`<button aria-pressed="${prof.lk.hs===i}" data-lk="hs:${i}">${t}</button>`).join('');
-  $('#swHr').innerHTML=['Пройдисвіт','Лада','Капітан','Лук’ян'].map((t,i)=>`<button aria-pressed="${(prof.lk.hr||0)===i}" data-lk="hr:${i}">${t}</button>`).join('');
+  $('#swHr').innerHTML=['Пройдисвіт','Лада','Капітан','Лук’ян'].map((t,i)=>`<button aria-pressed="${(prof.lk.hr||0)===i}" data-lk="hr:${i}">${avatar({lk:Object.assign({},prof.lk,{hr:i})},{still:1})}<span>${t}</span></button>`).join('');
   if(!locals.length)locals=[{nm:''},{nm:'Гравець 2'}];
   $('#lps').innerHTML=locals.map((p,i)=>`<div class="lp" style="margin-bottom:6px"><input data-lp="${i}" maxlength="16" value="${esc(i===0&&!p.nm?prof.nm:p.nm)}" placeholder="Гравець ${i+1}" aria-label="${p.bot?'Бот':'Гравець'} ${i+1}" ${p.bot?'readonly class="botin"':''}>${locals.length>1?`<button data-lprm="${i}" aria-label="Прибрати гравця">✕</button>`:''}</div>`).join('');
   $('#lsets').innerHTML=setsHTML(SETON,on=>`data-lset="${esc(on.join(','))}"`);
@@ -1627,7 +1621,7 @@ function renderHome(){
   const hc=store.get('dv_lasthost'),hs=hc&&store.get('dv_h_'+hc);$('#resumeH').innerHTML=hs&&hs.S&&hs.S.g.ph!=='over'&&(hs.S.g.v===4||hs.S.g.ph==='lobby')&&Date.now()-hs.t<12*3600e3?`<button data-resume="host">Повернутися за свій стіл ${esc(hc)}</button>`:'';
   $('#rulesL').innerHTML=rulesHTML(RULES);
   renderTables()}
-function parade(){const P=[{lk:{s:2,h:0,hs:2},_r:'stone',_c:'knight',eq:['horn','chain','boots','axe','lid']},{lk:{s:0,h:3,hs:1},_r:'elf',_c:'mage',eq:['robe','slipp','staff']},{lk:{s:1,h:1,hs:0},_r:'cat',_c:'archer',eq:['leath','rocket','bow']},{lk:{s:3,h:4,hs:0},_r:'gnome',_c:'alch',eq:['pot','hawaii','boots','pan','lantern']}];
+function parade(){const P=[{lk:{s:2,h:0,hs:2,hr:0},_r:'stone',_c:'knight',eq:['horn','chain','boots','axe','lid']},{lk:{hr:1},_r:'elf',_c:'mage',eq:['wizhat','staff']},{lk:{hr:3},_r:'cat',_c:'archer',eq:['hood','bow']},{lk:{hr:2},_r:'gnome',_c:'alch',eq:['pot','pan','lantern']}];
   $('#parade').innerHTML=P.map(p=>avatar(Object.assign({},p,{eq:p.eq.map(idOf)}))).join('');$('#pdoor').innerHTML=DOOR;
   if(/[?&]kit\b/.test(location.search)){const T=[[[],'none'],[['horn','plate','rocket','axe','tower'],'none'],[['wizhat','robe','boots','club'],'none'],[['feath','leath','slipp','sword','buckl'],'none'],[['ram','chain','spring','hammer','lantern'],'none'],[['crown','scale','boots','spear'],'none'],[['hood','hawaii','slipp','bow'],'none'],[['goggle','apron','rocket','pan','book'],'none'],[['pot','cauld','spring','rapier','grim'],'none'],[['halb','plate'],'none'],[['mace','lid'],'none'],[['dagger','tower','crown'],'none'],[[],'mage'],[[],'knight']];
     const g=document.createElement('div');g.style.cssText='position:fixed;inset:0;z-index:999;background:#1b1410;display:flex;flex-wrap:wrap;gap:4px;padding:8px;overflow:auto';
