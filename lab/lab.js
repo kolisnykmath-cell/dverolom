@@ -48,7 +48,7 @@ class Doll{
     const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(off,0,0)}
 }
 (async()=>{
-  const [rig,anims]=await Promise.all([fetch('rig.json?v=1797171800').then(r=>r.json()),fetch('anims.json?v=1797171800').then(r=>r.json())]);
+  const [rig,anims]=await Promise.all([fetch('rig.json?v=1797172900').then(r=>r.json()),fetch('anims.json?v=1797172900').then(r=>r.json())]);
   const SLOTS=[['body','Одяг'],['head','Голова'],['weapon','Права рука'],['off','Ліва рука'],['feet','Взуття'],['back','Спина']];
   const kindOf={body:['body'],head:['head'],weapon:['weapon'],off:['shield','held'],feet:['feet'],back:['back']};
   const start=[{race:'human',eq:{body:'leath',weapon:'sword',off:'lid',feet:'boots'}},{race:'gnome',eq:{body:'hawaii',weapon:'pan',off:'lantern',head:'pot'}}];
