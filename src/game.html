@@ -904,13 +904,16 @@ const KITK='pot horn ram feath hood goggle wizhat crown leath cauld apron chain 
 const KIT=Object.fromEntries(KITK.map((k,i)=>[k,i+1]));
 const KITH=[[100,149,21,1.26],[161,39,151,1.25],[157,44,156,1.22],[64,145,-7,1.18],[44,94,-69,1.03],[158,43,157,1.14],[68,143,-14,1.08],[54,149,-19,1.32],[54,144,-25,1.38],[99,137,23,1.1],[99,141,20,1.2],[104,91,-26,1.62],[74,87,-13,1.53],[91,128,9,1.91],[42,154,-22,1.35],[52,148,-24,1.36],[99,130,15,1.85]];
 const KITOS=[.9,.97,1.22,.8,.8,.83],KITDEF={mage:'wizhat',archer:'hood',alch:'goggle',bard:'feath'};
+/* Раси з власною основою (голова, тіло, ноги). Поки речей для раси немає: тіло й ноги беремо з пройдисвіта, шолом накладаємо вирізаним шаром oh. */
+const KITR=new Set(['elf','gnome','cat','stone']);
 function avatarK(s,o,c,q,mood){
-  const n=x=>x&&KIT[x.k]||0,L=x=>`<image href="art/kit/${x}.webp" width="1122" height="1402"/>`;
+  const n=x=>x&&KIT[x.k]||0,L=x=>`<image href="art/kit/${x}.webp" width="1122" height="1402"/>`,rc=raceOf(s),rr=KITR.has(rc)?rc+'_':'';
   let hd=n(q.h)||KIT[KITDEF[c]]||0,bd=n(q.b)||(c==='knight'?KIT.chain:0),ft=n(q.f),r=n(q.w),l=n(q.o);
   if(hd>8)hd=0;if(bd<9||bd>16)bd=0;if(ft<17||ft>20)ft=0;if(r<21||r>37)r=0;if(l<38||l>43)l=0;if(r>31)l=0;
-  let k=L('b'+bd)+L('h'+hd)+L('f'+ft);
-  if(r){const [x,y,a,sc]=KITH[r-21];k+=`<g transform="translate(933 630)"><g class="wpn"><g transform="rotate(${a}) scale(${sc})"><image href="art/kit/${r}.webp" x="${(4-x*3.03).toFixed(1)}" y="${(-9-y*3.03).toFixed(1)}" width="604" height="592"/></g></g></g><g clip-path="url(#kitfr)">${L('b'+bd)}</g>`}
-  if(l){k+=`<g transform="translate(206 ${l===41?1024:896}) rotate(-9.17) scale(${KITOS[l-38]})"><image href="art/kit/${l}.webp" x="-302" y="-296" width="604" height="592"/></g>`;if(l===41)k+=`<g clip-path="url(#kitfl)">${L('b'+bd)}</g>`}
+  const bL=bd?'b'+bd:rr+'b0';
+  let k=L(bL)+(rr?L(rr+'h0')+(hd?L('oh'+hd):''):L('h'+hd))+L(ft?'f'+ft:rr+'f0');
+  if(r){const [x,y,a,sc]=KITH[r-21];k+=`<g transform="translate(933 630)"><g class="wpn"><g transform="rotate(${a}) scale(${sc})"><image href="art/kit/${r}.webp" x="${(4-x*3.03).toFixed(1)}" y="${(-9-y*3.03).toFixed(1)}" width="604" height="592"/></g></g></g><g clip-path="url(#kitfr)">${L(bL)}</g>`}
+  if(l){k+=`<g transform="translate(206 ${l===41?1024:896}) rotate(-9.17) scale(${KITOS[l-38]})"><image href="art/kit/${l}.webp" x="-302" y="-296" width="604" height="592"/></g>`;if(l===41)k+=`<g clip-path="url(#kitfl)">${L(bL)}</g>`}
   let h=`<ellipse cx="60" cy="163" rx="30" ry="5" fill="#000" opacity=".35"/><g transform="translate(-5.9 5.3) scale(.115)">${k}</g>`;
   if(mood==='dead')h+=`<ellipse cx="60" cy="1" rx="16" ry="4" fill="none" stroke="#ffe36b" stroke-width="2.5"/>`;
   return`<svg class="av av-k${mood==='dead'?' av-dead':''}${o.cls?' '+o.cls:''}" viewBox="${o.vb||'0 -14 120 184'}" aria-hidden="true"><g opacity="${mood==='dead'?.55:1}"><g class="${o.still?'':'bob'}">${h}</g></g></svg>`}
@@ -1598,8 +1601,8 @@ function parade(){const P=[{lk:{s:2,h:0,hs:2},_r:'stone',_c:'knight',eq:['horn',
   $('#parade').innerHTML=P.map(p=>avatar(Object.assign({},p,{eq:p.eq.map(idOf)}))).join('');$('#pdoor').innerHTML=DOOR;
   if(/[?&]kit\b/.test(location.search)){const T=[[[],'none'],[['horn','plate','rocket','axe','tower'],'none'],[['wizhat','robe','boots','club'],'none'],[['feath','leath','slipp','sword','buckl'],'none'],[['ram','chain','spring','hammer','lantern'],'none'],[['crown','scale','boots','spear'],'none'],[['hood','hawaii','slipp','bow'],'none'],[['goggle','apron','rocket','pan','book'],'none'],[['pot','cauld','spring','rapier','grim'],'none'],[['halb','plate'],'none'],[['mace','lid'],'none'],[['dagger','tower','crown'],'none'],[[],'mage'],[[],'knight']];
     const g=document.createElement('div');g.style.cssText='position:fixed;inset:0;z-index:999;background:#1b1410;display:flex;flex-wrap:wrap;gap:4px;padding:8px;overflow:auto';
-    g.innerHTML=T.map(([e,c],i)=>`<div style="width:150px;text-align:center;color:#ccc;font:11px sans-serif">${avatar({_r:'elf',_c:c,eq:e.map(idOf),dead:i===13},{still:1})}<div>${e.join(' ')||c}</div></div>`).join('');
-    g.querySelectorAll('svg').forEach(v=>v.style.width='150px');document.body.appendChild(g)}}
+    g.innerHTML=['human','elf','gnome','cat','stone'].map(rc=>T.slice(0,10).map(([e,c],i)=>`<div style="width:118px;text-align:center;color:#ccc;font:10px sans-serif">${avatar({_r:rc,_c:c,eq:e.map(idOf)},{still:1})}<div>${rc} ${e.join(' ')||c}</div></div>`).join('')).join('');
+    g.querySelectorAll('svg').forEach(v=>v.style.width='118px');document.body.appendChild(g)}}
 function startLocal(resume){LOCAL=true;HOST=false;CODE=null;T=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(resume){S=resume}else{const names=locals.map((p,i)=>clean(i===0?(p.nm||prof.nm):p.nm)||`Гравець ${i+1}`);
     S={g:{v:3,ph:'lobby',sets:SETON.slice(),seats:names.map((n,i)=>Object.assign({u:locals[i].bot?'bot'+i:'L'+i,nm:n,lk:i===0?prof.lk:{s:rnd(5),h:rnd(7),hs:rnd(3)}},locals[i].bot?{bot:1}:{})),log:[],ev:{i:0},ack:{},rv:0}};A(0,{t:'start'})}
