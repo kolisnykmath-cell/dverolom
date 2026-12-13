@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дверолом — майстерня персонажа (прототип)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16110e;--s1:#211a15;--s2:#2d241d;--line:#4b3c31;--ink:#f5e9d4;--dim:#bda98d;--fire:#ff9a3c;--gold:#ffcf5e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 520px at 50% -8%,#3d2816 0%,transparent 62%),repeating-linear-gradient(0deg,#16110e 0 46px,#1a1411 46px 48px),var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:'Ruslan Display',Rubik,serif;font-weight:400;color:var(--gold);font-size:clamp(32px,5vw,50px);margin:0;text-shadow:0 0 24px #ff9a3c66}
+.lead{color:var(--dim);max-width:68ch;margin:8px 0 22px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.st{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:1fr;gap:10px}
+canvas{width:100%;aspect-ratio:628/930;max-height:520px;display:block;border-radius:12px;background:radial-gradient(60% 50% at 50% 40%,#3a2a1d,#1b1410 80%)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+label span{display:block;font-size:13px;color:var(--dim)}
+select{width:100%;min-height:40px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:600 15px Rubik,sans-serif;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.main{background:linear-gradient(#ffb35a,#e7802c);color:#2a1606;border-color:#ffb35a}
+.bn{font-size:14px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.bn input{width:18px;height:18px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.duel{margin:18px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><main>
+<h1>Майстерня персонажа</h1>
+<p class="lead">Прототип нового способу малювати героїв. Це ще не гра. Тіло розрізане на частини, що крутяться в суглобах. Зброя лежить між долонею і пальцями, тож її справді тримають. Одяг, зброю і рухи описують файли даних, а не код.</p>
+<div class="row">
+ <section class="st" aria-label="Перший персонаж"><canvas aria-label="Персонаж 1"></canvas>
+  <div class="btns"><button class="main" data-a="attack">Удар</button><button data-a="hit">Отримати удар</button><button data-a="cheer">Радіти</button></div>
+  <div class="ctl"></div><label class="bn"><input type="checkbox">Показати кістки</label></section>
+ <section class="st" aria-label="Другий персонаж"><canvas aria-label="Персонаж 2"></canvas>
+  <div class="btns"><button class="main" data-a="attack">Удар</button><button data-a="hit">Отримати удар</button><button data-a="cheer">Радіти</button></div>
+  <div class="ctl"></div><label class="bn"><input type="checkbox">Показати кістки</label></section>
+</div>
+<div class="duel"><button class="main" id="duel">Перший б’є другого</button><span>Тут дві раси з повного набору картинок, нарізані автоматично. Решту рас ріжемо так само.</span></div>
+</main><script src="lab.js"></script></body></html>
