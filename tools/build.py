@@ -76,9 +76,9 @@ def main():
         missing += sorted(f'art/av/{n}.webp' for n in re.findall(r"'([^']+)'", m.group(1))
                           if not os.path.exists(os.path.join(ROOT, 'art', 'av', n + '.webp')))
     # wardrobe kit layers and hand items
-    RACES=('elf','gnome','cat','stone');CLS=('knight','mage','archer','bard','alch')
+    RACES=('elf','gnome','cat','stone');CLS=('knight','mage','archer','bard','alch');HER=('lada','captain','reader')
     RACEK=['b0','h0','f0']+[f'h{i}' for i in range(1,9)]+[f'b{i}' for i in range(9,17)]+[f'f{i}' for i in range(17,21)]+[f'class_{c}' for c in CLS]+[f'mood_{m}' for m in ('happy','fierce','scared','dead')]+[f'mh{i}' for i in (1,2,3,4,7,8)]+['pose_cheer','pose_down']
-    for n in ['b0']+[f'b{i}' for i in range(9,17)]+[f'h{i}' for i in range(9)]+['f0']+[f'f{i}' for i in range(17,21)]+[str(i) for i in range(21,44)]+[f'human_class_{c}' for c in CLS]+[f'{r}_{k}' for r in RACES for k in RACEK]:
+    for n in ['b0']+[f'b{i}' for i in range(9,17)]+[f'h{i}' for i in range(9)]+['f0']+[f'f{i}' for i in range(17,21)]+[str(i) for i in range(21,44)]+[f'human_class_{c}' for c in CLS]+[f'{h}_h' for h in HER]+[f'{h}_{r}_{k}' for h in HER for r in RACES for k in 'bfh']+[f'{r}_{k}' for r in RACES for k in RACEK]:
         if not os.path.exists(os.path.join(ROOT, 'art', 'kit', n + '.webp')):
             missing.append(f'art/kit/{n}.webp')
     if missing:
