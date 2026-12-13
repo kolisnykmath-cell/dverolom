@@ -906,20 +906,29 @@ const KITH=[[100,149,21,1.26],[161,39,151,1.25],[157,44,156,1.22],[64,145,-7,1.1
 const KITOS=[.9,.97,1.22,.8,.8,.83],KITDEF={mage:'wizhat',archer:'hood',alch:'goggle',bard:'feath'};
 /* Раси з власною основою (голова, тіло, ноги). Поки речей для раси немає: тіло й ноги беремо з пройдисвіта, шолом накладаємо вирізаним шаром oh. */
 const KITR=new Set(['elf','gnome','cat','stone']);
+const MOODBB={elf:[306,190,448,450],gnome:[314,182,440,454],cat:[316,186,470,446],stone:[310,186,446,462]},KITCL=new Set(['knight','mage','archer','bard','alch']);
 function avatarK(s,o,c,q,mood){
   const n=x=>x&&KIT[x.k]||0,L=x=>`<image href="art/kit/${x}.webp" width="1122" height="1402"/>`,rc=raceOf(s),rr=KITR.has(rc)?rc+'_':'';
   let hd=n(q.h)||KIT[KITDEF[c]]||0,bd=n(q.b)||(c==='knight'?KIT.chain:0),ft=n(q.f),r=n(q.w),l=n(q.o);
   if(hd>8)hd=0;if(bd<9||bd>16)bd=0;if(ft<17||ft>20)ft=0;if(r<21||r>37)r=0;if(l<38||l>43)l=0;if(r>31)l=0;
-  const bL=bd?'b'+bd:rr+'b0';
-  let k=L(bL)+(rr?L(rr+'h0')+(hd?L('oh'+hd):''):L('h'+hd))+L(ft?'f'+ft:rr+'f0');
-  if(r){const [x,y,a,sc]=KITH[r-21];k+=`<g transform="translate(933 630)"><g class="wpn"><g transform="rotate(${a}) scale(${sc})"><image href="art/kit/${r}.webp" x="${(4-x*3.03).toFixed(1)}" y="${(-9-y*3.03).toFixed(1)}" width="604" height="592"/></g></g></g><g clip-path="url(#kitfr)">${L(bL)}</g>`}
-  if(l){k+=`<g transform="translate(206 ${l===41?1024:896}) rotate(-9.17) scale(${KITOS[l-38]})"><image href="art/kit/${l}.webp" x="-302" y="-296" width="604" height="592"/></g>`;if(l===41)k+=`<g clip-path="url(#kitfl)">${L(bL)}</g>`}
-  let h=`<ellipse cx="60" cy="163" rx="30" ry="5" fill="#000" opacity=".35"/><g transform="translate(-5.9 5.3) scale(.115)">${k}</g>`;
-  if(mood==='dead')h+=`<ellipse cx="60" cy="1" rx="16" ry="4" fill="none" stroke="#ffe36b" stroke-width="2.5"/>`;
-  return`<svg class="av av-k${mood==='dead'?' av-dead':''}${o.cls?' '+o.cls:''}" viewBox="${o.vb||'0 -14 120 184'}" aria-hidden="true"><g opacity="${mood==='dead'?.55:1}"><g class="${o.still?'':'bob'}">${h}</g></g></svg>`}
+  const pose=rr&&(mood==='dead'?'down':mood==='win'?'cheer':'');
+  let k;
+  if(pose)k=L(rr+'pose_'+pose);
+  else{
+    const bL=rr+(bd?'b'+bd:'b0'),mb=MOODBB[rc];
+    k=(KITCL.has(c)?L((rr||'human_')+'class_'+c):'')+L(bL)+L(rr+'h'+hd);
+    if(rr&&mood!=='ok'&&hd!==5&&hd!==6){const m=mood==='win'?'happy':mood;k+=`<image href="art/kit/${rr}mood_${m}.webp" x="${mb[0]}" y="${mb[1]}" width="${mb[2]}" height="${mb[3]}"/>`;if(hd&&hd!==5&&hd!==6)k+=L(rr+'mh'+hd)}
+    k+=L(rr+'f'+ft);
+    if(r){const [x,y,a,sc]=KITH[r-21];k+=`<g transform="translate(933 630)"><g class="wpn"><g transform="rotate(${a}) scale(${sc})"><image href="art/kit/${r}.webp" x="${(4-x*3.03).toFixed(1)}" y="${(-9-y*3.03).toFixed(1)}" width="604" height="592"/></g></g></g><g clip-path="url(#kitfr)">${L(bL)}</g>`}
+    if(l){k+=`<g transform="translate(206 ${l===41?1024:896}) rotate(-9.17) scale(${KITOS[l-38]})"><image href="art/kit/${l}.webp" x="-302" y="-296" width="604" height="592"/></g>`;if(l===41)k+=`<g clip-path="url(#kitfl)">${L(bL)}</g>`}
+  }
+  let h=`<ellipse cx="60" cy="163" rx="${pose==='down'?44:30}" ry="5" fill="#000" opacity=".35"/><g transform="translate(-5.9 5.3) scale(.115)">${k}</g>`;
+  if(mood==='dead'&&!pose)h+=`<ellipse cx="60" cy="1" rx="16" ry="4" fill="none" stroke="#ffe36b" stroke-width="2.5"/>`;
+  return`<svg class="av av-k${mood==='dead'?' av-dead':''}${o.cls?' '+o.cls:''}" viewBox="${o.vb||'0 -14 120 184'}" aria-hidden="true"><g opacity="${mood==='dead'?(pose?.75:.55):1}"><g class="${o.still||pose?'':'bob'}">${h}</g></g></svg>`}
 function avatar(s,o={}){
   const r=raceOf(s),c=clsOf(s),lk=s.lk||{s:1,h:1,hs:0},q=slots(s);
   if(!o.old)return avatarK(s,o,c,q,s.dead?'dead':(o.mood||'ok'));
+  if(o.mood==='win')o={...o,mood:'happy'};
   if(AVR.has('race_'+r))return avatarR(s,o,r,c,q,s.dead?'dead':(o.mood||'ok'));
   const skin=r==='elf'?'#f6dfca':r==='orc'?'#7ba557':r==='cat'?'#e39a4b':r==='stone'?'#9ea3a8':(SK[lk.s]||SK[1]);
   const hair=HC[lk.h]||HC[1],tun={none:'#8f7655',knight:'#a23a2a',mage:'#45509c',archer:'#4f7a3a',alch:'#74507a',bard:'#b5832f'}[c]||'#8f7655';
@@ -1223,7 +1232,7 @@ function show(v){if(v!==view){REV=[];REVon=false;const r=$('#rev');if(r){r.hidde
   $('#where').innerHTML=v!=='game'?'':LOCAL?'На одному пристрої':`Стіл <b>${esc(CODE)}</b>${HOST?' · ти ведучий':''}`;window.scrollTo(0,0);if(v==='home')renderHome();if(v==='ed')renderEd();if(v==='game')render();fit()}
 const present=u=>LOCAL||u===ME||isBotU(u)||peers.some(p=>p.presence&&p.presence.uid===u);
 function fxc(i){return anim&&Date.now()-anim.t0<2000&&anim.s===i?'fx-'+anim.k:''}
-function moodOf(i){const g=G;if(g.ph==='over')return i===g.win?'happy':'ok';if(anim&&Date.now()-anim.t0<2400&&anim.s===i){if(anim.k==='win'||anim.k==='lvl')return'happy';if(anim.k==='hurt'||anim.k==='curse')return'scared'}
+function moodOf(i){const g=G;if(g.ph==='over')return i===g.win?'win':'ok';if(anim&&Date.now()-anim.t0<2400&&anim.s===i){if(anim.k==='win'||anim.k==='lvl')return'happy';if(anim.k==='hurt'||anim.k==='curse')return'scared'}
   if(g.ph==='play'&&g.st==='fight'&&g.cb&&(i===g.cur||i===g.cb.h))return canWin(g)?'fierce':'scared';return'ok'}
 const rdyAt=()=>(LOCAL||HOST)?(S.rdyAt||0):rdyLocal;
 const SLOTL={rc:'Раса',cc:'Клас',h:'Голова',b:'Тіло',f:'Ноги',w:'Рука',o:'Друга рука'};
@@ -1281,7 +1290,7 @@ function flyAll(){if(RM()||view!=='game')return;const src=document.querySelector
 function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
   const le=g.log&&g.log.length?ent(g.log[g.log.length-1]):null,news=le?`<p class="news k-${le[1]||'n'}">${KI[le[1]]?`<i>${KI[le[1]]}</i> `:''}${esc(le[0])}</p>`:'';
   if(g.ph==='lobby')return`<div class="lobby"><p class="rl">${rulesLine(RULES)}${isH&&CAN_EDIT?' Змінити правила можна у вкладці «Карти».':''}</p>${setsHTML(setsOf(g),isH?(on=>`data-a='${esc(JSON.stringify({t:'sets',on}))}'`):null)}<div class="code" aria-label="Код столу">${esc(CODE||'')}</div><p>Скажи друзям цей код. Вони побачать стіл у списку на головній або введуть код вручну. За столом до 6 гравців.</p><div class="lseats">${g.seats.map((s,i)=>`<div class="lseat">${avatar(s)}<span>${esc(s.nm)}${s.u===g.host?' · ведучий':''}${s.bot?' · бот':''}</span>${isH&&i>0?`<button data-a="${esc(JSON.stringify({t:'kickp',j:i}))}">Прибрати</button>`:''}</div>`).join('')}</div>${isH?`<div class="acts">${g.seats.length<6?`<button data-a='{"t":"addbot"}'>Додати бота</button>`:''}<button class="go" data-a='{"t":"start"}'>Почати гру${g.seats.length<2?' самому':''}</button></div>`:'<p>Чекаємо, поки ведучий почне гру…</p>'}</div>`;
-  if(g.ph==='over'){const w=g.seats[g.win];return`${news}<div class="center win fx-over">${avatar(w,{mood:'happy'})}<div class="big-t">${esc(w.nm)} перемагає!</div><p>${(g.cfg||U()).wl}-й рівень здобуто. Слава, пісні й безкоштовний торт.</p>${isH?`<button class="go" data-a='{"t":"again"}'>Зіграти ще раз</button>`:''}</div>`}
+  if(g.ph==='over'){const w=g.seats[g.win];return`${news}<div class="center win fx-over">${avatar(w,{mood:'win'})}<div class="big-t">${esc(w.nm)} перемагає!</div><p>${(g.cfg||U()).wl}-й рівень здобуто. Слава, пісні й безкоштовний торт.</p>${isH?`<button class="go" data-a='{"t":"again"}'>Зіграти ще раз</button>`:''}</div>`}
   const f=g.seats[g.cur],mine=me===g.cur,nm=esc(f.nm);
   const skip=!LOCAL&&isH&&!present(f.u)?`<button data-a='{"t":"skip"}'>Пропустити хід: ${nm} немає</button>`:'';
   if(g.st==='start')return`${news}<div class="center">${DOOR}<div class="big-t">${mine?'Твій хід. Відчиняй двері!':`Хід гравця ${nm}`}</div><div class="acts">${mine?`<button class="go" data-a='{"t":"kick"}'>Відчинити двері</button>`:''}${skip}</div></div>`;
@@ -1601,7 +1610,8 @@ function parade(){const P=[{lk:{s:2,h:0,hs:2},_r:'stone',_c:'knight',eq:['horn',
   $('#parade').innerHTML=P.map(p=>avatar(Object.assign({},p,{eq:p.eq.map(idOf)}))).join('');$('#pdoor').innerHTML=DOOR;
   if(/[?&]kit\b/.test(location.search)){const T=[[[],'none'],[['horn','plate','rocket','axe','tower'],'none'],[['wizhat','robe','boots','club'],'none'],[['feath','leath','slipp','sword','buckl'],'none'],[['ram','chain','spring','hammer','lantern'],'none'],[['crown','scale','boots','spear'],'none'],[['hood','hawaii','slipp','bow'],'none'],[['goggle','apron','rocket','pan','book'],'none'],[['pot','cauld','spring','rapier','grim'],'none'],[['halb','plate'],'none'],[['mace','lid'],'none'],[['dagger','tower','crown'],'none'],[[],'mage'],[[],'knight']];
     const g=document.createElement('div');g.style.cssText='position:fixed;inset:0;z-index:999;background:#1b1410;display:flex;flex-wrap:wrap;gap:4px;padding:8px;overflow:auto';
-    g.innerHTML=['human','elf','gnome','cat','stone'].map(rc=>T.slice(0,10).map(([e,c],i)=>`<div style="width:118px;text-align:center;color:#ccc;font:10px sans-serif">${avatar({_r:rc,_c:c,eq:e.map(idOf)},{still:1})}<div>${rc} ${e.join(' ')||c}</div></div>`).join('')).join('');
+    const X=[...T.slice(0,10).map(([e,c])=>[e,c,'ok']),...['knight','mage','archer','bard','alch'].map(c=>[[],c,'ok']),...['happy','fierce','scared','dead','win'].map(m=>[m==='fierce'?['horn','sword']:[],'none',m])];
+    g.innerHTML=['human','elf','gnome','cat','stone'].map(rc=>X.map(([e,c,m])=>`<div style="width:118px;text-align:center;color:#ccc;font:10px sans-serif">${avatar({_r:rc,_c:c,eq:e.map(idOf),dead:m==='dead'},{still:1,mood:m})}<div>${rc} ${e.join(' ')||(c!=='none'?c:'')} ${m!=='ok'?m:''}</div></div>`).join('')).join('');
     g.querySelectorAll('svg').forEach(v=>v.style.width='118px');document.body.appendChild(g)}}
 function startLocal(resume){LOCAL=true;HOST=false;CODE=null;T=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(resume){S=resume}else{const names=locals.map((p,i)=>clean(i===0?(p.nm||prof.nm):p.nm)||`Гравець ${i+1}`);
