@@ -3,6 +3,7 @@
    частини-картинки, порядок шарів і анімації з JSON (rig.json, anims.json). */
 const VIEW=[70,80,698,1010];               // що з шаблону 768×1024 показувати
 const IMG=new Map();
+const FREEZE=(q=>q&&[q.split('@')[0],+q.split('@')[1]||0])(new URLSearchParams(location.search).get('pose'));
 function img(n){if(!n)return null;let i=IMG.get(n);if(!i){i=new Image();i.src='parts/'+n+'.webp';i.decode?.().catch(()=>{});IMG.set(n,i)}return i}
 const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
 function track(keys,t){
@@ -13,6 +14,7 @@ class Doll{
   constructor(cv,rig,anims,race,eq){this.cv=cv;this.R=rig;this.A=anims;this.race=race;this.eq=eq;this.mood='ok';this.anim=null;this.t0=performance.now()/1000;this.bones=false;this.off=document.createElement('canvas')}
   play(name){this.anim={name,t0:performance.now()/1000};const a=this.A[name];return a}
   pose(now){
+    if(FREEZE){const [n,t]=FREEZE;this.anim={name:n,t0:now-t};this.t0=now}
     const p={'root.dx':0,'root.dy':0,'root.rot':0,'head.rot':0,'head.dy':0,'armL.rot':0,'armR.rot':0,flash:0};let mood=this.mood;
     const idle=this.A.idle,ti=(now-this.t0)%idle.dur;
     for(const [k,keys] of Object.entries(idle.tracks))p[k]+=track(keys,ti);
@@ -25,8 +27,8 @@ class Doll{
     const off=this.off;if(off.width!==cv.width){off.width=cv.width;off.height=cv.height}
     const c=off.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,off.width,off.height);
     const R=this.R,P=R.parts,pv=R.pivots,rc=R.races[this.race],I=R.items,[p,mood]=this.pose(now);
-    const s=off.width/(VIEW[2]-VIEW[0]);
-    const base=new DOMMatrix().scale(s,s).translate(-VIEW[0],-VIEW[1]);
+    const vw=VIEW[2]-VIEW[0],vh=VIEW[3]-VIEW[1],s=Math.min(off.width/vw,off.height/vh);
+    const base=new DOMMatrix().translate((off.width-vw*s)/2,(off.height-vh*s)/2).scale(s,s).translate(-VIEW[0],-VIEW[1]);
     const sc=R.raceScale[this.race];if(sc)base.translateSelf(384,1000).scaleSelf(sc[0],sc[1]).translateSelf(-384,-1000);
     const about=(m,[x,y],r,dx=0,dy=0)=>m.translate(x+dx,y+dy).rotate(r*180/Math.PI).translate(-x,-y);
     const root=about(base,pv.hip,p['root.rot'],p['root.dx'],p['root.dy']);
