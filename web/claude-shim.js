@@ -24,7 +24,12 @@
   var RTC_WAIT = 6000;      // скільки чекати прямого з'єднання до запасного каналу
   var RELAY_WAIT = 12000;   // скільки чекати відповіді вузла через запасний канал
   var HB = 8000, DEAD = 30000;
-  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  // перший працює через звичайний порт 443, тож проходить і там, де інші порти закриті
+  var BROKERS = [
+    ['wss://public.cloud.shiftr.io', { username: 'public', password: 'public' }],
+    ['wss://broker.hivemq.com:8884/mqtt'],
+    ['wss://broker.emqx.io:8084/mqtt']
+  ];
   var Peer = window.Peer || (window.peerjs && window.peerjs.Peer);
 
   var MSG_NET = 'Не вдалося зв’язатися з сервером гри. Перевір інтернет і спробуй ще раз.';
@@ -46,12 +51,13 @@
     });
     return mqttP;
   }
-  function brokerConnect(M, url, will) {
+  function brokerConnect(M, b, will) {
     return new Promise(function (res, rej) {
-      var c;
+      var c, o = { clientId: 'dv' + Math.random().toString(36).slice(2, 12), clean: true,
+        connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 20, will: will };
+      if (b[1]) for (var k in b[1]) o[k] = b[1][k];
       try {
-        c = M.connect(url, { clientId: 'dv' + Math.random().toString(36).slice(2, 12), clean: true,
-          connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 20, will: will });
+        c = M.connect(b[0], o);
       } catch (e) { return rej(e); }
       var t = setTimeout(function () { endC(c); rej(new Error('broker timeout')); }, 9000);
       c.once('connect', function () { clearTimeout(t); res(c); });

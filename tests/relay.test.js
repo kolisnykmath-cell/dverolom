@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const FakePeer = require('./fakepeer'), FakeMqtt = require('./fakemqtt');
 const shim = fs.readFileSync(path.join(__dirname, '..', 'web', 'claude-shim.js'), 'utf8')
   .replace('var RTC_WAIT = 6000', 'var RTC_WAIT = 300').replace('var HB = 8000, DEAD = 30000', 'var HB = 200, DEAD = 900');
-FakeMqtt.setup(['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt']);
+FakeMqtt.setup(['wss://public.cloud.shiftr.io', 'wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt']);
 FakeMqtt.down.add('wss://broker.hivemq.com:8884/mqtt'); // one broker unreachable
 function page() {
   const win = { Peer: FakePeer, setTimeout, clearTimeout, setInterval, clearInterval, console, Promise, DVEROLOM_NET: { mqtt: FakeMqtt } };
