@@ -1,6 +1,6 @@
 /* Дверолом: офлайн-кеш. Сторінка береться з мережі (щоб оновлення
    приходили одразу), а без інтернету — з кешу. Картинки — з кешу. */
-const VERSION = 'b6cf23d7e7';
+const VERSION = 'ca2d8dd867';
 const CACHE = 'dverolom-' + VERSION;
 const CORE = ['./', 'index.html', 'web/peerjs.min.js', 'web/claude-shim.js'];
 

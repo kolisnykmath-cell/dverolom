@@ -38,13 +38,16 @@
 
   /* ---------- запасний канал (MQTT через WebSocket) ---------- */
   var mqttP = null;
+  // шлях до бібліотеки рахуємо від самого адаптера, а не від сторінки
+  var HERE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
+  var MQTT_SRC = HERE ? HERE.replace(/[^\/]*$/, '') + 'mqtt.min.js?v=5.17.0' : 'web/mqtt.min.js?v=5.17.0';
   function loadMqtt(opts) {
     if (opts && opts.mqtt) return Promise.resolve(opts.mqtt);
     if (window.mqtt) return Promise.resolve(window.mqtt);
     if (mqttP) return mqttP;
     mqttP = new Promise(function (res, rej) {
       var sc = document.createElement('script');
-      sc.src = 'web/mqtt.min.js?v=5.17.0';
+      sc.src = MQTT_SRC;
       sc.onload = function () { if (window.mqtt) res(window.mqtt); else { mqttP = null; rej(new Error('mqtt')); } };
       sc.onerror = function () { mqttP = null; rej(new Error('mqtt load')); };
       document.head.appendChild(sc);
