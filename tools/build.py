@@ -72,6 +72,10 @@ def main():
     if m:
         missing += sorted(f'art/av/{n}.webp' for n in re.findall(r"'([^']+)'", m.group(1))
                           if not os.path.exists(os.path.join(ROOT, 'art', 'av', n + '.webp')))
+    # wardrobe kit layers and hand items
+    for n in ['b0']+[f'b{i}' for i in range(9,17)]+[f'h{i}' for i in range(9)]+['f0']+[f'f{i}' for i in range(17,21)]+[str(i) for i in range(21,44)]:
+        if not os.path.exists(os.path.join(ROOT, 'art', 'kit', n + '.webp')):
+            missing.append(f'art/kit/{n}.webp')
     if missing:
         sys.exit('BUILD FAILED: missing pictures: ' + ', '.join(missing))
     with open(OUT, 'w', encoding='utf-8') as f:
