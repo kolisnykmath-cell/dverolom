@@ -45,6 +45,9 @@ PATCHES = [
      'Скинь другу посилання на цей сайт і код столу. Друг відкриє сайт, введе код і зайде за стіл.', 1),
     ('Вони побачать стіл у списку на головній або введуть код вручну.',
      'Вони відкриють цей сайт і введуть код.', 1),
+    # the site's network adapter says why a join failed (server unreachable / no link to the table)
+    ("catch(e){return toast('Не вдалося сісти за стіл. Спробуй ще раз')}",
+     "catch(e){return toast(e&&e.uaMsg||'Не вдалося сісти за стіл. Спробуй ще раз')}", 1),
     ('<img class="fi"', '<img loading="lazy" decoding="async" class="fi"', 1),
     ('<img class="mf"', '<img loading="lazy" decoding="async" class="mf"', 1),
 ]

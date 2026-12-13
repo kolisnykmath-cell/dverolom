@@ -42,6 +42,7 @@ class FakePeer extends Emitter {
   connect(remote, opts) {
     const c = new Conn(this, remote, opts); this.conns.push(c);
     tick(() => {
+      if (FakePeer.noRtc) return; // as across strict NATs: the connection never opens
       const r = ids.get(remote);
       if (!r || r.destroyed) return this._emit('error', Object.assign(new Error('no peer'), { type: 'peer-unavailable' }));
       const back = new Conn(r, this.id, opts); r.conns.push(back);

@@ -7,7 +7,7 @@ const FakePeer = require('./fakepeer');
 const shim = fs.readFileSync(path.join(__dirname, '..', 'web', 'claude-shim.js'), 'utf8');
 
 function page() {
-  const win = { Peer: FakePeer, setTimeout, clearTimeout, console, Promise };
+  const win = { Peer: FakePeer, setTimeout, clearTimeout, setInterval, clearInterval, console, Promise, DVEROLOM_NET: { mqtt: require('./fakemqtt') } };
   win.window = win; vm.createContext(win); vm.runInContext(shim, win); return win;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));

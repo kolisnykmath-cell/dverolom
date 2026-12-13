@@ -5,6 +5,10 @@
  * use('db'), use('assets'), use('user'). Тут цих можливостей немає, тому:
  *   - 'room'  -> спільний стіл між браузерами через WebRTC (PeerJS і його
  *                публічний сервер-зводник 0.peerjs.com, свого сервера немає);
+ *                якщо пряме з'єднання між різними мережами не встановлюється
+ *                (мобільний інтернет, суворий NAT), гравець іде через
+ *                запасний канал: публічний MQTT-сервер по WebSocket
+ *                (web/mqtt.min.js вантажиться лише тоді, коли треба);
  *   - решта   -> null, і гра сама переходить на localStorage.
  *
  * Модель та сама, що й у кімнаті Claude: кожен учасник має "presence"
@@ -16,8 +20,50 @@
 (function () {
   'use strict';
   var PREFIX = 'dverolom-v1-';
-  var JOIN_TIMEOUT = 15000;
+  var JOIN_TIMEOUT = 25000;
+  var RTC_WAIT = 6000;      // скільки чекати прямого з'єднання до запасного каналу
+  var RELAY_WAIT = 12000;   // скільки чекати відповіді вузла через запасний канал
+  var HB = 8000, DEAD = 30000;
+  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   var Peer = window.Peer || (window.peerjs && window.peerjs.Peer);
+
+  var MSG_NET = 'Не вдалося зв’язатися з сервером гри. Перевір інтернет і спробуй ще раз.';
+  var MSG_TABLE = 'Не вдалося з’єднатися зі столом. Перевір код і чи відкрита гра в того, хто створив стіл.';
+  function uaErr(e, msg) { e = e instanceof Error ? e : new Error(String(e || 'error')); if (!e.uaMsg) e.uaMsg = msg; return e; }
+
+  /* ---------- запасний канал (MQTT через WebSocket) ---------- */
+  var mqttP = null;
+  function loadMqtt(opts) {
+    if (opts && opts.mqtt) return Promise.resolve(opts.mqtt);
+    if (window.mqtt) return Promise.resolve(window.mqtt);
+    if (mqttP) return mqttP;
+    mqttP = new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = 'web/mqtt.min.js?v=5.17.0';
+      sc.onload = function () { if (window.mqtt) res(window.mqtt); else { mqttP = null; rej(new Error('mqtt')); } };
+      sc.onerror = function () { mqttP = null; rej(new Error('mqtt load')); };
+      document.head.appendChild(sc);
+    });
+    return mqttP;
+  }
+  function brokerConnect(M, url, will) {
+    return new Promise(function (res, rej) {
+      var c;
+      try {
+        c = M.connect(url, { clientId: 'dv' + Math.random().toString(36).slice(2, 12), clean: true,
+          connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 20, will: will });
+      } catch (e) { return rej(e); }
+      var t = setTimeout(function () { endC(c); rej(new Error('broker timeout')); }, 9000);
+      c.once('connect', function () { clearTimeout(t); res(c); });
+      c.on('error', function () {});
+    });
+  }
+  function endC(c) { try { c.end(true); } catch (e) {} }
+  function parse(buf) {
+    try { var m = JSON.parse(typeof buf === 'string' ? buf : buf.toString()); return m && typeof m === 'object' ? m : null; }
+    catch (e) { return null; }
+  }
+  function pub(c, topic, obj) { try { if (c.connected) c.publish(topic, JSON.stringify(obj)); } catch (e) {} }
 
   function later(fn) { setTimeout(fn, 0); }
   function jitter(a, b) { return a + Math.floor(Math.random() * (b - a)); }
@@ -36,15 +82,33 @@
     this.up = null;          // лише у клієнта: з'єднання з вузлом
     this.closed = false;
     this.retries = 0;
+    this.relay = {};         // лише у вузла: id -> {presence, seen} гравців із запасного каналу
+    this.mq = [];            // лише у вузла: з'єднання із сервером запасного каналу
+    this.pending = null;     // клієнт, що ще підключається
   }
+
+  Table.prototype.topic = function (d) { return 'dverolom/v1/' + this.hubId + '/' + d; };
+
+  /* Усі за столом очима вузла: я, прямі з'єднання, запасний канал (без повторів). */
+  Table.prototype.listAll = function () {
+    var me = this.myId(), out = [{ id: me, presence: this.mine }], at = {}, k;
+    at[me] = 0;
+    var add = function (id, pr) {
+      pr = pr || {};
+      if (id in at) { if (!Object.keys(out[at[id]].presence).length) out[at[id]].presence = pr; return; }
+      at[id] = out.length; out.push({ id: id, presence: pr });
+    };
+    for (k in this.conns) add(k, this.conns[k].presence);
+    for (k in this.relay) add(k, this.relay[k].presence);
+    return out;
+  };
 
   Table.prototype.myId = function () { return this.peer && this.peer.id; };
 
   Table.prototype.emit = function () {
     var me = this.myId(), list;
     if (this.hub) {
-      list = [{ id: me, presence: this.mine }];
-      for (var k in this.conns) list.push({ id: k, presence: this.conns[k].presence || {} });
+      list = this.listAll();
     } else {
       list = this.list.filter(function (x) { return x.id !== me; });
       list.push({ id: me || 'me', presence: this.mine });
@@ -61,15 +125,62 @@
   };
 
   Table.prototype.broadcast = function () {
-    var me = this.myId();
-    var list = [{ id: me, presence: this.mine }];
-    for (var k in this.conns) list.push({ id: k, presence: this.conns[k].presence || {} });
-    var msg = { t: 'l', peers: list };
+    var msg = { t: 'l', peers: this.listAll() };
     for (var j in this.conns) {
       var c = this.conns[j].conn;
       if (c.open) try { c.send(msg); } catch (e) {}
     }
+    if (Object.keys(this.relay).length) this.relayPub(msg);
     this.emit();
+  };
+
+  Table.prototype.relayPub = function (msg) {
+    var tp = this.topic('d');
+    this.mq.forEach(function (c) { pub(c, tp, msg); });
+  };
+
+  /* Вузол слухає запасний канал на всіх серверах, до яких дотягнеться. */
+  Table.prototype.startRelay = function () {
+    var self = this, up = self.topic('u');
+    if (self.sweep) clearInterval(self.sweep);
+    loadMqtt(self.opts).then(function (M) {
+      if (self.closed || !self.hub) return;
+      BROKERS.forEach(function (url) {
+        brokerConnect(M, url, { topic: self.topic('d'), payload: JSON.stringify({ t: 'bye' }), qos: 0, retain: false }).then(function (c) {
+          if (self.closed || !self.hub) return endC(c);
+          self.mq.push(c);
+          c.subscribe(up);
+          c.on('connect', function () { c.subscribe(up); });
+          c.on('message', function (tp, buf) { if (tp === up) self.onRelayUp(buf); });
+        }, function () {});
+      });
+    }, function (e) { console.warn('relay', e && e.message); });
+    self.sweep = setInterval(function () {
+      var now = Date.now(), ch = false;
+      for (var k in self.relay) if (now - self.relay[k].seen > DEAD) { delete self.relay[k]; ch = true; }
+      if (ch) self.broadcast();
+      else if (Object.keys(self.relay).length) self.relayPub({ t: 'hb' });
+    }, HB);
+  };
+
+  Table.prototype.onRelayUp = function (buf) {
+    var m = parse(buf);
+    if (!m || typeof m.f !== 'string' || !m.f || m.f.length > 80) return;
+    var e = this.relay[m.f];
+    if (m.bye) { if (e) { delete this.relay[m.f]; this.broadcast(); } return; }
+    if (!e) {
+      if (!(m.p && typeof m.p === 'object')) { this.relayPub({ t: 'who', f: m.f }); return; }
+      e = this.relay[m.f] = { presence: {}, seen: 0 };
+    }
+    e.seen = Date.now();
+    if (m.p && typeof m.p === 'object') { e.presence = m.p; this.broadcast(); }
+  };
+
+  Table.prototype.stopRelay = function () {
+    var self = this;
+    if (self.sweep) { clearInterval(self.sweep); self.sweep = null; }
+    self.mq.forEach(function (c) { pub(c, self.topic('d'), { t: 'bye' }); setTimeout(function () { endC(c); }, 300); });
+    self.mq = []; self.relay = {};
   };
 
   Table.prototype.newPeer = function (id) {
@@ -83,7 +194,7 @@
     var self = this;
     return new Promise(function (resolve, reject) {
       var done = false;
-      var timer = setTimeout(function () { finish(new Error('timeout')); }, JOIN_TIMEOUT);
+      var timer = setTimeout(function () { finish(uaErr(new Error('timeout'), MSG_TABLE)); }, JOIN_TIMEOUT);
       function finish(err) {
         if (done) return; done = true; clearTimeout(timer);
         if (err) reject(err); else resolve();
@@ -93,6 +204,7 @@
         if (self.closed) return p.destroy();
         self.peer = p; self.hub = true; self.retries = 0;
         self.setupHub(p);
+        self.startRelay();
         finish();
         self.broadcast();
       });
@@ -103,7 +215,7 @@
           self.joinAsClient().then(function () { finish(); }, finish);
         } else {
           p.destroy();
-          finish(e || new Error('peer error'));
+          finish(uaErr(e || new Error('peer error'), MSG_NET));
         }
       });
     });
@@ -142,16 +254,18 @@
   Table.prototype.joinAsClient = function () {
     var self = this;
     return new Promise(function (resolve, reject) {
-      var p = self.newPeer(null), settled = false;
+      var p = self.newPeer(null), settled = false, rtcTimer = null;
+      self.pending = p;
       function bad(e) {
         if (settled) return; settled = true;
+        clearTimeout(rtcTimer);
         p.destroy(); reject(e);
       }
       p.on('error', function (e) {
         if (!settled) {
           // вузол зник саме зараз: спробуємо стати вузлом самі
           if (e && e.type === 'peer-unavailable') {
-            settled = true; p.destroy();
+            settled = true; clearTimeout(rtcTimer); p.destroy();
             setTimeout(function () { self.connect().then(resolve, reject); }, jitter(200, 900));
             return;
           }
@@ -162,9 +276,20 @@
       p.on('open', function () {
         if (self.closed) return bad(new Error('closed'));
         var conn = p.connect(self.hubId, { reliable: true, serialization: 'json' });
+        // пряме з'єднання не встановилося вчасно: пробуємо запасний канал
+        rtcTimer = setTimeout(function () {
+          if (settled || self.closed) return;
+          self.tryRelay(p).then(function () {
+            if (settled || self.closed) { self.dropUp(); return; }
+            settled = true; self.pending = null;
+            try { conn.close(); } catch (e) {}
+            resolve();
+            self.emit();
+          }, function (e) { console.warn('relay join', e && e.message); });
+        }, RTC_WAIT);
         conn.on('open', function () {
-          if (settled) return;
-          settled = true;
+          if (settled) { try { conn.close(); } catch (e) {} return; }
+          settled = true; clearTimeout(rtcTimer); self.pending = null;
           self.peer = p; self.hub = false; self.up = conn; self.retries = 0;
           conn.send({ t: 'p', p: self.mine });
           resolve();
@@ -189,10 +314,84 @@
     });
   };
 
+  /* Клієнт через запасний канал: на всіх серверах одразу, перемагає той, звідки першим відповів вузол. */
+  Table.prototype.tryRelay = function (p) {
+    var self = this, id = p.id, up = self.topic('u'), dn = self.topic('d');
+    return loadMqtt(self.opts).then(function (M) {
+      return new Promise(function (res, rej) {
+        var cs = [], won = null, left = BROKERS.length;
+        var t = setTimeout(function () { if (!won) { cs.forEach(endC); rej(new Error('relay timeout')); } }, RELAY_WAIT);
+        BROKERS.forEach(function (url) {
+          brokerConnect(M, url, { topic: up, payload: JSON.stringify({ f: id, bye: 1 }), qos: 0, retain: false }).then(function (c) {
+            if (won || self.closed) return endC(c);
+            cs.push(c);
+            var hello = function () { c.subscribe(dn, function () { pub(c, up, { f: id, p: self.mine }); }); };
+            hello();
+            c.on('connect', function () { if (won === c) hello(); });
+            c.on('message', function (tp, buf) {
+              if (tp !== dn) return;
+              var m = parse(buf); if (!m) return;
+              if (!won) {
+                if (m.t !== 'l' || self.closed) return;
+                won = c; clearTimeout(t);
+                cs.forEach(function (x) { if (x !== c) endC(x); });
+                self.useRelay(c, p);
+                res();
+              }
+              if (won === c && self.up && self.up.relay === c) self.onRelayDown(m);
+            });
+          }, function () {
+            if (--left === 0 && !cs.length && !won) { clearTimeout(t); rej(new Error('no broker')); }
+          });
+        });
+      });
+    });
+  };
+
+  Table.prototype.useRelay = function (c, p) {
+    var self = this, id = p.id, up = self.topic('u');
+    self.peer = p; self.hub = false; self.retries = 0;
+    self.lastDown = Date.now();
+    var hb = setInterval(function () {
+      if (Date.now() - self.lastDown > DEAD) return self.relayLost(c);
+      pub(c, up, { f: id, hb: 1 });
+    }, HB);
+    self.up = {
+      relay: c, open: true,
+      send: function (m) { if (m && m.t === 'p') pub(c, up, { f: id, p: m.p }); },
+      close: function () { clearInterval(hb); this.open = false; pub(c, up, { f: id, bye: 1 }); setTimeout(function () { endC(c); }, 300); }
+    };
+  };
+
+  Table.prototype.onRelayDown = function (m) {
+    this.lastDown = Date.now();
+    if (m.t === 'l' && Array.isArray(m.peers)) {
+      this.list = m.peers.filter(function (x) { return x && typeof x.id === 'string' && x.presence && typeof x.presence === 'object'; });
+      this.emit();
+    } else if (m.t === 'who' && m.f === this.myId()) {
+      this.up.send({ t: 'p', p: this.mine });
+    } else if (m.t === 'bye') {
+      this.relayLost(this.up.relay);
+    }
+  };
+
+  Table.prototype.relayLost = function (c) {
+    if (!this.up || this.up.relay !== c || this.closed) return;
+    this.dropUp(); this.list = [];
+    this.emit();
+    this.rejoin();
+  };
+
+  Table.prototype.dropUp = function () {
+    if (this.up && this.up.relay) try { this.up.close(); } catch (e) {}
+    this.up = null;
+  };
+
   /* Вузол пішов: хтось із решти стає новим вузлом, інші підключаються. */
   Table.prototype.rejoin = function () {
     var self = this;
     if (self.closed) return;
+    self.dropUp();
     if (self.peer) { try { self.peer.destroy(); } catch (e) {} self.peer = null; }
     self.retries++;
     if (self.retries > 6) { self.fail('lost'); return; }
@@ -218,8 +417,11 @@
   };
   Table.prototype.leave = function () {
     this.closed = true; this.subs = [];
+    if (this.hub) this.stopRelay();
+    this.dropUp();
+    if (this.pending) try { this.pending.destroy(); } catch (e) {}
     if (this.peer) try { this.peer.destroy(); } catch (e) {}
-    this.peer = null; this.conns = {}; this.up = null;
+    this.peer = null; this.conns = {}; this.up = null; this.pending = null;
     return Promise.resolve();
   };
 
