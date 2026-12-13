@@ -1,0 +1,96 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дверолом — пробний 2D-скелет</title>
+<style>
+body{margin:0;background:#2a1d14;color:#f3e3c3;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 12px;color:#d8c3a0}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+canvas#c{background:radial-gradient(#4a3424,#22170f);border-radius:12px;width:420px;max-width:100%;height:auto}
+.ctl{display:flex;flex-direction:column;gap:8px}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #7a5a3a;background:#3b2a1d;color:#f3e3c3;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #f0c060}
+label{display:flex;gap:8px;align-items:center}
+body.shots main>*:not(#shotbox){display:none}#shotbox{display:none}body.shots #shotbox{display:block}
+#shotbox canvas{width:100%}
+</style></head><body><main>
+<h1>Пробний 2D-скелет</h1>
+<p>Частини вирізані з аркуша ChatGPT і зібрані на скелет: плечі, лікті, кисті, стегна, коліна, шия. Це проба, не гра.</p>
+<div class="row"><canvas id="c" width="840" height="1000" aria-label="Герой"></canvas>
+<div class="ctl">
+<button data-a="attack">Удар</button><button data-a="hit">Отримати удар</button><button data-a="cheer">Радіти</button>
+<label>Настрій <select id="mood"><option value="ok">звичайний</option><option value="happy">радісний</option><option value="fierce">лютий</option><option value="scared">наляканий</option><option value="dead">сумний</option></select></label>
+<label><input type="checkbox" id="dag" checked> Кинджал</label>
+<label><input type="checkbox" id="clk" checked> Плащ</label>
+</div></div>
+<div id="shotbox"><canvas id="s" width="1800" height="1100"></canvas></div>
+</main>
+<script src="rig.js?v=1797177001"></script>
+<script>
+const META={"head": [534, 56, 174, 181], "torso": [609, 220, 196, 243], "hips": [619, 471, 159, 104], "padR": [485, 220, 79, 70], "padL": [827, 221, 80, 71], "uarmR": [466, 296, 77, 92], "uarmL": [847, 298, 74, 92], "farmR": [445, 389, 62, 105], "farmL": [875, 393, 58, 105], "handR_open": [452, 502, 67, 91], "handL_open": [860, 507, 64, 87], "fistL": [863, 605, 64, 56], "fistL2": [865, 679, 67, 55], "thighR": [586, 561, 88, 114], "thighL": [716, 562, 83, 113], "shinR": [568, 680, 68, 83], "shinL": [744, 680, 65, 82], "bootR": [515, 771, 115, 107], "bootL": [743, 770, 116, 107], "dagger": [990, 368, 168, 145], "cloak": [641, 936, 167, 139], "cloakFront": [460, 936, 169, 137], "browA_R": [1066, 107, 36, 25], "browA_L": [1112, 107, 36, 25], "browW_R": [1167, 102, 28, 26], "browW_L": [1205, 102, 28, 26], "browH": [1253, 100, 35, 23], "m_grin": [1070, 194, 63, 33], "m_laugh": [1149, 191, 63, 45], "m_smile": [1235, 195, 52, 15], "m_o": [1309, 190, 26, 40], "m_teeth": [1355, 194, 59, 26], "m_tongue": [1075, 244, 62, 43], "m_flat": [1164, 254, 53, 10], "m_frown": [1240, 249, 53, 14], "head_blank": [534, 56, 174, 181]};
+const IMG={};const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=()=>r();i.src='parts/'+n+'.png?v=1797177001'});
+const R=window.RIG,Q=new URLSearchParams(location.search);
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function pose(anim,p,t,opt){
+  const a={};const br=Math.sin(t*2.2);
+  a.y=br*2;a.torso=br*0.8;a.head=-br*1.5+Math.sin(t*0.9)*1.5;
+  a.uarmR=4+br*1.5;a.uarmL=-4-br*1.5;a.farmR=-6;a.farmL=6;a.handR=0;a.handL=0;
+  a.thighR=0;a.thighL=0;a.shinR=0;a.shinL=0;a.cloak=br*1.2;
+  if(opt.dagger){a.uarmR=10;a.farmR=-25;}
+  let mood=opt.mood,tint=0,x=0;
+  if(anim==='attack'){mood='fierce';
+    const w=p<.45?ease(p/.45):1, s=p<.45?0:p<.65?ease((p-.45)/.2):1, back=p<.75?0:ease((p-.75)/.25);
+    a.uarmR+=(w*120-s*170)*(1-back);a.farmR+=(-w*60+s*55)*(1-back);a.torso+=(w*6-s*12)*(1-back);a.head+=(-w*4+s*6)*(1-back);
+    a.uarmL+=(-w*15+s*10)*(1-back);a.thighR+=w*6*(1-back);a.thighL+=-s*8*(1-back);a.shinL+=s*8*(1-back);x=s*18*(1-back)}
+  if(anim==='hit'){mood='scared';const k=p<.2?p/.2:1-(p-.2)/.8;
+    a.torso-=12*k;a.head-=14*k;a.uarmR+=30*k;a.uarmL-=30*k;a.farmR-=30*k;a.farmL+=30*k;x=-22*k+Math.sin(p*60)*6*k;tint=p<.35?1-p/.35:0;a.cloak+=10*k}
+  if(anim==='cheer'){mood='happy';const k=Math.sin(Math.min(p,1)*Math.PI);const up=Math.min(1,p*4)*(p<.8?1:(1-p)/.2);
+    a.uarmR+=150*up;a.uarmL-=150*up;a.farmR+=40*up;a.farmL-=40*up;a.y-=Math.abs(Math.sin(p*Math.PI*2))*40;a.head+=Math.sin(p*12)*5;a.thighR+=8*k;a.thighL-=8*k}
+  return {a,mood,tint,x}
+}
+function world(st,opt){
+  const W={};const B=R.bones;
+  const get=n=>{if(W[n])return W[n];const b=B[n];let m;
+    if(!b.p)m=new DOMMatrix().translate(st.x,st.a.y).translate(-b.pivot[0],-b.pivot[1]);
+    else{const par=get(b.p);const at=b.at,pv=n==='handR'&&opt.dagger?[893,606]:n==='dagger'?b.pivot:b.pivot;
+      const atp=n==='dagger'?[891,636]:at;
+      m=par.translate(atp[0],atp[1]).rotate((st.a[n]||0)+(b.r||0)).scale(b.s||1).translate(-pv[0],-pv[1])}
+    return W[n]=m};
+  for(const n in B)get(n);return W}
+function draw(ctx,ox,oy,sc,st,opt){
+  const W=world(st,opt);const B=R.bones;
+  const off=document.createElement('canvas');off.width=ctx.canvas.width;off.height=ctx.canvas.height;const g=off.getContext('2d');
+  const base=new DOMMatrix().translate(ox,oy).scale(sc);
+  for(const n of R.order){const b=B[n];
+    if(n==='cloak'&&!opt.cloak)continue;if(n==='dagger'&&!opt.dagger)continue;
+    let img=b.img,flip=false;
+    if(n==='handR'&&opt.dagger){img='fistL';flip=true}
+    if(n==='head'&&R.mouths[st.mood])img='head_blank';
+    if(n==='mouth'){img=R.mouths[st.mood];if(!img)continue}
+    const md=META[img];if(!md||!IMG[img])continue;
+    let m=base.multiply(W[n]);
+    if(n==='mouth'){m=base.multiply(W.head).translate(630-md[2]/2,177-md[3]/2);g.setTransform(m);g.drawImage(IMG[img],0,0);continue}
+    if(flip){const pv=[893,606];m=m.translate(pv[0],0).scale(-1,1).translate(-pv[0],0)}
+    g.setTransform(m);g.drawImage(IMG[img],md[0],md[1]);
+  }
+  if(st.tint>0){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(255,40,30,${0.45*st.tint})`;g.fillRect(0,0,off.width,off.height);g.globalCompositeOperation='source-over'}
+  // shadow
+  ctx.save();ctx.setTransform(base);ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(700+st.x*0.5,872,150,20,0,0,7);ctx.fill();ctx.restore();
+  ctx.drawImage(off,0,0);
+}
+(async()=>{
+  await Promise.all(Object.keys(META).map(load));
+  if(Q.has('shots')){document.body.classList.add('shots');const cv=document.getElementById('s'),ctx=cv.getContext('2d');
+    ctx.fillStyle='#2a1d14';ctx.fillRect(0,0,cv.width,cv.height);
+    const L=[['idle',0,{mood:'ok',dagger:false,cloak:true},'Спокій'],['idle',0,{mood:'ok',dagger:true,cloak:true},'З кинджалом'],['attack',.4,{dagger:true,cloak:true},'Замах'],
+      ['attack',.62,{dagger:true,cloak:true},'Удар'],['hit',.15,{dagger:true,cloak:true},'Отримав удар'],['cheer',.35,{dagger:true,cloak:true},'Радість']];
+    const sc=0.62,cw=cv.width/3;
+    L.forEach(([an,p,o,t],i)=>{const st=pose(an,p,1.3,o);const ox=(i%3)*cw+cw/2-700*sc,oy=Math.floor(i/3)*550+20-60*sc;draw(ctx,ox,oy,sc,st,o);
+      ctx.fillStyle='#f0c060';ctx.font='bold 26px system-ui';ctx.textAlign='center';ctx.fillText(t,(i%3)*cw+cw/2,Math.floor(i/3)*550+540)});
+    return}
+  const cv=document.getElementById('c'),ctx=cv.getContext('2d');let anim=null,t0=0;const dur={attack:.9,hit:.7,cheer:1.3};
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{anim=b.dataset.a;t0=performance.now()/1000});
+  const loop=()=>{const t=performance.now()/1000;let p=0;if(anim){p=(t-t0)/dur[anim];if(p>=1)anim=null}
+    const o={mood:document.getElementById('mood').value,dagger:document.getElementById('dag').checked,cloak:document.getElementById('clk').checked};
+    const st=pose(anim,p,t,o);ctx.clearRect(0,0,cv.width,cv.height);draw(ctx,420-700*0.95,40-60*0.95,0.95,st,o);requestAnimationFrame(loop)};loop();
+})();
+</script></body></html>
