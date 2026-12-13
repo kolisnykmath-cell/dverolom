@@ -490,7 +490,7 @@ body.fit .pz:not(.me) .slot{border-width:1.5px;border-radius:5px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="avsh" x1="0" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="#fff4d6" stop-opacity=".36"/><stop offset=".38" stop-color="#fff4d6" stop-opacity="0"/><stop offset=".6" stop-color="#3b2415" stop-opacity="0"/><stop offset="1" stop-color="#3b2415" stop-opacity=".46"/></linearGradient><clipPath id="avfist" clipPathUnits="userSpaceOnUse"><circle cx="32.1" cy="108.6" r="7.6"/><circle cx="87.9" cy="108.6" r="7.6"/></clipPath></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="avsh" x1="0" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="#fff4d6" stop-opacity=".36"/><stop offset=".38" stop-color="#fff4d6" stop-opacity="0"/><stop offset=".6" stop-color="#3b2415" stop-opacity="0"/><stop offset="1" stop-color="#3b2415" stop-opacity=".46"/></linearGradient><radialGradient id="avfg"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="avface" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="210"><ellipse cx="60" cy="51" rx="18.6" ry="16.6" fill="url(#avfg)"/></mask><clipPath id="avfist" clipPathUnits="userSpaceOnUse"><circle cx="32.1" cy="108.6" r="7.6"/><circle cx="87.9" cy="108.6" r="7.6"/></clipPath></defs></svg>
 <header class="top">
   <span class="logo">Дверолом</span>
   <span id="where" class="pill" hidden></span>
@@ -866,10 +866,15 @@ function inkUp(h){return h.replace(/<(path|rect|circle|ellipse)\b([^>]*?)\/>/g,(
   if(t==='circle'&&n('r')<5||t==='ellipse'&&(n('rx')<4||n('ry')<3)||t==='rect'&&(n('width')<6||n('height')<6))return m;
   return m+`<${t}${a.replace(/\s(fill|class)="[^"]*"/g,'')} class="sh" fill="url(#avsh)"/>`})}
 /* Мальовані шари аватара (art/av, полотно 768×1024 з однаковою позою). Чого ще немає, домальовує SVG. */
-const AVR=new Set(['race_human','race_elf','race_gnome','race_cat','race_stone','class_knight_front','class_knight_back','class_archer_front','class_archer_back','class_bard_front','class_bard_back','class_mage_front','class_alch_front','class_alch_back','item_pot','item_slipp','item_rocket','item_wizhat','item_rapier','item_robe','item_leath','item_plate','item_ram','item_hood','item_horn','item_feath','item_goggle','item_crown','item_cauld','item_chain','item_apron','item_axe','item_boots']);
-const avI=(n,x='')=>`<image href="art/av/${n}.webp" x="-3.36" y="1.3" width="126.72" height="168.96" preserveAspectRatio="none"${x}/>`;
+const AVR=new Set(['class_alch_back','class_alch_front','class_archer_back','class_archer_front','class_bard_back','class_bard_front','class_knight_back','class_knight_front','class_mage_front','item_apron','item_axe','item_book','item_boots','item_bow','item_buckl','item_cauld','item_chain','item_cleav','item_club','item_crown','item_dagger','item_feath','item_goggle','item_grim','item_halb','item_hammer','item_hawaii','item_hbow','item_hood','item_horn','item_lantern','item_leath','item_lid','item_mace','item_pan','item_plate','item_pointer','item_poker','item_pot','item_ram','item_rapier','item_robe','item_rocket','item_scale','item_slipp','item_spear','item_spring','item_staff','item_sword','item_tower','item_wand','item_wizhat','race_cat','race_cat_dead','race_cat_fierce','race_cat_happy','race_cat_scared','race_elf','race_elf_dead','race_elf_fierce','race_elf_happy','race_elf_scared','race_gnome','race_gnome_dead','race_gnome_fierce','race_gnome_happy','race_gnome_scared','race_human','race_human_dead','race_human_fierce','race_human_happy','race_human_scared','race_stone','race_stone_dead','race_stone_fierce','race_stone_happy','race_stone_scared']);
+/* Підгонка шарів: зсув (tx,ty у координатах аватара) і масштаб s навколо опорної точки; face:1 = обличчя раси малюється поверх шару (каптур). */
+const AVFIT={item_hood:{face:1}};
+const avI=(n,x='')=>{const f=AVFIT[n],im=`<image href="art/av/${n}.webp" x="-3.36" y="1.3" width="126.72" height="168.96" preserveAspectRatio="none"${x}/>`;
+  if(!f||(!f.tx&&!f.ty&&!f.s))return im;const [ax,ay]=f.at||[60,85];return`<g transform="translate(${(f.tx||0)+ax} ${(f.ty||0)+ay}) scale(${f.s||1}) translate(${-ax} ${-ay})">${im}</g>`};
+/* SVG-заглушки речей, яких ще немає картинкою: руків'я в кулаку мальованого тіла. */
+const FIST1=[32.1,108.6],WGRIP={bow:[13,0]},OFFAT={shieldRound:[-6.1,4.6],shieldTower:[-6.1,5.6],lantern:[-2.1,-1.4],book:[-7.1,2.6]};
 const HEADG=x=>`<g transform="translate(60 70) scale(1.12) translate(-60 -70)">${x}</g>`;
-function avatarR(s,o,r,c,q,mood){const has=n=>AVR.has(n),tun={none:'#8f7655',knight:'#a23a2a',mage:'#45509c',archer:'#4f7a3a',alch:'#74507a',bard:'#b5832f'}[c]||'#8f7655';
+function avatarR(s,o,r,c,q,mood){const has=n=>AVR.has(n),rb=has(`race_${r}_${mood}`)?`race_${r}_${mood}`:'race_'+r,tun={none:'#8f7655',knight:'#a23a2a',mage:'#45509c',archer:'#4f7a3a',alch:'#74507a',bard:'#b5832f'}[c]||'#8f7655';
   let h=`<ellipse cx="60" cy="163" rx="28" ry="5" fill="#000" opacity=".35"/>`,b='';
   if(has(`class_${c}_back`))h+=avI(`class_${c}_back`);
   else{if(c==='knight')b+=`<path d="M43 76 L77 76 L92 154 Q60 162 28 154Z" fill="#7a1f19"/>`;
@@ -877,16 +882,17 @@ function avatarR(s,o,r,c,q,mood){const has=n=>AVR.has(n),tun={none:'#8f7655',kni
     if(c==='alch')b+=`<rect x="41" y="66" width="38" height="42" rx="9" fill="#5a3d22"/>`;
     if(c==='bard')b+=`<g transform="rotate(-28 44 86)"><ellipse cx="44" cy="100" rx="12" ry="14" fill="#a0672e"/><circle cx="44" cy="100" r="3.5" fill="#3a2614"/><rect x="41.5" y="62" width="5" height="28" rx="2" fill="#6b4423"/></g>`;
     h+=inkUp(b)}
-  h+=avI('race_'+r);
+  for(const k of [q.h?q.h.k:{mage:'wizhat',archer:'hood',alch:'goggle'}[c],q.b&&q.b.k])if(k&&has('item_'+k+'_back'))h+=avI('item_'+k+'_back');
+  h+=avI(rb);
   const it=(c0,svg)=>has('item_'+c0.k)?avI('item_'+c0.k):inkUp(svg||'');
   if(q.f)h+=it(q.f,FEET[q.f.v]);
   if(q.b)h+=it(q.b,BODY[q.b.v]);
   else if(c!=='none')h+=has(`class_${c}_front`)?avI(`class_${c}_front`):inkUp(`<rect x="41" y="71" width="38" height="44" rx="11" fill="${tun}"/>`+(EMB[c]||''));
-  if(q.w)h+=has('item_'+q.w.k)?avI('item_'+q.w.k):inkUp(`<g transform="translate(30 106)"><g class="wpn"><g transform="rotate(${WROT[q.w.v]||-20})">${WPN[q.w.v]||''}</g></g></g>`);
-  if(q.o)h+=has('item_'+q.o.k)?avI('item_'+q.o.k):inkUp(OFF[q.o.v]||'');
-  if(q.w||q.o)h+=avI('race_'+r,' clip-path="url(#avfist)"');
+  if(q.w)h+=has('item_'+q.w.k)?avI('item_'+q.w.k):(g=>inkUp(`<g transform="translate(${FIST1[0]} ${FIST1[1]}) scale(1.12)"><g class="wpn"><g transform="rotate(${WROT[q.w.v]||-20}) translate(${g[0]} ${g[1]})">${WPN[q.w.v]||''}</g></g></g>`))(WGRIP[q.w.v]||[0,0]);
+  if(q.o)h+=has('item_'+q.o.k)?avI('item_'+q.o.k):(d=>inkUp(`<g transform="translate(${d[0]} ${d[1]})">${OFF[q.o.v]||''}</g>`))(OFFAT[q.o.v]||[0,0]);
+  if(q.w||q.o)h+=avI(rb,' clip-path="url(#avfist)"');
   const hk=q.h?q.h.k:{mage:'wizhat',archer:'hood',alch:'goggle'}[c],hv=q.h?q.h.v:{mage:'wizard',archer:'hood',alch:'goggles'}[c];
-  if(hk)h+=has('item_'+hk)?avI('item_'+hk):inkUp(HEADG(HEAD[hv]||''));
+  if(hk){h+=has('item_'+hk)?avI('item_'+hk):inkUp(HEADG(HEAD[hv]||''));if(has('item_'+hk)&&(AVFIT['item_'+hk]||{}).face)h+=avI(rb,' mask="url(#avface)"')}
   if(mood==='dead')h+=`<ellipse cx="60" cy="4" rx="16" ry="4" fill="none" stroke="#ffe36b" stroke-width="2.5"/>`;
   const sc=r==='gnome'?'translate(60 166) scale(.95 .86) translate(-60 -166)':'';
   return`<svg class="av av-r${o.cls?' '+o.cls:''}" viewBox="${o.vb||'0 -14 120 184'}" aria-hidden="true"><g transform="${sc}" opacity="${mood==='dead'?.55:1}"><g class="${o.still?'':'bob'}">${h}</g></g></svg>`}
@@ -1569,7 +1575,7 @@ function renderHome(){
   const hc=store.get('dv_lasthost'),hs=hc&&store.get('dv_h_'+hc);$('#resumeH').innerHTML=hs&&hs.S&&hs.S.g.ph!=='over'&&(hs.S.g.v===4||hs.S.g.ph==='lobby')&&Date.now()-hs.t<12*3600e3?`<button data-resume="host">Повернутися за свій стіл ${esc(hc)}</button>`:'';
   $('#rulesL').innerHTML=rulesHTML(RULES);
   renderTables()}
-function parade(){const P=[{lk:{s:2,h:0,hs:2},_r:'orc',_c:'knight',eq:['horn','chain','boots','axe','lid']},{lk:{s:0,h:3,hs:1},_r:'elf',_c:'mage',eq:['robe','slipp','staff']},{lk:{s:1,h:1,hs:0},_r:'cat',_c:'archer',eq:['leath','rocket','bow']},{lk:{s:3,h:4,hs:0},_r:'gnome',_c:'alch',eq:['pot','hawaii','boots','pan','lantern']}];
+function parade(){const P=[{lk:{s:2,h:0,hs:2},_r:'stone',_c:'knight',eq:['horn','chain','boots','axe','lid']},{lk:{s:0,h:3,hs:1},_r:'elf',_c:'mage',eq:['robe','slipp','staff']},{lk:{s:1,h:1,hs:0},_r:'cat',_c:'archer',eq:['leath','rocket','bow']},{lk:{s:3,h:4,hs:0},_r:'gnome',_c:'alch',eq:['pot','hawaii','boots','pan','lantern']}];
   $('#parade').innerHTML=P.map(p=>avatar(Object.assign({},p,{eq:p.eq.map(idOf)}))).join('');$('#pdoor').innerHTML=DOOR}
 function startLocal(resume){LOCAL=true;HOST=false;CODE=null;T=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(resume){S=resume}else{const names=locals.map((p,i)=>clean(i===0?(p.nm||prof.nm):p.nm)||`Гравець ${i+1}`);
