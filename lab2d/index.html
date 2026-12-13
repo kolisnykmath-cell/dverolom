@@ -22,7 +22,7 @@ body.shots main>*:not(#shotbox){display:none}#shotbox{display:none}body.shots #s
 <label><input type="checkbox" id="dag" checked> Кинджал</label>
 <label><input type="checkbox" id="clk" checked> Плащ</label>
 </div></div>
-<div id="shotbox"><canvas id="s" width="1800" height="1100"></canvas></div>
+<div id="shotbox"><canvas id="s" width="1800" height="1130"></canvas></div>
 </main>
 <script src="rig.js?v=1797177001"></script>
 <script>
@@ -84,8 +84,8 @@ function draw(ctx,ox,oy,sc,st,opt){
     const L=[['idle',0,{mood:'ok',dagger:false,cloak:true},'Спокій'],['idle',0,{mood:'ok',dagger:true,cloak:true},'З кинджалом'],['attack',.4,{dagger:true,cloak:true},'Замах'],
       ['attack',.62,{dagger:true,cloak:true},'Удар'],['hit',.15,{dagger:true,cloak:true},'Отримав удар'],['cheer',.35,{dagger:true,cloak:true},'Радість']];
     const sc=0.68,cw=cv.width/3;
-    L.forEach(([an,p,o,t],i)=>{const st=pose(an,p,1.3,o);const ox=(i%3)*cw+cw/2-700*sc,oy=Math.floor(i/3)*550+10-40*sc;draw(ctx,ox,oy,sc,st,o);
-      ctx.fillStyle='#f0c060';ctx.font='bold 26px system-ui';ctx.textAlign='center';ctx.fillText(t,(i%3)*cw+cw/2,Math.floor(i/3)*550+540)});
+    L.forEach(([an,p,o,t],i)=>{const st=pose(an,p,1.3,o);const ox=(i%3)*cw+cw/2-700*sc,oy=Math.floor(i/3)*550+40-40*sc;draw(ctx,ox,oy,sc,st,o);
+      ctx.fillStyle='#f0c060';ctx.font='bold 26px system-ui';ctx.textAlign='center';ctx.fillText(t,(i%3)*cw+cw/2,Math.floor(i/3)*550+34)});
     return}
   const cv=document.getElementById('c'),ctx=cv.getContext('2d');let anim=null,t0=0;const dur={attack:.9,hit:.7,cheer:1.3};
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{anim=b.dataset.a;t0=performance.now()/1000});
