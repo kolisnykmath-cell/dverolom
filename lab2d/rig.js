@@ -5,7 +5,7 @@ window.RIG={
   hips:{img:'hips',pivot:[697,500]},
   torso:{p:'hips',img:'torso',at:[697,488],pivot:[710,446]},
   head:{p:'torso',img:'head',at:[712,240],pivot:[634,228]},
-  cloak:{p:'torso',img:'cloak',at:[712,262],pivot:[724,950],s:1.22},
+  cloak:{p:'torso',img:'cloak',at:[712,258],pivot:[724,950],s:[1.3,2.05]},
   uarmR:{p:'torso',img:'uarmR',at:[638,280],pivot:[505,306]},
   padR:{p:'uarmR',img:'padR',at:[505,306],pivot:[528,268]},
   farmR:{p:'uarmR',img:'farmR',at:[497,378],pivot:[479,398]},
