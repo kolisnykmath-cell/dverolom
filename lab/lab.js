@@ -1,7 +1,7 @@
 /* Дверолом — прототип «ляльки на кістках».
    Рушій навмисно маленький: Canvas 2D, кістки з поворотом навколо шарнірів,
    частини-картинки, порядок шарів і анімації з JSON (rig.json, anims.json). */
-const VIEW=[70,80,698,1010];               // що з шаблону 768×1024 показувати
+const VIEW=[-10,60,778,1010];               // що з шаблону 768×1024 показувати
 const IMG=new Map();
 const FREEZE=(q=>q&&[q.split('@')[0],+q.split('@')[1]||0])(new URLSearchParams(location.search).get('pose'));
 function img(n){if(!n)return null;let i=IMG.get(n);if(!i){i=new Image();i.src='parts/'+n+'.webp';i.decode?.().catch(()=>{});IMG.set(n,i)}return i}
@@ -48,7 +48,7 @@ class Doll{
     const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(off,0,0)}
 }
 (async()=>{
-  const [rig,anims]=await Promise.all([fetch('rig.json?v=1797171646').then(r=>r.json()),fetch('anims.json?v=1797171646').then(r=>r.json())]);
+  const [rig,anims]=await Promise.all([fetch('rig.json?v=1797171800').then(r=>r.json()),fetch('anims.json?v=1797171800').then(r=>r.json())]);
   const SLOTS=[['body','Одяг'],['head','Голова'],['weapon','Права рука'],['off','Ліва рука'],['feet','Взуття'],['back','Спина']];
   const kindOf={body:['body'],head:['head'],weapon:['weapon'],off:['shield','held'],feet:['feet'],back:['back']};
   const start=[{race:'human',eq:{body:'leath',weapon:'sword',off:'lid',feet:'boots'}},{race:'gnome',eq:{body:'hawaii',weapon:'pan',off:'lantern',head:'pot'}}];
