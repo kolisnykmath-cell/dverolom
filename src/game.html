@@ -1595,7 +1595,11 @@ function renderHome(){
   $('#rulesL').innerHTML=rulesHTML(RULES);
   renderTables()}
 function parade(){const P=[{lk:{s:2,h:0,hs:2},_r:'stone',_c:'knight',eq:['horn','chain','boots','axe','lid']},{lk:{s:0,h:3,hs:1},_r:'elf',_c:'mage',eq:['robe','slipp','staff']},{lk:{s:1,h:1,hs:0},_r:'cat',_c:'archer',eq:['leath','rocket','bow']},{lk:{s:3,h:4,hs:0},_r:'gnome',_c:'alch',eq:['pot','hawaii','boots','pan','lantern']}];
-  $('#parade').innerHTML=P.map(p=>avatar(Object.assign({},p,{eq:p.eq.map(idOf)}))).join('');$('#pdoor').innerHTML=DOOR}
+  $('#parade').innerHTML=P.map(p=>avatar(Object.assign({},p,{eq:p.eq.map(idOf)}))).join('');$('#pdoor').innerHTML=DOOR;
+  if(/[?&]kit\b/.test(location.search)){const T=[[[],'none'],[['horn','plate','rocket','axe','tower'],'none'],[['wizhat','robe','boots','club'],'none'],[['feath','leath','slipp','sword','buckl'],'none'],[['ram','chain','spring','hammer','lantern'],'none'],[['crown','scale','boots','spear'],'none'],[['hood','hawaii','slipp','bow'],'none'],[['goggle','apron','rocket','pan','book'],'none'],[['pot','cauld','spring','rapier','grim'],'none'],[['halb','plate'],'none'],[['mace','lid'],'none'],[['dagger','tower','crown'],'none'],[[],'mage'],[[],'knight']];
+    const g=document.createElement('div');g.style.cssText='position:fixed;inset:0;z-index:999;background:#1b1410;display:flex;flex-wrap:wrap;gap:4px;padding:8px;overflow:auto';
+    g.innerHTML=T.map(([e,c],i)=>`<div style="width:150px;text-align:center;color:#ccc;font:11px sans-serif">${avatar({_r:'elf',_c:c,eq:e.map(idOf),dead:i===13},{still:1})}<div>${e.join(' ')||c}</div></div>`).join('');
+    g.querySelectorAll('svg').forEach(v=>v.style.width='150px');document.body.appendChild(g)}}
 function startLocal(resume){LOCAL=true;HOST=false;CODE=null;T=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(resume){S=resume}else{const names=locals.map((p,i)=>clean(i===0?(p.nm||prof.nm):p.nm)||`Гравець ${i+1}`);
     S={g:{v:3,ph:'lobby',sets:SETON.slice(),seats:names.map((n,i)=>Object.assign({u:locals[i].bot?'bot'+i:'L'+i,nm:n,lk:i===0?prof.lk:{s:rnd(5),h:rnd(7),hs:rnd(3)}},locals[i].bot?{bot:1}:{})),log:[],ev:{i:0},ack:{},rv:0}};A(0,{t:'start'})}
