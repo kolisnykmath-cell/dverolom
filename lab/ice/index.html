@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>ICE test</title>
+<body style="font:14px monospace;background:#111;color:#ddd"><pre id="o"></pre>
+<script>
+const T=[
+ ['google stun',[{urls:'stun:stun.l.google.com:19302'}]],
+ ['peerjs turn eu',[{urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}]],
+ ['peerjs turn us',[{urls:'turn:us-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}]],
+ ['openrelay 80',[{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'}]],
+ ['openrelay 443 tcp',[{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}]],
+ ['openrelay 443 tls',[{urls:'turns:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]],
+];
+const o=document.getElementById('o');
+async function test([n,s]){const relayOnly=!n.includes('stun');const pc=new RTCPeerConnection({iceServers:s,iceTransportPolicy:relayOnly?'relay':'all'});const c=[];
+ pc.onicecandidate=e=>{if(e.candidate)c.push(e.candidate.candidate.split(' ')[7]+' '+e.candidate.candidate.split(' ')[4])};
+ pc.onicecandidateerror=e=>c.push('ERR '+e.errorCode+' '+(e.errorText||''));
+ pc.createDataChannel('x');await pc.setLocalDescription(await pc.createOffer());
+ await new Promise(r=>{setTimeout(r,9000);pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&r()});
+ o.textContent+=n+': '+(c.join(' | ')||'none')+'\n';pc.close()}
+(async()=>{for(const t of T)await test(t);o.textContent+='DONE\n'})();
+</script>
