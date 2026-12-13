@@ -9,7 +9,12 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const FakePeer = require('./fakepeer');
 const ROOT = path.join(__dirname, '..');
 let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const shim = fs.readFileSync(path.join(ROOT, 'web', 'claude-shim.js'), 'utf8');
+// RELAY=1: the friend's direct connection never opens, so the whole game runs over the relay channel
+const RELAY = !!process.env.RELAY;
+const FakeMqtt = require('./fakemqtt');
+FakeMqtt.setup(['wss://public.cloud.shiftr.io', 'wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt']);
+let shim = fs.readFileSync(path.join(ROOT, 'web', 'claude-shim.js'), 'utf8');
+if (RELAY) shim = shim.replace('var RTC_WAIT = 6000', 'var RTC_WAIT = 200');
 html = html.replace(/<link[^>]*fonts[^>]*>/g, '')
   .replace('<script src="web/peerjs.min.js"></script>', '')
   .replace(/<script src="web\/claude-shim\.js[^"]*"><\/script>/, () => '<script>' + shim + '</script>');
@@ -26,7 +31,7 @@ function open(name, withNet) {
   const dom = new JSDOM(html, {
     url: 'https://example.test/dverolom/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
-      if (withNet) w.Peer = FakePeer;
+      if (withNet) { w.Peer = FakePeer; w.DVEROLOM_NET = { mqtt: FakeMqtt }; }
       w.HTMLElement.prototype.scrollIntoView = function () {};
       w.scrollTo = () => {};
       w.TextEncoder = TextEncoder; w.Element.prototype.animate = function () { return { finished: Promise.resolve(), cancel() {}, onfinish: null }; }; w.TextDecoder = TextDecoder;
@@ -48,6 +53,7 @@ function type(p, sel, v) { const e = p.$(sel); e.value = v; e.dispatchEvent(new 
   await wait(400);
   const code = (A.$('#where').textContent.match(/Стіл ([A-Z]{4})/) || [])[1];
   ok(!!code, 'host sees table code ' + code);
+  if (RELAY) FakePeer.noRtc = true;
   type(B, '#nm', 'Друг'); B.$('#code').value = code;
   B.$('#joinf').dispatchEvent(new B.w.Event('submit', { bubbles: true, cancelable: true }));
   await wait(800);
