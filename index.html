@@ -1011,7 +1011,7 @@ function avatarV3(s,o,c,q,mood,hd,bd,ft,r,l){
   let k=(cl?I('cl_'+cl+'_b'):'')+I('base_core')+I(ft?'it_'+p2(ft):'base_legs')+I(bd?'it_'+p2(bd):'base_body')+I(hd?'it_'+p2(hd):'base_head')+(cl?I('cl_'+cl+'_f'):'');
   if(r){k+=H(r,V3.f[0],V3.f[1],r>31?12:8,'wpn wpnl')+I('fist')}
   if(l){const [hx,hy]=V3.o;k+=l<41?H(l,hx+30,hy+70,0):l===41?H(l,hx,hy+20,0):H(l,hx+10,hy+30,0)}
-  const sc=.109;
+  const sc=.112;
   let h=`<ellipse cx="60" cy="163" rx="30" ry="5" fill="#000" opacity=".35"/><g transform="translate(${(60-474*sc).toFixed(2)} ${(163-1463*sc).toFixed(2)}) scale(${sc})">${k}</g>`;
   if(mood==='dead')h+=`<ellipse cx="60" cy="1" rx="16" ry="4" fill="none" stroke="#ffe36b" stroke-width="2.5"/>`;
   return`<svg class="av av-k av-v3${mood==='dead'?' av-dead':''}${o.cls?' '+o.cls:''}" viewBox="${o.vb||'0 -14 120 184'}" aria-hidden="true"><g opacity="${mood==='dead'?.55:1}"><g class="${o.still?'':'bob'}">${h}</g></g></svg>`}
@@ -1801,7 +1801,7 @@ if(/[?&]demo=fight\b/.test(location.search))setTimeout(()=>{const n=Math.min(6,M
   locals=['Богдан','Оля','Бот Грім','Марко','Ліза','Петро'].slice(0,n).map((nm,i)=>i===2?{nm,bot:1}:{nm});startLocal();
   const g=S.g,s=g.seats[0];g.cur=0;viewSeat=0;s.lv=5;s.rc=idOf('r_elf');s.cc=idOf('c_mage');s.eq=['wizhat','robe','staff'].map(idOf);s.lk={hr:1};
   if(g.seats[1]){g.seats[1].lk={hr:2};g.seats[1].rc=idOf('r_gnome');g.seats[1].eq=['pot','pan'].map(idOf)}if(g.seats[3]){g.seats[3].lk={hr:3};g.seats[3].rc=idOf('r_cat')}
-  const q=k=>(location.search.match(new RegExp('[?&]'+k+'=([a-z_0-9]+)'))||[])[1];if(q('lv'))s.lv=+q('lv');fightStart(idOf(q('m')||'troll'));g.cb.h=q('h')==='0'?-1:1;g.cb.off=n>3?[3]:[];g.cb.oq=n>3?{3:1}:{};pub()},400);sndBtn();setInterval(()=>{try{botTick()}catch(e){}},350);
+  const q=k=>(location.search.match(new RegExp('[?&]'+k+'=([a-z_0-9]+)'))||[])[1];if(q('lv'))s.lv=+q('lv');if(q('v3')){s.lk={hr:4};s.rc=null;s.cc=q('v3')==='0'?null:idOf('c_'+q('v3'));s.eq=(q('eq')||'horn_chain_boots_halb').split('_').map(idOf).filter(Boolean)}fightStart(idOf(q('m')||'troll'));g.cb.h=q('h')==='0'?-1:1;g.cb.off=n>3?[3]:[];g.cb.oq=n>3?{3:1}:{};pub()},400);sndBtn();setInterval(()=>{try{botTick()}catch(e){}},350);
 }
 </script>
 <script>
