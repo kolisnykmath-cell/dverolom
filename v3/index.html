@@ -27,12 +27,12 @@ main{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:16px;padding
 .note{font-size:13px;color:#5a4330}
 </style></head><body>
 <header><h1>Примірка V3 · Рудий</h1><span class="tabs"><button id="t1" class="on">Одягнути</button> <button id="t2">Усі поєднання</button></span></header>
-<main id="one"><div class="stage"><canvas id="cv" width="1300" height="1640"></canvas></div>
+<main id="one"><div class="stage"><canvas id="cv" width="1084" height="1660"></canvas></div>
 <div class="panel"><div class="bar"><button id="rnd">Випадково</button><button id="clr">Роздягнути</button></div><div id="slots"></div>
 <p class="note">Тест: шари вирізані автоматично з картинок ChatGPT (основа + 25 варіантів + 23 предмети). У гру ще не вбудовано.</p></div></main>
 <section id="grid"><div class="ctl">Рядки: <select id="ga"></select> Стовпці: <select id="gb"></select> <span id="gn"></span></div><div class="g" id="gg"></div></section>
 <script>
-const PADX=240,PADY=60,TWO=new Set([32,33,34,35,36,37]);
+const PADX=30,PADY=130,CW=1084,CH=1660,TWO=new Set([32,33,34,35,36,37]);
 let M,IMG={};
 const S={head:null,body:null,legs:null,cls:null,hand:null,off:null};
 const CLS={knight:'Лицар',mage:'Маг',archer:'Лучник',bard:'Бард',alch:'Алхімік'};
@@ -43,12 +43,12 @@ function ld(n){return IMG[n]||(IMG[n]=new Promise(r=>{const i=new Image();i.onlo
 async function draw(cv,st,sc=0.8){const tok=(cv._t=(cv._t||0)+1);
  const ops=[];const put=n=>{if(M.layers[n])ops.push(['p',n])};const item=(n,ax,ay,ang)=>ops.push(['i',n,ax,ay,ang]);
  if(st.cls)put('cl_'+st.cls+'_b');
- if(st.hand){const h=+st.hand;item(h,M.fistR[0],M.fistR[1],TWO.has(h)?12:8)}
  put('base_core');put(st.legs?'it_'+st.legs:'base_legs');put(st.body?'it_'+st.body:'base_body');put(st.head?'it_'+st.head:'base_head');
  if(st.cls)put('cl_'+st.cls+'_f');
+ if(st.hand){const h=+st.hand;item(h,M.fistR[0],M.fistR[1],TWO.has(h)?12:8);put('fist')}
  if(st.off){const o=+st.off,[hx,hy]=M.handL;o<=40?item(o,hx+30,hy+70,0):o==41?item(o,hx,hy+20,0):item(o,hx+10,hy+30,0)}
  const imgs=await Promise.all(ops.map(o=>ld(o[0]=='p'?o[1]:'h_'+o[1])));if(tok!==cv._t)return;
- const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const k=cv.width/1300;c.save();c.scale(k,k);c.translate(PADX,PADY);
+ const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const k=cv.width/CW;c.save();c.scale(k,k);c.translate(PADX,PADY);
  ops.forEach((o,j)=>{const i=imgs[j];if(!i)return;if(o[0]=='p'){const L=M.layers[o[1]];c.drawImage(i,L[0],L[1],L[2],L[3])}
   else{const g=M.grip[o[1]];c.save();c.translate(o[2],o[3]);c.rotate(-o[4]*Math.PI/180);c.scale(sc,sc);c.drawImage(i,-g[0],-g[1]);c.restore()}});
  c.restore()}
@@ -65,7 +65,7 @@ for(const [s,t] of SLOTS){ga.add(new Option(t,s));gb.add(new Option(t,s))}ga.val
 async function grid(){const gt=(grid.t=(grid.t||0)+1);const a=SLOTS.find(x=>x[0]==ga.value),b=SLOTS.find(x=>x[0]==gb.value),gg=document.getElementById('gg');gg.innerHTML='';
  if(a===b){document.getElementById('gn').textContent='оберіть два різні слоти';return}
  const A=[null,...a[2]],B=[null,...b[2]];document.getElementById('gn').textContent=A.length*B.length+' поєднань';
- for(const x of A)for(const y of B){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=260;c.height=328;
+ for(const x of A)for(const y of B){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=260;c.height=398;
   f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=(x?nm(a[0],x):'—')+' + '+(y?nm(b[0],y):'—');f.appendChild(cap);gg.appendChild(f);if(gt!==grid.t)return;
   const st={head:null,body:null,legs:null,cls:null,hand:null,off:null};st[a[0]]=x;st[b[0]]=y;await draw(c,st)}}
 ga.onchange=gb.onchange=grid;
