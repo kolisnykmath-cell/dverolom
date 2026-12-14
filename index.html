@@ -1261,14 +1261,24 @@ function netNote(st){const n=$('#net');$('#create').disabled=st!=='ok';$('#joinb
 function lobbyPresence(){if(!room)return;room.presence({app:'dv',nm:clean(prof.nm),tb:HOST&&G&&G.ph==='lobby'?CODE:null,tn:G?G.seats.length:0}).catch(()=>{})}
 function renderTables(){const box=$('#tables');if(!box)return;const L=lobbyPeers.filter(p=>!p.isMe&&p.presence&&typeof p.presence.tb==='string'&&/^[A-Z]{4}$/.test(p.presence.tb));
   box.innerHTML=L.length?L.map(p=>`<button class="tb" data-join="${esc(p.presence.tb)}"><span>Стіл <b>${esc(p.presence.tb)}</b> · ${esc(clean(p.presence.nm))}</span><span class="pill">${ci(p.presence.tn,0,6)}/6</span></button>`).join(''):''}
+/* повернення в гру після перезавантаження або закритої вкладки */
+const DEMO=/[?&]demo=/.test(location.search);
+function markCur(c){if(!DEMO)store.set('dv_cur',Object.assign(c,{t:Date.now()}))}
+function curSaved(){const c=store.get('dv_cur');return c&&!DEMO&&Date.now()-(c.t||0)<12*3600e3?c:null}
+function resumeLocal(){const c=curSaved();if(!c||!c.local)return;const v=store.get('dv_local');if(v&&v.S&&v.S.g.ph==='play'&&v.S.g.v===4)startLocal(v.S);else store.del('dv_cur')}
+function resumeNet(){const c=curSaved();if(!c||c.local||!room||view==='game')return;
+  if(c.host){const v=store.get('dv_h_'+c.code);if(v&&v.S&&v.S.g.ph!=='over')enterTable(c.code,true,v.S);else store.del('dv_cur')}
+  else enterTable(c.code,false)}
 function initRoom(){const u=window.claude&&window.claude.use?window.claude.use('room'):Promise.resolve(null);
-  u.then(r=>{room=r||null;netNote(r?'ok':'none');if(!r)return;r.onPeers(ch=>{lobbyPeers=ch.peers;renderTables()},()=>{room=null;netNote('none')});lobbyPresence()}).catch(()=>{room=null;netNote('none')})}
+  u.then(r=>{room=r||null;netNote(r?'ok':'none');if(!r)return;r.onPeers(ch=>{lobbyPeers=ch.peers;renderTables()},()=>{room=null;netNote('none')});lobbyPresence();resumeNet()}).catch(()=>{room=null;netNote('none')})}
 async function enterTable(code,asHost,restore){
   if(!room)return toast('Гра з друзями тут недоступна');
   prof.nm=clean($('#nm').value||prof.nm);if(!$('#nm').value.trim())return toast('Спершу введи ім’я персонажа');saveProf();
   code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4)return toast('Код столу має 4 літери');
   try{T=await room.join('dv-'+code.toLowerCase())}catch(e){return toast(e&&e.uaMsg||'Не вдалося сісти за стіл. Спробуй ще раз')}
-  CODE=code;HOST=asHost;LOCAL=false;acts=[];G=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
+  CODE=code;HOST=asHost;LOCAL=false;acts=[];G=null;markCur({code,host:!!asHost});
+  if(!asHost){clearTimeout(enterTable.w);enterTable.w=setTimeout(()=>{if(T&&!G&&CODE===code&&!HOST){toast(`Стіл ${code} не знайдено: можливо, гру вже завершено`);leave()}},30000)}
+  lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(HOST){S=restore||{g:{v:3,ph:'lobby',code,host:ME,ts:Date.now(),sets:SETON.slice(),seats:[{u:ME,nm:prof.nm,lk:prof.lk}],log:['Стіл відкрито. Чекаємо на друзів.'],ev:{i:0},ack:{},rv:0}};}
   T.presence(Object.assign({uid:ME,nm:prof.nm,lk:prof.lk,acts:[]},HOST?{host:1,g:S.g}:{})).catch(()=>{});
   T.onPeers(onTable,()=>toast('Зв’язок зі столом втрачено'));
@@ -1291,7 +1301,7 @@ function pub(){const g=S.g;g.rv=(g.rv||0)+1;g.dl=S.dd?S.dd.length:0;g.tl=S.td?S.
   else{let j=JSON.stringify(g);while(bytes(j)>3600&&g.log.length>1){g.log.shift();j=JSON.stringify(g)}
     if(T)T.presence({g}).catch(()=>toast('Не вдалося надіслати хід друзям'));store.set('dv_h_'+CODE,{S,t:Date.now()});store.set('dv_lasthost',CODE);lobbyPresence()}
   setG(g)}
-function setG(g){G=g;
+function setG(g){G=g;if(g.ph==='over')store.del('dv_cur');else if(view==='game'&&Date.now()-(setG.mt||0)>60e3){setG.mt=Date.now();const c=store.get('dv_cur');if(c){c.t=Date.now();store.set('dv_cur',c)}}
   if(g.ev&&g.ev.i!==lastEv){if(lastEv!==null){anim=Object.assign({t0:Date.now()},g.ev);evSound(g.ev);clearTimeout(setG.t);setG.t=setTimeout(render,2100)}lastEv=g.ev.i}
   journal(g);
   if(g.cb&&g.cb.rv!==lastCbRv){lastCbRv=g.cb.rv;rdyLocal=Date.now()+(g.cb.rdyIn||0)}
@@ -1711,8 +1721,8 @@ function parade(){const P=[{lk:{s:2,h:0,hs:2,hr:0},_r:'stone',_c:'knight',eq:['h
 function startLocal(resume){LOCAL=true;HOST=false;CODE=null;T=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(resume){S=resume}else{const names=locals.map((p,i)=>clean(i===0?(p.nm||prof.nm):p.nm)||`Гравець ${i+1}`);
     S={g:{v:3,ph:'lobby',sets:SETON.slice(),seats:names.map((n,i)=>Object.assign({u:locals[i].bot?'bot'+i:'L'+i,nm:n,lk:i===0?prof.lk:{s:rnd(5),h:rnd(7),hs:rnd(3),hr:rnd(4)}},locals[i].bot?{bot:1}:{})),log:[],ev:{i:0},ack:{},rv:0}};A(0,{t:'start'})}
-  viewSeat=S.g.seats[S.g.cur||0]&&!S.g.seats[S.g.cur||0].bot?(S.g.cur||0):Math.max(0,S.g.seats.findIndex(x=>!x.bot));lastCur=null;lastEm=null;lastChn=null;chUn=0;G=null;PV=null;show('game');pub()}
-async function leave(){closeSheet();PV=null;if(T){try{await T.leave()}catch(e){}}T=null;HOST=false;LOCAL=false;G=null;peers=[];show('home');lobbyPresence()}
+  markCur({local:1});viewSeat=S.g.seats[S.g.cur||0]&&!S.g.seats[S.g.cur||0].bot?(S.g.cur||0):Math.max(0,S.g.seats.findIndex(x=>!x.bot));lastCur=null;lastEm=null;lastChn=null;chUn=0;G=null;PV=null;show('game');pub()}
+async function leave(){store.del('dv_cur');clearTimeout(enterTable.w);closeSheet();PV=null;if(T){try{await T.leave()}catch(e){}}T=null;HOST=false;LOCAL=false;G=null;peers=[];show('home');lobbyPresence()}
 
 /* ---------- події ---------- */
 document.addEventListener('click',e=>{
@@ -1747,7 +1757,7 @@ $('#joinf').onsubmit=e=>{e.preventDefault();enterTable($('#code').value,false)};
 $('#chf').onsubmit=e=>{e.preventDefault();const v=$('#chi').value.trim();if(!v)return;send({t:'chat',x:v.slice(0,160)});$('#chi').value=''};
 $('#chat').addEventListener('click',e=>{const b=e.target.closest('[data-chq]');if(b){send({t:'chat',x:b.dataset.chq})}});
 $('#exit').onclick=leave;
-parade();renderHome();initRoom();initData();fit();
+parade();renderHome();initRoom();initData();fit();resumeLocal();
 if(/[?&]demo=fight\b/.test(location.search))setTimeout(()=>{const n=Math.min(6,Math.max(2,+((location.search.match(/[?&]n=(\d)/)||[])[1]||4)));
   locals=['Богдан','Оля','Бот Грім','Марко','Ліза','Петро'].slice(0,n).map((nm,i)=>i===2?{nm,bot:1}:{nm});startLocal();
   const g=S.g,s=g.seats[0];g.cur=0;viewSeat=0;s.lv=5;s.rc=idOf('r_elf');s.cc=idOf('c_mage');s.eq=['wizhat','robe','staff'].map(idOf);s.lk={hr:1};
