@@ -429,6 +429,10 @@ body.fit .bub{top:2px}
 .mloot .mbt{padding:6px 10px;border-radius:10px;background:#3a1512;border:1px solid #7a2a22;color:#f3c9bd}
 .mloot .mbt b{color:#ff8f7a}
 body.fit .mon img.mfull{width:150px}
+body.fit .fs:has(.mfull){display:grid;grid-template-columns:auto minmax(150px,230px);grid-template-rows:auto auto auto auto;column-gap:14px;row-gap:2px;align-content:center;align-items:center;text-align:left}
+body.fit .fs:has(.mfull)>.mon{grid-row:1/span 4;grid-column:1}
+body.fit .fs:has(.mfull)>:not(.mon){grid-column:2;justify-self:start;text-align:left}
+body.fit .fs:has(.mfull) .mloot .mtr{align-self:flex-start}
 .fa{display:inline-block;position:relative;overflow:hidden;aspect-ratio:4/3;background:#f3dfb9;flex:none;vertical-align:middle}
 .fa>img{position:absolute;max-width:none;width:116.67%;height:auto;left:-8.33%;top:-44.44%}
 .ca .fa{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
@@ -478,16 +482,16 @@ body.fit .sgi{gap:6px;transform-origin:0 0}
 body:not(.fit) #stage{overflow:clip}
 body.fit #stage{container-type:inline-size}
 @container (min-width:720px){
-  .sgi:has(>.fight){display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-auto-flow:row dense;column-gap:18px;row-gap:6px;align-content:center}
-  .sgi:has(>.fight)>*{grid-column:2;margin:0}
-  .sgi:has(>.fight)>.news{grid-column:1/-1;grid-row:1}
-  .sgi:has(>.fight)>.fight{grid-column:1;grid-row:2/span 9;align-self:center}
-  .sgi:has(>.fight)>.acts{justify-content:flex-start}
+  .sgi:has(>.fight):not(:has(.mfull)){display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-auto-flow:row dense;column-gap:18px;row-gap:6px;align-content:center}
+  .sgi:has(>.fight):not(:has(.mfull))>*{grid-column:2;margin:0}
+  .sgi:has(>.fight):not(:has(.mfull))>.news{grid-column:1/-1;grid-row:1}
+  .sgi:has(>.fight):not(:has(.mfull))>.fight{grid-column:1;grid-row:2/span 9;align-self:center}
+  .sgi:has(>.fight):not(:has(.mfull))>.acts{justify-content:flex-start}
   .sgi:has(>.fight) .fs .avs svg{width:150px}
   .sgi:has(>.fight) .fs .avs .help svg{width:104px}
   .sgi:has(>.fight) .mon svg,.sgi:has(>.fight) .mon img.ma{width:180px}
   .sgi:has(>.fight) .mon img.mfull{width:176px}
-  .sgi:has(>.fight)>.fhint,.sgi:has(>.fight)>.cdn,.sgi:has(>.fight)>.psn,.sgi:has(>.fight)>.reo{text-align:left}
+  .sgi:has(>.fight):not(:has(.mfull))>.fhint,.sgi:has(>.fight):not(:has(.mfull))>.cdn,.sgi:has(>.fight):not(:has(.mfull))>.psn,.sgi:has(>.fight):not(:has(.mfull))>.reo{text-align:left}
 }
 body:not(.fit) #stage .sgi>.acts{position:sticky;bottom:6px;z-index:8;background:#150c06f0;border:1px solid #c9a25a55;border-radius:14px;padding:8px;box-shadow:0 8px 24px #000c}
 body.fit .news{font-size:14px;padding:4px 10px}
