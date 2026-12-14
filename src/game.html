@@ -420,6 +420,15 @@ body.fit .bub{top:2px}
 .mini.full img.mf{position:absolute;max-width:none;width:116.67%;height:auto;left:-8.33%;top:-44.44%;display:block}
 .pile .mini.full,.pl .mini.full{width:100%!important;height:auto;max-width:96px}
 .mini.full::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2.5px #361e12,inset 0 0 0 3.5px var(--tc);pointer-events:none}
+.mon img.mfull{display:block;width:min(170px,34vw);height:auto;aspect-ratio:2/3;object-fit:contain;transform:scale(var(--sz,1));transform-origin:50% 100%;border-radius:12px;box-shadow:0 12px 26px -10px #000d}
+.fx-buff .mon img.mfull{animation:grow .6s}
+.fight:has(.mfull) .mon{--sz:1!important}
+.mloot{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-width:260px;font-size:13px;line-height:1.3;text-align:left}
+.mloot .mtr{align-self:center;padding:3px 12px;border-radius:99px;background:#3b2a12;border:1px solid #b8892e;color:#ffd77a;font-weight:700}
+.mloot .mtr b{font-size:16px}
+.mloot .mbt{padding:6px 10px;border-radius:10px;background:#3a1512;border:1px solid #7a2a22;color:#f3c9bd}
+.mloot .mbt b{color:#ff8f7a}
+body.fit .mon img.mfull{width:150px}
 .fa{display:inline-block;position:relative;overflow:hidden;aspect-ratio:4/3;background:#f3dfb9;flex:none;vertical-align:middle}
 .fa>img{position:absolute;max-width:none;width:116.67%;height:auto;left:-8.33%;top:-44.44%}
 .ca .fa{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
@@ -477,6 +486,7 @@ body.fit #stage{container-type:inline-size}
   .sgi:has(>.fight) .fs .avs svg{width:150px}
   .sgi:has(>.fight) .fs .avs .help svg{width:104px}
   .sgi:has(>.fight) .mon svg,.sgi:has(>.fight) .mon img.ma{width:180px}
+  .sgi:has(>.fight) .mon img.mfull{width:176px}
   .sgi:has(>.fight)>.fhint,.sgi:has(>.fight)>.cdn,.sgi:has(>.fight)>.psn,.sgi:has(>.fight)>.reo{text-align:left}
 }
 body:not(.fit) #stage .sgi>.acts{position:sticky;bottom:6px;z-index:8;background:#150c06f0;border:1px solid #c9a25a55;border-radius:14px;padding:8px;box-shadow:0 8px 24px #000c}
@@ -1371,7 +1381,7 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
     if((mine||f.bot)&&LOCAL&&!allPassed(g)&&others.length)B+=`<button data-a='{"t":"passall"}'>Ніхто не втручається</button>`;
     B+=skip;
     const hint=mine?(ok?'Поки йде відлік, інші можуть втрутитися або натиснути «Не втручатись».':`Сили замало. ${f.nh?'Допомоги не буде через прокляття. Зіграй зілля':'Попроси допомоги, зіграй зілля'} або тікай: на кубику треба ${Math.max(1,runNeed(f)-runBon(f,g))} або більше${cb.oath?' (але клятва коштуватиме рівня)':''}.`):me_s&&cb.h!==me?'Допоможи, підкинь монстрові карту з руки або натисни «Не втручатись».':'';
-    return`${news}<div class="fight ${fxc(g.cur)} ${anim&&anim.k==='buff'&&Date.now()-anim.t0<1500?'fx-buff':''}"><div class="fs"><div class="avs">${avatar(f,{mood:moodOf(g.cur)})}${h?`<span class="help">${avatar(h,{mood:moodOf(cb.h)})}</span>`:''}</div><div class="pow ${ok?'':'lose'}">${sp}</div><div class="mname">${nm}${h?' і '+esc(h.nm):''}</div><div class="why">${why}</div></div><div class="vs">проти</div><div class="fs"><div class="mon ${fresh?'reveal':''}" style="--sz:${(.78+Math.min(m.lv,20)/45).toFixed(2)}"><div class="bob2">${monsterArt(m)}</div></div><div class="pow m">${mp}</div><div class="mname">${esc(m.n)}</div><div class="why">${mwhy}.${special(m)?' '+esc(special(m))+'.':''} Погане: ${esc(m.bt)}</div></div></div>
+    return`${news}<div class="fight ${fxc(g.cur)} ${anim&&anim.k==='buff'&&Date.now()-anim.t0<1500?'fx-buff':''}"><div class="fs"><div class="avs">${avatar(f,{mood:moodOf(g.cur)})}${h?`<span class="help">${avatar(h,{mood:moodOf(cb.h)})}</span>`:''}</div><div class="pow ${ok?'':'lose'}">${sp}</div><div class="mname">${nm}${h?' і '+esc(h.nm):''}</div><div class="why">${why}</div></div><div class="vs">проти</div><div class="fs"><div class="mon ${fresh?'reveal':''}" style="--sz:${(.78+Math.min(m.lv,20)/45).toFixed(2)}"><div class="bob2">${(m.full||m.fa)?`<img class="mfull" src="${esc(m.full||m.fa)}" alt="Карта монстра ${esc(m.n)}" draggable="false">`:monsterArt(m)}</div></div><div class="pow m">${mp}</div><div class="mname">${esc(m.n)}</div><div class="why">${mwhy}${special(m)?'. '+esc(special(m)):''}</div><div class="mloot"><span class="mtr">💰 <b>${trOf(g)}</b> ${SKR(trOf(g))}${(m.lu||1)>1?` · +${m.lu} рівні`:''}</span><span class="mbt"><b>Погане:</b> ${esc(m.bt)}</span></div></div></div>
     ${cb.off.length&&!mine?`<div class="chips">${cb.off.map(j=>`<span class="chip">${esc(g.seats[j].nm)} пропонує допомогу за ${(cb.oq&&cb.oq[j])||0}</span>`).join('')}</div>`:''}${cb.pl.length?`<div class="chips">${cb.pl.map(([id,sd,by,v])=>`<span class="chip ${sd}">${esc(cd(id).n)}: ${sg(v)} ${sd==='m'?'монстру':'героям'} · ${esc((g.seats[by]||{}).nm||'')}</span>`).join('')}</div>`:''}
     <p class="fhint">${hint}</p><p class="cdn" id="cdn" aria-live="polite"></p>${cb.ro&&me_s&&!mine&&cb.h!==me&&!passed.includes(me)?`<p class="reo">Бій змінився: можна знову втрутитися</p>`:''}${others.length?`<p class="psn">${passed.filter(j=>others.includes(j)).length?`Не втручаються: ${others.filter(j=>passed.includes(j)).map(j=>esc(g.seats[j].nm)).join(', ')} (${others.filter(j=>passed.includes(j)).length} з ${others.length})`:`Ще ніхто не відмовився втручатися (0 з ${others.length})`}</p>`:''}<div class="acts">${B}</div>`}
   if(g.st==='end'){const L=g.last,c=L&&L.m?cd(L.m):null;let res='';
