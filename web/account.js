@@ -2,7 +2,8 @@
    Працює лише на сайті. Налаштування проєкту Firebase лежать у web/firebase-config.js;
    поки там null, кнопки входу немає і сторінка поводиться як раніше.
    Гра викликає window.dvOver(підсумок) один раз, коли партія закінчилася. */
-import CFG from './firebase-config.js';
+// налаштування беремо з тією ж версією, що й цей файл, щоб браузер не тримав старі з кешу
+const CFG = (await import('./firebase-config.js?v=' + (new URL(import.meta.url).searchParams.get('v') || '')).catch(() => ({ default: null }))).default;
 
 const ON = 'dv_acc_on', Q = 'dv_acc_q', LATE = 'dv_acc_late';
 const ls = {

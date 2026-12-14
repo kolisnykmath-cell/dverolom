@@ -4,7 +4,7 @@ const path = require('path'), fs = require('fs');
 const src = fs.readFileSync(path.join(__dirname, 'game.test.js'), 'utf8');
 const head = src.slice(0, src.indexOf('(async () => {'));
 const acc = fs.readFileSync(path.join(__dirname, '..', 'web', 'account.js'), 'utf8')
-  .replace(/^import CFG from .*$/m, "const CFG={projectId:'test'};");
+  .replace(/^const CFG = .*$/m, "const CFG={projectId:'test'};");
 // fake Firebase: one in-memory database per browser, rules like firestore.rules (no overwrite)
 const mock = uid => `(function(){const DB={};window.__DB=DB;return{cb:null,me:null,
   onUser(cb){this.cb=cb;cb(this.me)},
