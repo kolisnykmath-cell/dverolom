@@ -40,15 +40,18 @@ const SLOTS=[['head','Голова',range(1,8)],['body','Тіло',range(9,16)],
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i<10?'0'+i:''+i);return r}
 const nm=(s,v)=>s==='cls'?CLS[v]:M.names[v][1];
 function ld(n){return IMG[n]||(IMG[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='l/'+n+'.webp'}))}
-async function draw(cv,st,sc=0.8){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const k=cv.width/1300;c.save();c.scale(k,k);c.translate(PADX,PADY);
- const put=async n=>{const L=M.layers[n];if(!L)return;const i=await ld(n);if(i)c.drawImage(i,L[0],L[1],L[2],L[3])};
- const item=async(n,ax,ay,ang)=>{const i=await ld('h_'+n),g=M.grip[n];if(!i)return;c.save();c.translate(ax,ay);c.rotate(-ang*Math.PI/180);c.scale(sc,sc);c.drawImage(i,-g[0],-g[1]);c.restore()};
- const L=[];if(st.cls)L.push(()=>put('cl_'+st.cls+'_b'));
- if(st.hand){const h=+st.hand;L.push(()=>item(h,M.fistR[0],M.fistR[1],TWO.has(h)?12:8))}
- L.push(()=>put('base_core'),()=>put(st.legs?'it_'+st.legs:'base_legs'),()=>put(st.body?'it_'+st.body:'base_body'),()=>put(st.head?'it_'+st.head:'base_head'));
- if(st.cls)L.push(()=>put('cl_'+st.cls+'_f'));
- if(st.off){const o=+st.off,[hx,hy]=M.handL;L.push(()=>o<=40?item(o,hx+30,hy+70,0):o==41?item(o,hx,hy+20,0):item(o,hx+10,hy+30,0))}
- for(const f of L)await f();c.restore()}
+async function draw(cv,st,sc=0.8){const tok=(cv._t=(cv._t||0)+1);
+ const ops=[];const put=n=>{if(M.layers[n])ops.push(['p',n])};const item=(n,ax,ay,ang)=>ops.push(['i',n,ax,ay,ang]);
+ if(st.cls)put('cl_'+st.cls+'_b');
+ if(st.hand){const h=+st.hand;item(h,M.fistR[0],M.fistR[1],TWO.has(h)?12:8)}
+ put('base_core');put(st.legs?'it_'+st.legs:'base_legs');put(st.body?'it_'+st.body:'base_body');put(st.head?'it_'+st.head:'base_head');
+ if(st.cls)put('cl_'+st.cls+'_f');
+ if(st.off){const o=+st.off,[hx,hy]=M.handL;o<=40?item(o,hx+30,hy+70,0):o==41?item(o,hx,hy+20,0):item(o,hx+10,hy+30,0)}
+ const imgs=await Promise.all(ops.map(o=>ld(o[0]=='p'?o[1]:'h_'+o[1])));if(tok!==cv._t)return;
+ const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const k=cv.width/1300;c.save();c.scale(k,k);c.translate(PADX,PADY);
+ ops.forEach((o,j)=>{const i=imgs[j];if(!i)return;if(o[0]=='p'){const L=M.layers[o[1]];c.drawImage(i,L[0],L[1],L[2],L[3])}
+  else{const g=M.grip[o[1]];c.save();c.translate(o[2],o[3]);c.rotate(-o[4]*Math.PI/180);c.scale(sc,sc);c.drawImage(i,-g[0],-g[1]);c.restore()}});
+ c.restore()}
 function ui(){const box=document.getElementById('slots');box.innerHTML='';
  for(const [s,t,vals] of SLOTS){const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>'+t+'</h3>';const ch=document.createElement('div');ch.className='chips';
   for(const v of [null,...vals]){const b=document.createElement('button');b.textContent=v===null?'нічого':(s==='cls'?'':v+' ')+nm(s,v);if(S[s]===v)b.className='on';b.onclick=()=>{S[s]=v;ui();draw(cv,S)};ch.appendChild(b)}
@@ -59,11 +62,11 @@ document.getElementById('clr').onclick=()=>{for(const k in S)S[k]=null;ui();draw
 // grid of combinations
 const ga=document.getElementById('ga'),gb=document.getElementById('gb');
 for(const [s,t] of SLOTS){ga.add(new Option(t,s));gb.add(new Option(t,s))}ga.value='head';gb.value='body';
-async function grid(){const a=SLOTS.find(x=>x[0]==ga.value),b=SLOTS.find(x=>x[0]==gb.value),gg=document.getElementById('gg');gg.innerHTML='';
+async function grid(){const gt=(grid.t=(grid.t||0)+1);const a=SLOTS.find(x=>x[0]==ga.value),b=SLOTS.find(x=>x[0]==gb.value),gg=document.getElementById('gg');gg.innerHTML='';
  if(a===b){document.getElementById('gn').textContent='оберіть два різні слоти';return}
  const A=[null,...a[2]],B=[null,...b[2]];document.getElementById('gn').textContent=A.length*B.length+' поєднань';
  for(const x of A)for(const y of B){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=260;c.height=328;
-  f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=(x?nm(a[0],x):'—')+' + '+(y?nm(b[0],y):'—');f.appendChild(cap);gg.appendChild(f);
+  f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=(x?nm(a[0],x):'—')+' + '+(y?nm(b[0],y):'—');f.appendChild(cap);gg.appendChild(f);if(gt!==grid.t)return;
   const st={head:null,body:null,legs:null,cls:null,hand:null,off:null};st[a[0]]=x;st[b[0]]=y;await draw(c,st)}}
 ga.onchange=gb.onchange=grid;
 const tab=g=>{document.getElementById('one').style.display=g?'none':'';document.getElementById('grid').style.display=g?'block':'none';t1.classList.toggle('on',!g);t2.classList.toggle('on',g);if(g&&!document.getElementById('gg').children.length)grid()};
