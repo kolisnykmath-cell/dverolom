@@ -434,13 +434,14 @@ img.mfull{cursor:zoom-in}
 @container (min-width:1000px){
   .sgi:has(.mfull){display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:18px;row-gap:6px;align-content:center;align-items:start}
   .sgi:has(.mfull)>*{grid-column:2;margin:0}
-  .sgi:has(.mfull)>.fight{grid-column:1;grid-row:1/span 30;align-self:center;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:10px}
+  .sgi:has(.mfull)>.fight{grid-column:1;grid-row:1/span 30;align-self:center;grid-template-columns:auto auto auto;justify-content:space-evenly;align-items:center;column-gap:10px}
   .sgi:has(.mfull)>.fhint,.sgi:has(.mfull)>.cdn,.sgi:has(.mfull)>.psn,.sgi:has(.mfull)>.reo{text-align:left}
   .sgi:has(.mfull)>.acts,.sgi:has(.mfull)>.chips{justify-content:flex-start}
   .sgi:has(.mfull) .mon img.mfull{height:360px;width:auto}
 }
-body.fit .fs:has(.mfull){display:grid;grid-template-columns:auto minmax(150px,230px);grid-template-rows:auto auto auto auto;column-gap:14px;row-gap:2px;align-content:center;align-items:center;text-align:left}
-body.fit .fs:has(.mfull)>.mon{grid-row:1/span 4;grid-column:1}
+body.fit .fs:has(.mfull){display:grid;grid-template-columns:auto minmax(150px,230px);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:14px;row-gap:2px;align-content:center;align-items:center;text-align:left}
+body.fit .fs:has(.mfull)>.mon{grid-row:1/-1;grid-column:1}
+body.fit .fs:has(.mfull)>.pow{grid-row:2}body.fit .fs:has(.mfull)>.mname{grid-row:3}body.fit .fs:has(.mfull)>.why{grid-row:4}body.fit .fs:has(.mfull)>.mloot{grid-row:5}
 body.fit .fs:has(.mfull)>:not(.mon){grid-column:2;justify-self:start;text-align:left}
 body.fit .fs:has(.mfull) .mloot .mtr{align-self:flex-start}
 .fa{display:inline-block;position:relative;overflow:hidden;aspect-ratio:4/3;background:#f3dfb9;flex:none;vertical-align:middle}
@@ -1304,7 +1305,12 @@ function pub(){const g=S.g;g.rv=(g.rv||0)+1;g.dl=S.dd?S.dd.length:0;g.tl=S.td?S.
   else{let j=JSON.stringify(g);while(bytes(j)>3600&&g.log.length>1){g.log.shift();j=JSON.stringify(g)}
     if(T)T.presence({g}).catch(()=>toast('Не вдалося надіслати хід друзям'));store.set('dv_h_'+CODE,{S,t:Date.now()});store.set('dv_lasthost',CODE);lobbyPresence()}
   setG(g)}
-function setG(g){G=g;if(g.ph==='over')store.del('dv_cur');else if(view==='game'&&Date.now()-(setG.mt||0)>60e3){setG.mt=Date.now();const c=store.get('dv_cur');if(c){c.t=Date.now();store.set('dv_cur',c)}}
+/* підсумок завершеної гри для кабінету на сайті (web/account.js); у Claude ніхто його не слухає */
+function overSum(g){const my=LOCAL?g.seats.findIndex(s=>s.u==='L0'):g.seats.findIndex(s=>s.u===ME);if(my<0||!g.gn)return null;
+  const pl=i=>i===g.win?1:1+(g.win>=0?1:0)+g.seats.filter((s,j)=>j!==g.win&&j!==i&&s.lv>g.seats[i].lv).length;
+  return{id:g.gn+(LOCAL?'-l':'-o'),ts:Date.now(),mode:LOCAL?'local':'online',code:LOCAL?'':String(CODE||''),place:pl(my),of:g.seats.length,lv:g.seats[my].lv,won:my===g.win,winner:g.win>=0?String(g.seats[g.win].nm||''):'',turns:g.tn||0,
+    players:g.seats.map((s,i)=>({n:String(s.nm||''),lv:s.lv||1,r:(RACE[raceOf(s)]||{}).n||'',c:clsOf(s)!=='none'?(CLS[clsOf(s)]||{}).n||'':'',bot:!!s.bot,me:i===my,win:i===g.win,place:pl(i)}))}}
+function setG(g){G=g;if(g.ph==='over'){store.del('dv_cur');if(window.dvOver&&!DEMO&&setG.ov!==g.gn){setG.ov=g.gn;try{const r=overSum(g);if(r)window.dvOver(r)}catch(e){}}}else if(view==='game'&&Date.now()-(setG.mt||0)>60e3){setG.mt=Date.now();const c=store.get('dv_cur');if(c){c.t=Date.now();store.set('dv_cur',c)}}
   if(g.ev&&g.ev.i!==lastEv){if(lastEv!==null){anim=Object.assign({t0:Date.now()},g.ev);evSound(g.ev);clearTimeout(setG.t);setG.t=setTimeout(render,2100)}lastEv=g.ev.i}
   journal(g);
   if(g.cb&&g.cb.rv!==lastCbRv){lastCbRv=g.cb.rv;rdyLocal=Date.now()+(g.cb.rdyIn||0)}

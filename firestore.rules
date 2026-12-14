@@ -1,0 +1,24 @@
+rules_version = '2';
+// Дверолом: кожен бачить і записує лише свої ігри. Чужі кабінети закриті.
+// Вставити у Firebase: Firestore Database > Rules > замінити все цим текстом > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/games/{gameId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && gameId.size() <= 40
+        && request.resource.data.keys().hasOnly(['ts', 'mode', 'code', 'place', 'of', 'lv', 'won', 'winner', 'turns', 'players'])
+        && request.resource.data.ts is int
+        && request.resource.data.mode in ['local', 'online']
+        && request.resource.data.code is string && request.resource.data.code.size() <= 8
+        && request.resource.data.place is int && request.resource.data.place >= 1 && request.resource.data.place <= 6
+        && request.resource.data.of is int && request.resource.data.of >= 1 && request.resource.data.of <= 6
+        && request.resource.data.lv is int && request.resource.data.lv >= 1 && request.resource.data.lv <= 30
+        && request.resource.data.won is bool
+        && request.resource.data.winner is string && request.resource.data.winner.size() <= 24
+        && request.resource.data.turns is int
+        && request.resource.data.players is list && request.resource.data.players.size() <= 6;
+      allow update: if false;
+    }
+  }
+}

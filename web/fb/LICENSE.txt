@@ -1,0 +1,4 @@
+Firebase JavaScript SDK 13.5.0 (firebase-app.js, firebase-auth.js, firebase-firestore-lite.js),
+copied from the npm package "firebase"; the only change is that the import of firebase-app.js
+points to ./app.js. Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0

@@ -25,6 +25,7 @@ HEAD_ADD = f'''<meta name="description" content="Дверолом: весела 
 <link rel="icon" href="art/c/hen.webp" type="image/webp">
 <script src="web/peerjs.min.js"></script>
 <script src="web/claude-shim.js?v=__SHIM__"></script>
+<script type="module" src="web/account.js?v=__ACC__"></script>
 </head>'''
 
 SW_REG = '''<script>
@@ -58,13 +59,15 @@ def main():
         html = f.read()
     with open(os.path.join(ROOT, 'web', 'claude-shim.js'), 'rb') as f:
         shim_v = hashlib.sha256(f.read()).hexdigest()[:10]
+    with open(os.path.join(ROOT, 'web', 'account.js'), 'rb') as f, open(os.path.join(ROOT, 'web', 'firebase-config.js'), 'rb') as g:
+        acc_v = hashlib.sha256(f.read() + g.read()).hexdigest()[:10]
     errors = []
     for old, new, count in PATCHES:
         n = html.count(old)
         if n != count:
             errors.append(f'patch expected {count}x, found {n}x: {old[:70]!r}')
             continue
-        html = html.replace(old, new.replace('__SHIM__', shim_v))
+        html = html.replace(old, new.replace('__SHIM__', shim_v).replace('__ACC__', acc_v))
     if errors:
         sys.exit('BUILD FAILED\n' + '\n'.join(errors))
     # every picture the game names must exist on the site
