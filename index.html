@@ -48,7 +48,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 0}
 .panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .panel p{margin:0;color:var(--dim);font-size:15px}
-.hpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .hpick button{container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;min-height:0;border-radius:14px;border:2px solid var(--line);background:var(--s2,#241b16);color:var(--ink,#f3e6d6);font-size:14px}
 .hpick button svg{width:100%;max-width:96px;height:auto}
 .hpick span{font-size:min(14px,14.5cqw);font-weight:700;line-height:1.15;max-width:100%;text-align:center;white-space:nowrap}
@@ -209,6 +209,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 @keyframes bob{50%{transform:translateY(-3px)}}
 .wpn{transform-origin:0 0}
 .atk .wpn{animation:swing .55s ease-in-out 2}
+.atk .wpnl{animation-name:swingl}
+@keyframes swingl{35%{transform:rotate(55deg)}70%{transform:rotate(-38deg)}}
 @keyframes swing{35%{transform:rotate(-55deg)}70%{transform:rotate(38deg)}}
 .glow{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.55}}
@@ -999,10 +1001,25 @@ function heroHead(src,hd){
   k+=[2,3,4,7].includes(hd)?`<g clip-path="url(#hcHead)">${I(src)}</g>`:I(src);
   if(hd){const [x,y,w,t,dx,dy]=HFIT[hd];k+=`<g transform="translate(${x+dx} ${y+dy}) scale(${w} ${t}) translate(${-x} ${-y})"><g clip-path="url(#hcI${hd})">${I('h'+hd)}</g></g>`}
   return k+'</g>'}
+/* Рудий V3: шари вирізані з цілих малюнків (art/v3, половинний розмір, малюємо в початкових координатах 1024×1536). */
+const V3={"L":{"base_core":[144,382,599,917],"fist":[144,472,126,140],"base_head":[248,88,551,535],"base_body":[155,597,638,593],"base_legs":[192,1249,614,215],"it_01":[229,137,572,482],"it_02":[156,48,713,571],"it_03":[120,33,784,585],"it_04":[160,53,776,566],"it_05":[301,183,511,438],"it_06":[248,89,544,534],"it_07":[256,96,600,522],"it_08":[191,17,641,602],"it_09":[154,597,639,593],"it_10":[155,597,638,593],"it_11":[153,597,640,618],"it_12":[155,597,637,593],"it_13":[156,597,633,593],"it_14":[156,597,641,593],"it_15":[143,597,643,698],"it_16":[155,597,638,593],"it_17":[195,1227,616,237],"it_18":[232,1166,538,335],"it_19":[240,1176,526,324],"it_20":[206,1221,592,241],"cl_knight_b":[167,612,840,589],"cl_knight_f":[335,664,458,524],"cl_mage_b":[25,649,973,618],"cl_mage_f":[304,665,465,587],"cl_archer_b":[610,471,240,410],"cl_archer_f":[610,488,133,392],"cl_bard_f":[179,415,724,752],"cl_alch_b":[411,671,352,478],"cl_alch_f":[413,677,282,488],"h_21":[393,409,236,691],"h_22":[451,441,148,647],"h_23":[385,388,234,719],"h_24":[441,456,242,639],"h_25":[478,568,138,424],"h_26":[386,551,249,448],"h_27":[443,564,139,394],"h_28":[437,511,156,481],"h_29":[455,513,123,489],"h_30":[379,466,260,563],"h_31":[407,539,214,466],"h_32":[455,209,198,1058],"h_33":[466,307,200,871],"h_34":[371,159,280,1151],"h_35":[400,365,234,772],"h_36":[453,136,117,1187],"h_37":[354,127,327,1203],"h_38":[293,527,438,474],"h_39":[262,499,496,525],"h_40":[275,342,479,830],"h_41":[389,569,248,394],"h_42":[368,605,283,364],"h_43":[359,584,308,396]},"g":{"21":[118,552],"22":[55,517],"23":[126,574],"24":[70,510],"25":[32,338],"26":[125,358],"27":[68,314],"28":[74,384],"29":[56,390],"30":[132,449],"31":[107,372],"32":[33,528],"33":[20,435],"34":[156,713],"35":[110,617],"36":[58,830],"37":[158,841],"38":[218,236],"39":[248,262],"40":[239,414],"41":[124,24],"42":[141,182],"43":[154,198]},"f":[207,545],"o":[645,925]};
+function avatarV3(s,o,c,q,mood,hd,bd,ft,r,l){
+  const I=(x,a='')=>{const b=V3.L[x];return b?`<image href="art/v3/${x}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"${a}/>`:''},p2=x=>String(x).padStart(2,'0');
+  const H=(n,ax,ay,ang,cls)=>{const b=V3.L['h_'+n],g=V3.g[n];if(!b||!g)return'';const im=`<image href="art/v3/h_${n}.webp" x="${-g[0]}" y="${-g[1]}" width="${b[2]}" height="${b[3]}"/>`;
+    return`<g transform="translate(${ax} ${ay})">${cls?`<g class="${cls}">`:''}<g transform="rotate(${-ang}) scale(.8)">${im}</g>${cls?'</g>':''}</g>`};
+  const cl=KITCL.has(c)?c:'';
+  let k=(cl?I('cl_'+cl+'_b'):'')+I('base_core')+I(ft?'it_'+p2(ft):'base_legs')+I(bd?'it_'+p2(bd):'base_body')+I(hd?'it_'+p2(hd):'base_head')+(cl?I('cl_'+cl+'_f'):'');
+  if(r){k+=H(r,V3.f[0],V3.f[1],r>31?12:8,'wpn wpnl')+I('fist')}
+  if(l){const [hx,hy]=V3.o;k+=l<41?H(l,hx+30,hy+70,0):l===41?H(l,hx,hy+20,0):H(l,hx+10,hy+30,0)}
+  const sc=.109;
+  let h=`<ellipse cx="60" cy="163" rx="30" ry="5" fill="#000" opacity=".35"/><g transform="translate(${(60-474*sc).toFixed(2)} ${(163-1463*sc).toFixed(2)}) scale(${sc})">${k}</g>`;
+  if(mood==='dead')h+=`<ellipse cx="60" cy="1" rx="16" ry="4" fill="none" stroke="#ffe36b" stroke-width="2.5"/>`;
+  return`<svg class="av av-k av-v3${mood==='dead'?' av-dead':''}${o.cls?' '+o.cls:''}" viewBox="${o.vb||'0 -14 120 184'}" aria-hidden="true"><g opacity="${mood==='dead'?.55:1}"><g class="${o.still?'':'bob'}">${h}</g></g></svg>`}
 function avatarK(s,o,c,q,mood){
   const n=x=>x&&KIT[x.k]||0,L=x=>`<image href="art/kit/${x}.webp" width="1122" height="1402"/>`,rc=raceOf(s),rr=KITR.has(rc)?rc+'_':'';
   let hd=n(q.h)||KIT[KITDEF[c]]||0,bd=n(q.b)||(c==='knight'?KIT.chain:0),ft=n(q.f),r=n(q.w),l=n(q.o);
   if(hd>8)hd=0;if(bd<9||bd>16)bd=0;if(ft<17||ft>20)ft=0;if(r<21||r>37)r=0;if(l<38||l>43)l=0;if(r>31)l=0;
+  if(s.lk&&s.lk.hr===4){if(!rr)return avatarV3(s,o,c,q,mood,hd,bd,ft,r,l);s={...s,lk:{...s.lk,hr:0}}}
   const pose=rr&&!(s.lk&&s.lk.hr>0)&&(mood==='dead'?'down':mood==='win'?'cheer':'');
   let k;
   if(pose)k=L(rr+'pose_'+pose);
@@ -1266,10 +1283,12 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
 let room,T=null,CODE=null,HOST=false,G=null,peers=[],lobbyPeers=[],acts=[],lastN=0,view='home',me=-1,viewSeat=0,sheet=null;
 let lastEm=null,lastChn=null,chUn=0,EMO=null,lastEv=null,lastMsg,lastCbRv=null,rdyLocal=0,anim=null,lastCur=null;
 const ME=store.get('dv_uid')||(()=>{const u='u'+Math.random().toString(36).slice(2,10);store.set('dv_uid',u);return u})();
-let prof=store.get('dv_me')||{nm:'',lk:{s:1,h:1,hs:0}};
+let prof=store.get('dv_me')||{nm:'',lk:{s:1,h:1,hs:0,hr:4}};
+/* Рудий V3 став героєм за замовчуванням: один раз переводимо тих, хто мав Пройдисвіта. */
+if(!store.get('dv_v3')){if(prof.lk&&!prof.lk.hr){prof.lk.hr=4;if(store.get('dv_me'))store.set('dv_me',prof)}store.set('dv_v3',1)}
 const clean=n=>(String(n||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16))||'Гравець';
 const ci=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(+v||0)));
-const cleanLk=l=>({s:ci(l&&l.s,0,4),h:ci(l&&l.h,0,6),hs:ci(l&&l.hs,0,2),hr:ci(l&&l.hr,0,3)});
+const cleanLk=l=>({s:ci(l&&l.s,0,4),h:ci(l&&l.h,0,6),hs:ci(l&&l.hs,0,2),hr:ci(l&&l.hr,0,4)});
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 function netNote(st){const n=$('#net');$('#create').disabled=st!=='ok';$('#joinb').disabled=st!=='ok';
   n.textContent=st==='ok'?'Створи стіл і скажи друзям код, або зайди за стіл друга нижче.':st==='none'?'Гра з друзями зараз недоступна: потрібен інтернет. Гра на одному пристрої працює.':'Підключаюся до кімнати…'}
@@ -1720,7 +1739,7 @@ function setsHTML(on,act){const cnt=id=>EFF.filter(c=>c.set===id).reduce((p,c)=>
   return`<div class="sets"><p class="setsh">Колоди в грі</p><div class="setl">${SETS.map(z=>{const has=on.includes(z.id),nx=has?on.filter(x=>x!==z.id):on.concat(z.id),last=has&&on.length===1;
     return`<button class="setb" aria-pressed="${has}" ${act&&!last?act(nx):'disabled'} title="${esc(z.d||'')}${last?' Потрібна хоча б одна колода.':''}"><span class="setk" aria-hidden="true">${has?'✓':''}</span><span><b>${esc(z.n)}</b><small>${cnt(z.id)} карт</small></span></button>`}).join('')}</div>${act?'':'<p class="hint">Колоди обирає ведучий.</p>'}</div>`}
 function renderHome(){
-  $('#swHr').innerHTML=['Пройдисвіт','Лада','Капітан','Лук’ян'].map((t,i)=>`<button aria-pressed="${(prof.lk.hr||0)===i}" data-lk="hr:${i}">${avatar({lk:Object.assign({},prof.lk,{hr:i})},{still:1})}<span>${t}</span></button>`).join('');
+  $('#swHr').innerHTML=[['Рудий',4],['Пройдисвіт',0],['Лада',1],['Капітан',2],['Лук’ян',3]].map(([t,i])=>`<button aria-pressed="${(prof.lk.hr||0)===i}" data-lk="hr:${i}">${avatar({lk:Object.assign({},prof.lk,{hr:i})},{still:1})}<span>${t}</span></button>`).join('');
   if(!locals.length)locals=[{nm:''},{nm:'Гравець 2'}];
   $('#lps').innerHTML=locals.map((p,i)=>`<div class="lp" style="margin-bottom:6px"><input data-lp="${i}" maxlength="16" value="${esc(i===0&&!p.nm?prof.nm:p.nm)}" placeholder="Гравець ${i+1}" aria-label="${p.bot?'Бот':'Гравець'} ${i+1}" ${p.bot?'readonly class="botin"':''}>${locals.length>1?`<button data-lprm="${i}" aria-label="Прибрати гравця">✕</button>`:''}</div>`).join('');
   $('#lsets').innerHTML=setsHTML(SETON,on=>`data-lset="${esc(on.join(','))}"`);
@@ -1740,7 +1759,7 @@ function parade(){const P=[{lk:{s:2,h:0,hs:2,hr:0},_r:'stone',_c:'knight',eq:['h
     g.querySelectorAll('svg').forEach(v=>v.style.width='118px');document.body.appendChild(g)}}
 function startLocal(resume){LOCAL=true;HOST=false;CODE=null;T=null;lastEv=null;lastMsg=undefined;lastCbRv=null;
   if(resume){S=resume}else{const names=locals.map((p,i)=>clean(i===0?(p.nm||prof.nm):p.nm)||`Гравець ${i+1}`);
-    S={g:{v:3,ph:'lobby',sets:SETON.slice(),seats:names.map((n,i)=>Object.assign({u:locals[i].bot?'bot'+i:'L'+i,nm:n,lk:i===0?prof.lk:{s:rnd(5),h:rnd(7),hs:rnd(3),hr:rnd(4)}},locals[i].bot?{bot:1}:{})),log:[],ev:{i:0},ack:{},rv:0}};A(0,{t:'start'})}
+    S={g:{v:3,ph:'lobby',sets:SETON.slice(),seats:names.map((n,i)=>Object.assign({u:locals[i].bot?'bot'+i:'L'+i,nm:n,lk:i===0?prof.lk:{s:rnd(5),h:rnd(7),hs:rnd(3),hr:rnd(5)}},locals[i].bot?{bot:1}:{})),log:[],ev:{i:0},ack:{},rv:0}};A(0,{t:'start'})}
   markCur({local:1});viewSeat=S.g.seats[S.g.cur||0]&&!S.g.seats[S.g.cur||0].bot?(S.g.cur||0):Math.max(0,S.g.seats.findIndex(x=>!x.bot));lastCur=null;lastEm=null;lastChn=null;chUn=0;G=null;PV=null;show('game');pub()}
 async function leave(){store.del('dv_cur');clearTimeout(enterTable.w);closeSheet();PV=null;if(T){try{await T.leave()}catch(e){}}T=null;HOST=false;LOCAL=false;G=null;peers=[];show('home');lobbyPresence()}
 
