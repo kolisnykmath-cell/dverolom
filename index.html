@@ -428,7 +428,17 @@ body.fit .bub{top:2px}
 .mloot .mtr b{font-size:16px}
 .mloot .mbt{padding:6px 10px;border-radius:10px;background:#3a1512;border:1px solid #7a2a22;color:#f3c9bd}
 .mloot .mbt b{color:#ff8f7a}
-body.fit .mon img.mfull{width:150px}
+body.fit .mon img.mfull{width:auto;height:300px}
+.fight:has(.mfull) .bob2{animation:none}
+img.mfull{cursor:zoom-in}
+@container (min-width:1000px){
+  .sgi:has(.mfull){display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:18px;row-gap:6px;align-content:center;align-items:start}
+  .sgi:has(.mfull)>*{grid-column:2;margin:0}
+  .sgi:has(.mfull)>.fight{grid-column:1;grid-row:1/span 30;align-self:center;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:10px}
+  .sgi:has(.mfull)>.fhint,.sgi:has(.mfull)>.cdn,.sgi:has(.mfull)>.psn,.sgi:has(.mfull)>.reo{text-align:left}
+  .sgi:has(.mfull)>.acts,.sgi:has(.mfull)>.chips{justify-content:flex-start}
+  .sgi:has(.mfull) .mon img.mfull{height:360px;width:auto}
+}
 body.fit .fs:has(.mfull){display:grid;grid-template-columns:auto minmax(150px,230px);grid-template-rows:auto auto auto auto;column-gap:14px;row-gap:2px;align-content:center;align-items:center;text-align:left}
 body.fit .fs:has(.mfull)>.mon{grid-row:1/span 4;grid-column:1}
 body.fit .fs:has(.mfull)>:not(.mon){grid-column:2;justify-self:start;text-align:left}
@@ -490,7 +500,6 @@ body.fit #stage{container-type:inline-size}
   .sgi:has(>.fight) .fs .avs svg{width:150px}
   .sgi:has(>.fight) .fs .avs .help svg{width:104px}
   .sgi:has(>.fight) .mon svg,.sgi:has(>.fight) .mon img.ma{width:180px}
-  .sgi:has(>.fight) .mon img.mfull{width:176px}
   .sgi:has(>.fight):not(:has(.mfull))>.fhint,.sgi:has(>.fight):not(:has(.mfull))>.cdn,.sgi:has(>.fight):not(:has(.mfull))>.psn,.sgi:has(>.fight):not(:has(.mfull))>.reo{text-align:left}
 }
 body:not(.fit) #stage .sgi>.acts{position:sticky;bottom:6px;z-index:8;background:#150c06f0;border:1px solid #c9a25a55;border-radius:14px;padding:8px;box-shadow:0 8px 24px #000c}
@@ -1405,7 +1414,7 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
     if((mine||f.bot)&&LOCAL&&!allPassed(g)&&others.length)B+=`<button data-a='{"t":"passall"}'>Ніхто не втручається</button>`;
     B+=skip;
     const hint=mine?(ok?'Поки йде відлік, інші можуть втрутитися або натиснути «Не втручатись».':`Сили замало. ${f.nh?'Допомоги не буде через прокляття. Зіграй зілля':'Попроси допомоги, зіграй зілля'} або тікай: на кубику треба ${Math.max(1,runNeed(f)-runBon(f,g))} або більше${cb.oath?' (але клятва коштуватиме рівня)':''}.`):me_s&&cb.h!==me?'Допоможи, підкинь монстрові карту з руки або натисни «Не втручатись».':'';
-    return`${news}<div class="fight ${fxc(g.cur)} ${anim&&anim.k==='buff'&&Date.now()-anim.t0<1500?'fx-buff':''}"><div class="fs"><div class="avs">${avatar(f,{mood:moodOf(g.cur)})}${h?`<span class="help">${avatar(h,{mood:moodOf(cb.h)})}</span>`:''}</div><div class="pow ${ok?'':'lose'}">${sp}</div><div class="mname">${nm}${h?' і '+esc(h.nm):''}</div><div class="why">${why}</div></div><div class="vs">проти</div><div class="fs"><div class="mon ${fresh?'reveal':''}" style="--sz:${(.78+Math.min(m.lv,20)/45).toFixed(2)}"><div class="bob2">${(m.full||m.fa)?`<img class="mfull" src="${esc(m.full||m.fa)}" alt="Карта монстра ${esc(m.n)}" draggable="false">`:monsterArt(m)}</div></div><div class="pow m">${mp}</div><div class="mname">${esc(m.n)}</div><div class="why">${mwhy}${special(m)?'. '+esc(special(m)):''}</div><div class="mloot"><span class="mtr">💰 <b>${trOf(g)}</b> ${SKR(trOf(g))}${(m.lu||1)>1?` · +${m.lu} рівні`:''}</span><span class="mbt"><b>Погане:</b> ${esc(m.bt)}</span></div></div></div>
+    return`${news}<div class="fight ${fxc(g.cur)} ${anim&&anim.k==='buff'&&Date.now()-anim.t0<1500?'fx-buff':''}"><div class="fs"><div class="avs">${avatar(f,{mood:moodOf(g.cur)})}${h?`<span class="help">${avatar(h,{mood:moodOf(cb.h)})}</span>`:''}</div><div class="pow ${ok?'':'lose'}">${sp}</div><div class="mname">${nm}${h?' і '+esc(h.nm):''}</div><div class="why">${why}</div></div><div class="vs">проти</div><div class="fs"><div class="mon ${fresh?'reveal':''}" style="--sz:${(.78+Math.min(m.lv,20)/45).toFixed(2)}"><div class="bob2">${(m.full||m.fa)?`<img class="mfull" data-view="${cb.m}" title="Натисни, щоб збільшити" src="${esc(m.full||m.fa)}" alt="Карта монстра ${esc(m.n)}" draggable="false">`:monsterArt(m)}</div></div><div class="pow m">${mp}</div><div class="mname">${esc(m.n)}</div><div class="why">${mwhy}${special(m)?'. '+esc(special(m)):''}</div><div class="mloot"><span class="mtr">💰 <b>${trOf(g)}</b> ${SKR(trOf(g))}${(m.lu||1)>1?` · +${m.lu} рівні`:''}</span><span class="mbt"><b>Погане:</b> ${esc(m.bt)}</span></div></div></div>
     ${cb.off.length&&!mine?`<div class="chips">${cb.off.map(j=>`<span class="chip">${esc(g.seats[j].nm)} пропонує допомогу за ${(cb.oq&&cb.oq[j])||0}</span>`).join('')}</div>`:''}${cb.pl.length?`<div class="chips">${cb.pl.map(([id,sd,by,v])=>`<span class="chip ${sd}">${esc(cd(id).n)}: ${sg(v)} ${sd==='m'?'монстру':'героям'} · ${esc((g.seats[by]||{}).nm||'')}</span>`).join('')}</div>`:''}
     <p class="fhint">${hint}</p><p class="cdn" id="cdn" aria-live="polite"></p>${cb.ro&&me_s&&!mine&&cb.h!==me&&!passed.includes(me)?`<p class="reo">Бій змінився: можна знову втрутитися</p>`:''}${others.length?`<p class="psn">${passed.filter(j=>others.includes(j)).length?`Не втручаються: ${others.filter(j=>passed.includes(j)).map(j=>esc(g.seats[j].nm)).join(', ')} (${others.filter(j=>passed.includes(j)).length} з ${others.length})`:`Ще ніхто не відмовився втручатися (0 з ${others.length})`}</p>`:''}<div class="acts">${B}</div>`}
   if(g.st==='end'){const L=g.last,c=L&&L.m?cd(L.m):null;let res='';
@@ -1766,7 +1775,7 @@ if(/[?&]demo=fight\b/.test(location.search))setTimeout(()=>{const n=Math.min(6,M
   locals=['Богдан','Оля','Бот Грім','Марко','Ліза','Петро'].slice(0,n).map((nm,i)=>i===2?{nm,bot:1}:{nm});startLocal();
   const g=S.g,s=g.seats[0];g.cur=0;viewSeat=0;s.lv=5;s.rc=idOf('r_elf');s.cc=idOf('c_mage');s.eq=['wizhat','robe','staff'].map(idOf);s.lk={hr:1};
   if(g.seats[1]){g.seats[1].lk={hr:2};g.seats[1].rc=idOf('r_gnome');g.seats[1].eq=['pot','pan'].map(idOf)}if(g.seats[3]){g.seats[3].lk={hr:3};g.seats[3].rc=idOf('r_cat')}
-  fightStart(idOf('troll'));g.cb.h=1;g.cb.off=n>3?[3]:[];g.cb.oq=n>3?{3:1}:{};pub()},400);sndBtn();setInterval(()=>{try{botTick()}catch(e){}},350);
+  const q=k=>(location.search.match(new RegExp('[?&]'+k+'=([a-z_0-9]+)'))||[])[1];if(q('lv'))s.lv=+q('lv');fightStart(idOf(q('m')||'troll'));g.cb.h=q('h')==='0'?-1:1;g.cb.off=n>3?[3]:[];g.cb.oq=n>3?{3:1}:{};pub()},400);sndBtn();setInterval(()=>{try{botTick()}catch(e){}},350);
 }
 </script>
 <script>
