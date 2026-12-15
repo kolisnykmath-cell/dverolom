@@ -29,30 +29,32 @@ main{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:16px;padding
 <header><h1>Примірка V3 · Рудий</h1><span class="tabs"><button id="t1" class="on">Одягнути</button> <button id="t2">Усі поєднання</button></span></header>
 <main id="one"><div class="stage"><canvas id="cv" width="1084" height="1660"></canvas></div>
 <div class="panel"><div class="bar"><button id="rnd">Випадково</button><button id="clr">Роздягнути</button></div><div id="slots"></div>
-<p class="note">Тест: шари вирізані автоматично з картинок ChatGPT (основа + 25 варіантів + 23 предмети). У гру ще не вбудовано.</p></div></main>
-<section id="grid"><div class="ctl">Рядки: <select id="ga"></select> Стовпці: <select id="gb"></select> <span id="gn"></span></div><div class="g" id="gg"></div></section>
+<p class="note">Шари вирізані автоматично з картинок ChatGPT: для кожної раси основа + 25 варіантів, предмети в руку спільні для всіх рас.</p></div></main>
+<section id="grid"><div class="ctl">Рядки: <select id="ga"></select> Стовпці: <select id="gb"></select> Раса: <select id="gr"></select> <span id="gn"></span></div><div class="g" id="gg"></div></section>
 <script>
 const PADX=30,PADY=130,CW=1084,CH=1660,TWO=new Set([32,33,34,35,36,37]);
-let M,IMG={};
+let M,IMG={},MS={},RACE='human';
+const RACES={human:'Людина',elf:'Ельф',gnome:'Гном',cat:'Котолюд',stone:'Кам’яний'};
 const S={head:null,body:null,legs:null,cls:null,hand:null,off:null};
 const CLS={knight:'Лицар',mage:'Маг',archer:'Лучник',bard:'Бард',alch:'Алхімік'};
 const SLOTS=[['head','Голова',range(1,8)],['body','Тіло',range(9,16)],['legs','Ноги',range(17,20)],['cls','Клас',Object.keys(CLS)],['hand','У руці',range(21,37)],['off','Друга рука',range(38,43)]];
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i<10?'0'+i:''+i);return r}
 const nm=(s,v)=>s==='cls'?CLS[v]:M.names[v][1];
-function ld(n){return IMG[n]||(IMG[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='l/'+n+'.webp'}))}
-async function draw(cv,st,sc=0.8){const tok=(cv._t=(cv._t||0)+1);
+function ld(n,rc){const p=(rc==='human'||n.startsWith('h_')?'':rc+'/')+'l/'+n+'.webp';return IMG[p]||(IMG[p]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=p}))}
+function lm(rc){return MS[rc]||(MS[rc]=fetch((rc==='human'?'':rc+'/')+'manifest.json').then(r=>r.json()))}
+async function draw(cv,st,sc=0.8){const tok=(cv._t=(cv._t||0)+1);const rc=st.race||RACE,M=await lm(rc);if(tok!==cv._t)return;
  const ops=[];const put=n=>{if(M.layers[n])ops.push(['p',n])};const item=(n,ax,ay,ang)=>ops.push(['i',n,ax,ay,ang]);
  if(st.cls)put('cl_'+st.cls+'_b');
  put('base_core');put(st.legs?'it_'+st.legs:'base_legs');put(st.body?'it_'+st.body:'base_body');put(st.head?'it_'+st.head:'base_head');
  if(st.cls)put('cl_'+st.cls+'_f');
  if(st.hand){const h=+st.hand;item(h,M.fistR[0],M.fistR[1],TWO.has(h)?12:8);put('fist')}
  if(st.off){const o=+st.off,[hx,hy]=M.handL;o<=40?item(o,hx+30,hy+70,0):o==41?item(o,hx,hy+20,0):item(o,hx+10,hy+30,0)}
- const imgs=await Promise.all(ops.map(o=>ld(o[0]=='p'?o[1]:'h_'+o[1])));if(tok!==cv._t)return;
+ const imgs=await Promise.all(ops.map(o=>ld(o[0]=='p'?o[1]:'h_'+o[1],rc)));if(tok!==cv._t)return;
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const k=cv.width/CW;c.save();c.scale(k,k);c.translate(PADX,PADY);
  ops.forEach((o,j)=>{const i=imgs[j];if(!i)return;if(o[0]=='p'){const L=M.layers[o[1]];c.drawImage(i,L[0],L[1],L[2],L[3])}
   else{const g=M.grip[o[1]];c.save();c.translate(o[2],o[3]);c.rotate(-o[4]*Math.PI/180);c.scale(sc,sc);c.drawImage(i,-g[0],-g[1]);c.restore()}});
  c.restore()}
-function ui(){const box=document.getElementById('slots');box.innerHTML='';
+function ui(){const box=document.getElementById('slots');box.innerHTML='';{const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>Раса</h3>';const ch=document.createElement('div');ch.className='chips';for(const k in RACES){const b=document.createElement('button');b.textContent=RACES[k];if(RACE===k)b.className='on';b.onclick=()=>{RACE=k;ui();draw(cv,S);if(document.getElementById('gg').children.length)grid()};ch.appendChild(b)}d.appendChild(ch);box.appendChild(d)}
  for(const [s,t,vals] of SLOTS){const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>'+t+'</h3>';const ch=document.createElement('div');ch.className='chips';
   for(const v of [null,...vals]){const b=document.createElement('button');b.textContent=v===null?'нічого':(s==='cls'?'':v+' ')+nm(s,v);if(S[s]===v)b.className='on';b.onclick=()=>{S[s]=v;ui();draw(cv,S)};ch.appendChild(b)}
   d.appendChild(ch);box.appendChild(d)}}
@@ -62,14 +64,15 @@ document.getElementById('clr').onclick=()=>{for(const k in S)S[k]=null;ui();draw
 // grid of combinations
 const ga=document.getElementById('ga'),gb=document.getElementById('gb');
 for(const [s,t] of SLOTS){ga.add(new Option(t,s));gb.add(new Option(t,s))}ga.value='head';gb.value='body';
-async function grid(){const gt=(grid.t=(grid.t||0)+1);const a=SLOTS.find(x=>x[0]==ga.value),b=SLOTS.find(x=>x[0]==gb.value),gg=document.getElementById('gg');gg.innerHTML='';
+async function grid(){document.getElementById('gr').value=RACE;const gt=(grid.t=(grid.t||0)+1);const a=SLOTS.find(x=>x[0]==ga.value),b=SLOTS.find(x=>x[0]==gb.value),gg=document.getElementById('gg');gg.innerHTML='';
  if(a===b){document.getElementById('gn').textContent='оберіть два різні слоти';return}
  const A=[null,...a[2]],B=[null,...b[2]];document.getElementById('gn').textContent=A.length*B.length+' поєднань';
  for(const x of A)for(const y of B){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=260;c.height=398;
   f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=(x?nm(a[0],x):'—')+' + '+(y?nm(b[0],y):'—');f.appendChild(cap);gg.appendChild(f);if(gt!==grid.t)return;
   const st={head:null,body:null,legs:null,cls:null,hand:null,off:null};st[a[0]]=x;st[b[0]]=y;await draw(c,st)}}
+const gr=document.getElementById('gr');for(const k in RACES)gr.add(new Option(RACES[k],k));gr.onchange=()=>{RACE=gr.value;ui();draw(cv,S);grid()};
 ga.onchange=gb.onchange=grid;
 const tab=g=>{document.getElementById('one').style.display=g?'none':'';document.getElementById('grid').style.display=g?'block':'none';t1.classList.toggle('on',!g);t2.classList.toggle('on',g);if(g&&!document.getElementById('gg').children.length)grid()};
 t1.onclick=()=>tab(false);t2.onclick=()=>tab(true);
-fetch('manifest.json').then(r=>r.json()).then(m=>{M=m;const q=new URLSearchParams(location.search);for(const k in S)if(q.get(k))S[k]=q.get(k);ui();draw(cv,S);if(q.get('grid'))tab(true)});
+lm('human').then(m=>{M=m;const q=new URLSearchParams(location.search);if(RACES[q.get('race')])RACE=q.get('race');for(const k in S)if(q.get(k))S[k]=q.get(k);ui();draw(cv,S);if(q.get('grid'))tab(true)});
 </script></body></html>
