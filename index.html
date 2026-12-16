@@ -90,6 +90,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .pi{display:flex;flex-direction:column;gap:2px;line-height:1.3;min-width:0}
 .pn{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl,.sr{font-size:13px;color:#e3eedb}
+.sg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gold);white-space:nowrap}.sg i{flex:0 1 64px;height:6px;border-radius:3px;background:#0007;overflow:hidden}.sg b{display:block;height:100%;background:var(--gold)}
+.sellup{color:var(--gold);font-weight:700}
 .sl b{color:var(--gold);font-size:15px}
 .backs{display:flex;align-items:center;font-size:13px;color:#e3eedbcc;margin-top:2px}
 .backs i{display:block;width:13px;height:19px;border-radius:3px;background:linear-gradient(135deg,#7a3f1a,#4a250d);border:1px solid #d48a4a;margin-right:-6px;box-shadow:1px 1px 2px #000a}
@@ -523,7 +525,7 @@ body.fit .pz.me .mini{width:58px;height:86px}
 body.fit .pz.me .mini svg,body.fit .pz.me .mini img.ci{width:50px;height:60px}
 body.fit #hand{height:100%;min-width:0;overflow:hidden;padding:6px 10px;display:flex;flex-direction:column}
 body.fit .hand{display:flex;flex-direction:column;height:100%;min-height:0}
-body.fit .hand h3{font-size:15px}
+body.fit .hand h3{font-size:15px;min-height:38px;align-items:center;margin:0}
 body.fit .hand .stats{display:none}
 body.fit .cards{padding:6px 2px 2px;gap:8px;flex:1;min-height:0;align-items:flex-start}
 body.fit .hand .card{--k:.95;--ah:40px;width:132px;min-height:0;height:182px;padding:3px}
@@ -858,6 +860,9 @@ const handLimit=(s,c)=>(c||U()).hl;
 const runNeed=(s,c)=>Math.max(1,(c||U()).rn+(s.rz||0));
 function runBon(s,g){const kn=clsOf(s)==='knight';let b=(s.eq||[]).reduce((p,id)=>{const v=+cd(id).esc||0;return p+(kn&&v<0?0:v)},0);const r=raceOf(s);if(r==='gnome'||r==='stone')b-=1;if(clsOf(s)==='archer')b+=1;if(g&&g.cb)b+=g.cb.rb||0;return b}
 const sellPr=(s,c)=>(c.g||0)*(c.t==='p'&&clsOf(s)==='alch'?2:1);
+const sellUp=(s,add)=>{const C=E();let t=(s.gold||0)+add,lv=s.lv,up=0;while(t>=C.gp&&lv<C.wl-1){t-=C.gp;lv++;up++}return[up,t]};
+const sellLbl=(s,c)=>{const pr=sellPr(s,c),[up,t]=sellUp(s,pr);return up?`Продати за ${pr} зол. · +${up} рівень!`:`Продати за ${pr} зол. · буде ${t} з ${E().gp}`};
+const goldHTML=s=>{const gp=E().gp,g=s.gold||0;return`<div class="sg" title="Золото від продажу речей: кожні ${gp} дають +1 рівень"><span>💰 ${g} / ${gp}</span><i><b style="width:${Math.min(100,Math.round(g*100/gp))}%"></b></i></div>`};
 function oathPay(g){const s=g.seats[g.cur];if(g.cb&&g.cb.oath&&s.lv>1){s.lv--;log(`${s.nm} порушує лицарську клятву: −1 рівень`,'f',-1)}}
 function reqOk(s,c){const r=c.req;if(!r)return true;if(r.c&&!r.c.includes(clsOf(s)))return false;if(r.r&&!r.r.includes(raceOf(s)))return false;if(r.nc&&r.nc.includes(clsOf(s)))return false;return true}
 function reqText(c){const r=c.req;if(!r)return'';if(r.c)return'лише '+r.c.map(k=>CLS[k].n.toLowerCase()).join(' або ');if(r.r)return'лише '+r.r.map(k=>RACE[k].n.toLowerCase()).join(' або ');if(r.nc)return'не для: '+r.nc.map(k=>CLS[k].n.toLowerCase()).join(', ');return''}
@@ -1233,7 +1238,7 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
   case'trouble':if(!mine||g.st!=='door')return'Зіграти монстра можна після відчинення дверей, якщо бою не було';take(s,id);if(c.t!=='m'){s.hd.push(id);return'Це не монстр'}g.door=id;rp(id,i,'mon');log(`${s.nm} шукає пригод: ${c.n}, рівень ${c.lv}`,'m',-1,id);ev('door',i,id);fightStart(id);break;
   case'equip':if(inC)return'Під час бою не переодягаються';if(c.t!=='g')return'Це не річ';if(!reqOk(s,c))return`Не підходить: ${reqText(c)}`;take(s,id);for(const o of clash(s,c)){s.eq.splice(s.eq.indexOf(o),1);s.hd.push(o)}s.eq.push(id);rp(id,i,'eq');ev('equip',i,id);log(`${s.nm} вдягає «${c.n}»`,'',-1,id);break;
   case'uneq':if(inC)return'Під час бою не переодягаються';if(!s.eq.includes(id))return'Ця річ не вдягнена';s.eq.splice(s.eq.indexOf(id),1);s.hd.push(id);break;
-  case'sell':{if(!mine||fight)return'Продавати можна у свій хід поза боєм';if(!c.g)return'Це не продається';if(s.hd.includes(id))take(s,id);else if(s.eq.includes(id))s.eq.splice(s.eq.indexOf(id),1);else return'Цієї карти в тебе немає';discard(id);rp(id,i,'sell');const pr=sellPr(s,c);s.gold+=pr;let up=0;const C=E();while(s.gold>=C.gp&&s.lv<C.wl-1){s.gold-=C.gp;s.lv++;up++}log(`${s.nm} продає «${c.n}» за ${pr} зол.${up?` і отримує +${up} рв.`:''}`,up?'l':'',-1,id);if(up)ev('lvl',i);break}
+  case'sell':{if(!mine||fight)return'Продавати можна у свій хід поза боєм';if(!c.g)return'Це не продається';if(s.hd.includes(id))take(s,id);else if(s.eq.includes(id))s.eq.splice(s.eq.indexOf(id),1);else return'Цієї карти в тебе немає';discard(id);rp(id,i,'sell');const pr=sellPr(s,c);s.gold+=pr;let up=0;const C=E();while(s.gold>=C.gp&&s.lv<C.wl-1){s.gold-=C.gp;s.lv++;up++}log(`${s.nm} продає «${c.n}» за ${pr} зол.${up?` і отримує +${up} рв.!`:''} Золото: ${s.gold} з ${C.gp}`,up?'l':'',-1,id);if(up)ev('lvl',i);break}
   case'lvup':if(inC)return'Не під час свого бою';if(c.t!=='lv')return'Це не карта рівня';if(s.lv>=E().wl-1)return'Останній рівень можна здобути лише в бою';take(s,id);discard(id);rp(id,i,'lv');s.lv++;ev('lvl',i);log(`${s.nm} використовує «${c.n}»: +1 рівень`,'l',-1,id);break;
   case'race':case'cls':{if(inC)return'Під час бою не можна';if(c.t!==t)return'Невідома карта';take(s,id);const key=t==='race'?'rc':'cc';if(s[key])discard(s[key]);s[key]=id;rp(id,i,'rc');fixGear(s);ev('equip',i);log(`${s.nm} тепер ${c.n}`,'e',-1,id);break}
   case'curse':{if(c.t!=='cu')return'Це не прокляття';const j=+a.j,tg=g.seats[j];if(!tg)return'Немає такого гравця';take(s,id);curseOn(j,c);discard(id);rp(id,i,'cu',j);ev('curse',j,id);log(`${s.nm} проклинає ${tg.nm}: «${c.n}»`,'c',-1,id);break}
@@ -1385,7 +1390,7 @@ function slotsHTML(s,own){const at=id=>(own?`data-eq="${id}"`:`data-view="${id}"
 function seatHTML(i,bottom){const g=G,s=g.seats[i],cur=i===g.cur,own=i===me;
   const lvp=isNew()&&NEW.lv.find(x=>x[0]===i);
   const n=(s.hd||[]).length;
-  return`<div class="pz ${cur?'cur':''} ${bottom?'me':''} ${fxc(i)} ${lvp?'lvup':''}" data-seat="${i}">${cur?'<span class="turnmark">хід</span>':''}${EMO&&EMO.s===i&&Date.now()-EMO.t<(EMO.x?4500:3000)?(EMO.x?`<span class="bub tx">${esc(EMO.x.length>48?EMO.x.slice(0,46)+'…':EMO.x)}</span>`:EMO.k>=EMN?`<span class="bub ej" aria-label="Реакція">${esc(EMOS[EMO.k]||'')}</span>`:`<span class="bub">${esc(EMOS[EMO.k]||'')}</span>`):''}${!present(s.u)?'<span class="off">немає</span>':''}<div class="ph"><div class="pa">${avatar(s,{mood:moodOf(i)})}${lvp?`<span class="lvlpop">+${lvp[1]} рв.</span>`:''}</div><div class="pi"><div class="pn">${esc(s.nm)}${own?' (ти)':''}${s.bot?' <small class="bt">бот</small>':''}</div><div class="sl">Рівень <b>${s.lv}</b> · сила <b>${seatPow(s)}</b></div><div class="sr">${RACE[raceOf(s)].n}${clsOf(s)!=='none'?' · '+CLS[clsOf(s)].n:''}</div><div class="backs" title="Карт у руці">${'<i></i>'.repeat(Math.min(n,8))}<span>${n} в руці</span></div></div></div>${slotsHTML(s,own)}</div>`}
+  return`<div class="pz ${cur?'cur':''} ${bottom?'me':''} ${fxc(i)} ${lvp?'lvup':''}" data-seat="${i}">${cur?'<span class="turnmark">хід</span>':''}${EMO&&EMO.s===i&&Date.now()-EMO.t<(EMO.x?4500:3000)?(EMO.x?`<span class="bub tx">${esc(EMO.x.length>48?EMO.x.slice(0,46)+'…':EMO.x)}</span>`:EMO.k>=EMN?`<span class="bub ej" aria-label="Реакція">${esc(EMOS[EMO.k]||'')}</span>`:`<span class="bub">${esc(EMOS[EMO.k]||'')}</span>`):''}${!present(s.u)?'<span class="off">немає</span>':''}<div class="ph"><div class="pa">${avatar(s,{mood:moodOf(i)})}${lvp?`<span class="lvlpop">+${lvp[1]} рв.</span>`:''}</div><div class="pi"><div class="pn">${esc(s.nm)}${own?' (ти)':''}${s.bot?' <small class="bt">бот</small>':''}</div><div class="sl">Рівень <b>${s.lv}</b> · сила <b>${seatPow(s)}</b></div><div class="sr">${RACE[raceOf(s)].n}${clsOf(s)!=='none'?' · '+CLS[clsOf(s)].n:''}</div>${goldHTML(s)}<div class="backs" title="Карт у руці">${'<i></i>'.repeat(Math.min(n,8))}<span>${n} в руці</span></div></div></div>${slotsHTML(s,own)}</div>`}
 function pilesHTML(){const g=G,top=(id,lab)=>`<div class="pile">${id&&cd(id)?mini(id,`data-view="${id}"`,''):'<div class="back e"></div>'}<span>${lab}</span></div>`;
   return`<div class="piles"><div class="pile"><div class="back d" aria-label="Карт у колоді дверей: ${g.dl||0}">${g.dl||0}</div><span>Двері</span></div>${top(g.dt,'Скинуті двері')}<div class="pile"><div class="back t" aria-label="Карт у колоді скарбів: ${g.tl||0}">${g.tl||0}</div><span>Скарби</span></div>${top(g.tt,'Скинуті скарби')}</div>`}
 const RPL={sp:'грає',swap:'обмінює',door:'відчиняє двері',mon:'кидає в бій',eq:'вдягає',lv:'+1 рівень',rc:'стає',cu:'проклинає',mb:'підсилює монстра',potp:'зілля героям',potm:'зілля монстру',fog:'тікає в тумані',burn:'спалює',sell:'продає',disc:'скидає'};
@@ -1459,7 +1464,7 @@ function handHTML(){const g=G;if(g.ph==='lobby')return'';if(me<0)return'<p style
   return`<div class="hand"><h3>${LOCAL?esc(s.nm)+': карти в руці':'Твої карти в руці'} <small>${n} з ${lim}${n>lim?' · наприкінці ходу треба позбутися зайвих':''}${LOCAL&&me!==g.cur?' · ти дієш за цього гравця':''}</small></h3><div class="emos ej" aria-label="Швидкі реакції">${EMJ.map((t,k)=>`<button data-a='{"t":"emo","k":${k+EMN}}' aria-label="Реакція ${t}">${t}</button>`).join('')}</div><div class="stats"><span class="stat">Рівень <b>${s.lv}</b></span><span class="stat">Сила <b>${seatPow(s)}</b></span><span class="stat">Золото <b>${s.gold}</b></span><span class="stat" title="${esc(RACE[raceOf(s)].d)}">Раса <b>${RACE[raceOf(s)].n}</b></span><span class="stat" title="${esc(CLS[clsOf(s)].d)}">Клас <b>${CLS[clsOf(s)].n}</b></span>${s.cz?'<span class="stat">Лінь <b>−3</b></span>':''}${s.nh?'<span class="stat">Без допомоги <b>1 бій</b></span>':''}${s.rz?'<span class="stat">Втеча <b>−2</b></span>':''}<span class="stat">Підказка: <b>натисни на карту</b></span></div><div class="cards">${n?s.hd.map(id=>cardHTML(id,undefined,(playable(id)?'can':'')+(REV.includes(id)?' pend':isNew()&&NEW.hd.includes(id)?' newc':''))).join(''):'<p style="color:var(--dim);margin:0">Рука порожня.</p>'}</div></div>`}
 function cardActs(id,from){const g=G,L=[];if(me<0||!g||g.ph!=='play')return L;const s=g.seats[me],c=cd(id),mt=me===g.cur,fight=g.st==='fight'&&!!g.cb,inC=fight&&(me===g.cur||me===g.cb.h);
   if(from==='view')return L;
-  if(from==='eq'){if(inC&&mt&&c.tw&&c.tw.bail&&s.eq.includes(id))L.push(['Скинути й утекти без кидка',{t:'bail',id}]);if(!inC)L.push(['Зняти в руку',{t:'uneq',id}]);if(mt&&!fight&&c.g)L.push([`Продати за ${c.g} зол.`,{t:'sell',id}]);return L}
+  if(from==='eq'){if(inC&&mt&&c.tw&&c.tw.bail&&s.eq.includes(id))L.push(['Скинути й утекти без кидка',{t:'bail',id}]);if(!inC)L.push(['Зняти в руку',{t:'uneq',id}]);if(mt&&!fight&&c.g)L.push([sellLbl(s,c),{t:'sell',id}]);return L}
   if(c.t==='g'&&!inC)L.push([reqOk(s,c)?'Вдягнути':'Не підходить: '+reqText(c),{t:'equip',id},!reqOk(s,c)]);
   if(c.t==='p'&&fight){if(c.esc){if(inC)L.push(['Розбити й утекти',{t:'pot',id}])}else{const v=potV(s,c),fn=g.seats[g.cur].nm;L.push([inC?`Випити: +${v} нам`:`+${v} гравцю ${fn}`,{t:'pot',id,side:'p'}]);L.push([`+${v} монстрові`,{t:'pot',id,side:'m'}])}}
   if(c.t==='lv'&&!inC){const top=s.lv>=U().wl-1;L.push([top?'Останній рівень лише в бою':'Підняти рівень',{t:'lvup',id},top])}
@@ -1483,7 +1488,7 @@ function cardActs(id,from){const g=G,L=[];if(me<0||!g||g.ph!=='play')return L;co
    if(mt&&!fight&&R==='gnome'&&c.t==='g'&&!s.fg&&(s.fb||0)<3)ab('Перекувати: +1 до сили назавжди','forge');
    if(mt&&!fight&&R==='cat'&&!s.ck)ab('Скинути й узяти карту дверей','peek')}
   if(mt&&!fight&&clsOf(s)==='alch'&&!s.sw&&g.tt&&cd(g.tt))L.push([`Обміняти на «${cd(g.tt).n}» зі скиду`,{t:'aswap',id}]);
-  if(mt&&!fight&&c.g)L.push([`Продати за ${sellPr(s,c)} зол.`,{t:'sell',id}]);
+  if(mt&&!fight&&c.g)L.push([sellLbl(s,c),{t:'sell',id}]);
   L.push(['Скинути',{t:'disc',id}]);return L}
 function openSheet(id,from){const c=cd(id);if(!c)return;sheet={id,from};const L=cardActs(id,from);
   $('#sheet').innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(c.n)}">${cardHTML(id,'tabindex="-1"','big')}<div class="shi"><h3>${esc(c.n)}</h3><table class="rt">${rows(c).map(([l,v])=>`<tr><th>${l}</th><td>${esc(String(v))}</td></tr>`).join('')}</table><p>${esc(howTo(c))}</p><div class="sha">${L.map(([l,a,dis])=>`<button class="${a.t==='disc'||a.t==='uneq'?'':a.side==='m'||a.t==='curse'||a.t==='buff'?'bad':'go'}" ${dis?'disabled':''} data-a="${esc(JSON.stringify(a))}">${esc(l)}</button>`).join('')}<button data-close>Закрити</button></div></div></div>`;$('#sheet').hidden=false}
