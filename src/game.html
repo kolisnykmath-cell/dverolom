@@ -650,26 +650,32 @@ html.tav body.fit .mloot{font-size:15px}
 html.tav body.fit .mloot .mtr b{font-size:17px}
 html.tav body.fit .hand h3{flex-wrap:wrap;white-space:normal;row-gap:0;line-height:1.25}
 html.tav body.fit .hand h3 small{white-space:normal;overflow:visible;font-size:14px}
+html.tav body.fit #stage{padding:13px 16px}
+html.tav body.fit .pz{padding:10px 11px}
+html.tav body.fit #hand{padding:9px 12px}
+html.tav .played{padding:10px 11px}
+html.tav body.fit .tbl.n6 .tops .pa svg{width:80px}
+html.tav body.fit .tbl.n6 .tops .slots{--sw:24px;gap:2px}
 html.tav body.fit .tbl{grid-template-rows:170px minmax(0,1fr) 246px}
 html.tav body.fit .tops{height:170px}
 @container (min-width:1000px){
-html.tav .sgi:has(>.fight){display:grid;grid-template-columns:minmax(0,1fr) 240px;grid-auto-flow:row dense;column-gap:20px;row-gap:0;align-content:center}
+html.tav .sgi:has(>.fight){display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-auto-flow:row dense;column-gap:20px;row-gap:0;align-content:center}
 html.tav .sgi:has(>.fight)>*{grid-column:1/-1;margin:0 0 8px}
-html.tav .sgi:has(>.fight)>.fight{grid-column:1;grid-row:2/span 4;align-self:center;display:grid;grid-template-columns:auto auto auto;justify-content:space-evenly;align-items:center;column-gap:14px;margin:0}
+html.tav .sgi:has(>.fight)>.fight{grid-column:1;grid-row:2/span 4;align-self:center;display:grid;grid-template-columns:auto auto auto;justify-content:space-evenly;align-items:center;column-gap:12px;margin:0}
 html.tav .sgi:has(>.fight)>.fhint,html.tav .sgi:has(>.fight)>.cdn,html.tav .sgi:has(>.fight)>.psn,html.tav .sgi:has(>.fight)>.reo{grid-column:2;text-align:left;align-self:center}
 html.tav .sgi:has(>.fight)>.acts{justify-content:center;margin:6px 0 0;gap:6px;flex-wrap:wrap}html.tav .sgi:has(>.fight)>.acts button{font-size:15px;min-height:44px}html.tav .sgi:has(>.fight)>.acts .offer{padding:2px 6px;gap:4px}
-html.tav .sgi:has(>.fight) .fight>.fs:first-child{display:grid;grid-template-columns:minmax(120px,170px) auto;grid-template-rows:1fr auto auto auto 1fr;column-gap:14px;row-gap:2px;align-items:center;text-align:right}
+html.tav .sgi:has(>.fight) .fight>.fs:first-child{display:grid;grid-template-columns:minmax(100px,140px) auto;grid-template-rows:1fr auto auto auto 1fr;column-gap:12px;row-gap:2px;align-items:center;text-align:right}
 html.tav .sgi:has(>.fight) .fight>.fs:first-child>.avs{grid-column:2;grid-row:1/-1}
 html.tav .sgi:has(>.fight) .fight>.fs:first-child>.pow{grid-column:1;grid-row:2;justify-self:end}
 html.tav .sgi:has(>.fight) .fight>.fs:first-child>.mname{grid-column:1;grid-row:3;justify-self:end}
 html.tav .sgi:has(>.fight) .fight>.fs:first-child>.why{grid-column:1;grid-row:4;justify-self:end;text-align:right}
-html.tav .sgi:has(>.fight) .fs .avs svg{width:185px}
-html.tav .sgi:has(>.fight) .fs .avs .help svg{width:140px}
-html.tav .sgi:has(>.fight) .fs:has(.mfull)>.mon{width:176px}html.tav .sgi:has(.mfull) .mon img.mfull{width:176px;height:auto}
-html.tav .sgi:has(>.fight) .fs:has(.mfull){grid-template-columns:auto minmax(150px,210px)}
+html.tav .sgi:has(>.fight) .fs .avs svg{width:clamp(110px,15cqw,180px)}html.tav .sgi:has(>.fight) .fs:has(.help) .avs>svg{width:clamp(90px,11cqw,150px)}
+html.tav .sgi:has(>.fight) .fs .avs .help svg{width:clamp(70px,8cqw,110px)}
+html.tav .sgi:has(>.fight) .fs:has(.mfull)>.mon{width:clamp(130px,15cqw,176px)}html.tav .sgi:has(.mfull) .mon img.mfull{width:100%;height:auto}
+html.tav .sgi:has(>.fight) .fs:has(.mfull){grid-template-columns:auto minmax(130px,190px);column-gap:12px}
 html.tav .sgi:has(>.fight) .pow{font-size:58px}
 html.tav .sgi:has(>.fight) .mname{font-size:21px}
-html.tav .sgi:has(>.fight) .vs{font-size:24px}
+html.tav .sgi:has(>.fight) .vs{font-size:20px;padding:3px 16px 5px}
 html.tav .sgi:has(>.fight) .fhint{font-size:16px}
 html.tav .sgi:has(>.fight) .cdn{font-size:20px}
 }
