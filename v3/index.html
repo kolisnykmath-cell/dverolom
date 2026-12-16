@@ -34,7 +34,7 @@ main{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:16px;padding
 <script>
 const PADX=30,PADY=130,CW=1084,CH=1660,TWO=new Set([32,33,34,35,36,37]);
 let M,IMG={},MS={},RACE='human',HERO='red';
-const HEROS={red:'Рудий',blonde:'Білявка'};const DIR=rc=>HERO==='red'?(rc==='human'?'':rc+'/'):HERO+'/'+rc+'/';
+const HEROS={red:'Рудий',blonde:'Білявка',big:'Здоровило'};const DIR=rc=>HERO==='red'?(rc==='human'?'':rc+'/'):HERO+'/'+rc+'/';
 const RACES={human:'Людина',elf:'Ельф',gnome:'Гном',cat:'Котолюд',stone:'Кам’яний'};
 const S={head:null,body:null,legs:null,cls:null,hand:null,off:null};
 const CLS={knight:'Лицар',mage:'Маг',archer:'Лучник',bard:'Бард',alch:'Алхімік'};
@@ -43,7 +43,7 @@ function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i<10?'0'+i:''+i);retu
 const nm=(s,v)=>s==='cls'?CLS[v]:M.names[v][1];
 function ld(n,rc){const p=(n.startsWith('h_')?'':DIR(rc))+'l/'+n+'.webp';return IMG[p]||(IMG[p]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=p}))}
 function lm(rc){const k=DIR(rc);return MS[k]||(MS[k]=fetch(k+'manifest.json').then(r=>r.json()))}
-async function draw(cv,st,sc=0.8){const tok=(cv._t=(cv._t||0)+1);const rc=st.race||RACE,M=await lm(rc);if(tok!==cv._t)return;
+async function draw(cv,st,sc){const tok=(cv._t=(cv._t||0)+1);const rc=st.race||RACE,M=await lm(rc);if(tok!==cv._t)return;sc=sc||M.ws||0.8;
  const ops=[];const put=n=>{if(M.layers[n])ops.push(['p',n])};const item=(n,ax,ay,ang)=>ops.push(['i',n,ax,ay,ang]);
  if(st.cls)put('cl_'+st.cls+'_b');
  put('base_core');put(st.legs?'it_'+st.legs:'base_legs');put(st.body?'it_'+st.body:'base_body');put(st.head?'it_'+st.head:'base_head');
