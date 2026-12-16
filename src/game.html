@@ -633,6 +633,7 @@ html.tav .sg b{border-radius:1px;background:url(art/tav/t_bar_fill.webp) left ce
 html.tav .pow{-webkit-text-stroke:5px #1d0e04;paint-order:stroke fill;text-shadow:0 4px 0 #000b}
 html.tav body.fit .pow{font-size:44px}
 html.tav .vs{background:url(art/tav/t_codeplate.webp) center/100% 100%;padding:4px 32px 6px;font-size:22px;line-height:1.3;color:#ffd98a;text-shadow:0 2px 0 #000,0 0 10px #ff9a3c88}
+@container (max-width:700px){html.tav body.fit .fs:has(.mfull){grid-template-columns:112px minmax(96px,160px);column-gap:8px}html.tav body.fit .fs:has(.mfull)>.mon{width:112px}html.tav body.fit .fs:has(.mfull) .mon img.mfull{width:112px;height:auto}html.tav body.fit .fs:has(.mfull) .why{font-size:11px;line-height:1.25}html.tav body.fit .vs{font-size:17px;padding:3px 18px 5px}}
 @media(max-width:720px){html.tav .top button[id]{font-size:0;gap:0;padding:0 1px}html.tav .top button[id]::before{width:22px;height:22px;margin:-3px 0}html.tav .top .chc{font-size:11px;margin-left:2px}html.tav .top .logo{width:120px;height:21px}}
 </style>
 <script>(()=>{try{const q=location.search.match(/[?&]tav=([01])/);if(q)localStorage.setItem('dv_tav',q[1]);if((localStorage.getItem('dv_tav')||'0')==='1')document.documentElement.classList.add('tav')}catch(e){if(/[?&]tav=1/.test(location.search))document.documentElement.classList.add('tav')}})()</script>
