@@ -650,7 +650,8 @@ html.tav body.fit .mloot{font-size:15px}
 html.tav body.fit .mloot .mtr b{font-size:17px}
 html.tav body.fit .hand h3{flex-wrap:wrap;white-space:normal;row-gap:0;line-height:1.25}
 html.tav body.fit .hand h3 small{white-space:normal;overflow:visible;font-size:14px}
-@container (min-width:1000px){html.tav .sgi:has(.mfull){grid-template-columns:minmax(0,1fr) 400px;column-gap:22px}html.tav .sgi:has(.mfull) .mon img.mfull{height:280px}html.tav .sgi:has(.mfull)>.fight{justify-content:space-around}}
+@container (min-width:1000px){html.tav .sgi:has(.mfull){grid-template-columns:minmax(0,1fr) 400px;column-gap:22px}html.tav .sgi:has(.mfull) .mon img.mfull{height:280px}html.tav .sgi:has(.mfull)>.fight{justify-content:space-around}html.tav .sgi:has(.mfull){row-gap:0}html.tav .sgi:has(.mfull)>:not(.fight){margin-bottom:8px}}
+@container (min-width:720px){html.tav .sgi:has(>.fight):not(:has(.mfull)){row-gap:0}html.tav .sgi:has(>.fight):not(:has(.mfull))>:not(.fight){margin-bottom:8px}}
 @container (max-width:700px){html.tav body.fit .fs:has(.mfull){grid-template-columns:112px minmax(96px,160px);column-gap:8px}html.tav body.fit .fs:has(.mfull)>.mon{width:112px}html.tav body.fit .fs:has(.mfull) .mon img.mfull{width:112px;height:auto}html.tav body.fit .fs:has(.mfull) .why{font-size:11px;line-height:1.25}html.tav body.fit .vs{font-size:17px;padding:3px 18px 5px}}
 @media(max-width:720px){html.tav .top button[id]{font-size:0;gap:0;padding:0 1px}html.tav .top button[id]::before{width:22px;height:22px;margin:-3px 0}html.tav .top .chc{font-size:11px;margin-left:2px}html.tav .top .logo{width:120px;height:21px}}
 </style>
