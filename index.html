@@ -633,6 +633,23 @@ html.tav .sg b{border-radius:1px;background:url(art/tav/t_bar_fill.webp) left ce
 html.tav .pow{-webkit-text-stroke:5px #1d0e04;paint-order:stroke fill;text-shadow:0 4px 0 #000b}
 html.tav body.fit .pow{font-size:44px}
 html.tav .vs{background:url(art/tav/t_codeplate.webp) center/100% 100%;padding:4px 32px 6px;font-size:22px;line-height:1.3;color:#ffd98a;text-shadow:0 2px 0 #000,0 0 10px #ff9a3c88}
+html.tav .tbl:not(.sd){grid-template-columns:0 minmax(0,1fr) 0;column-gap:0}
+html.tav .pz.me .turnmark{top:-15px;left:50%;right:auto;transform:translateX(-50%)}
+html.tav body.fit .bot .pz.me{overflow:visible}
+html.tav .lvlpop{top:42%}
+html.tav body.fit .tops .pz{max-width:420px}
+html.tav body.fit .pz:not(.me) .pn{font-size:17px}
+html.tav body.fit .pz:not(.me) .sl,html.tav body.fit .pz:not(.me) .sr,html.tav body.fit .pz:not(.me) .backs,html.tav body.fit .pz:not(.me) .sg{font-size:14px}
+html.tav body.fit .news{font-size:16px}
+html.tav body.fit .fs .why{font-size:15px;color:#eadcc2;max-width:34ch}
+html.tav body.fit .fhint{font-size:16px;color:#e6d6b8}
+html.tav body.fit .cdn{font-size:18px}
+html.tav body.fit .psn{font-size:15px;color:#e6d6b8}
+html.tav body.fit .mname{font-size:19px}
+html.tav body.fit .mloot{font-size:15px}
+html.tav body.fit .mloot .mtr b{font-size:17px}
+html.tav body.fit .hand h3{flex-wrap:wrap;white-space:normal;row-gap:0;line-height:1.25}
+html.tav body.fit .hand h3 small{white-space:normal;overflow:visible;font-size:14px}
 @container (max-width:700px){html.tav body.fit .fs:has(.mfull){grid-template-columns:112px minmax(96px,160px);column-gap:8px}html.tav body.fit .fs:has(.mfull)>.mon{width:112px}html.tav body.fit .fs:has(.mfull) .mon img.mfull{width:112px;height:auto}html.tav body.fit .fs:has(.mfull) .why{font-size:11px;line-height:1.25}html.tav body.fit .vs{font-size:17px;padding:3px 18px 5px}}
 @media(max-width:720px){html.tav .top button[id]{font-size:0;gap:0;padding:0 1px}html.tav .top button[id]::before{width:22px;height:22px;margin:-3px 0}html.tav .top .chc{font-size:11px;margin-left:2px}html.tav .top .logo{width:120px;height:21px}}
 </style>
@@ -1360,8 +1377,8 @@ function render(){if(view!=='game'||!G)return;const g=G;me=LOCAL?viewSeat:g.seat
   if(LOCAL&&PV&&PV.me!==me)PV=null;diffState(g);if(PV)PV.me=me;
   const tb=$('#tbl');
   if(g.ph==='lobby'){tb.className='tbl';tb.innerHTML=CANDLES+`<div class="mid lob"><div id="stage"><div class="sgi">${stageHTML()}</div></div></div>`}
-  else{const n=g.seats.length,base=me>=0?me:0,o=[];for(let k=1;k<n;k++)o.push((base+k)%n);const k=o.length,L=k>2?[o[0]]:[],R=k>2?[o[k-1]]:[],T=k>2?o.slice(1,k-1):o;
-    tb.className='tbl'+(k>2?' sd':'')+' n'+n;
+  else{const n=g.seats.length,base=me>=0?me:0,o=[];for(let k=1;k<n;k++)o.push((base+k)%n);const k=o.length,TV=document.documentElement.classList.contains('tav'),sd=k>2&&!TV,L=sd?[o[0]]:[],R=sd?[o[k-1]]:[],T=sd?o.slice(1,k-1):o;
+    tb.className='tbl'+(sd?' sd':'')+' n'+n;
     tb.innerHTML=CANDLES+`<div class="sideL">${L.map(i=>seatHTML(i)).join('')}</div><div class="tops">${T.map(i=>seatHTML(i)).join('')}</div><div class="sideR">${R.map(i=>seatHTML(i)).join('')}</div><div class="mid">${pilesHTML()}<div id="stage"><div class="sgi">${stageHTML()}</div></div>${g.ph==='play'?playedHTML():''}</div><div class="bot">${seatHTML(base,true)}<div id="hand">${handHTML()}</div></div>`}
   renderLog();renderChat();if(HIid!=null)slotHi(HIid);
   if(sheet&&!sheet.ed&&sheet.from!=='view'&&me>=0){const s=g.seats[me];if(!s||!(s.hd||[]).concat(s.eq||[]).includes(sheet.id))closeSheet();else openSheet(sheet.id,sheet.from)}
