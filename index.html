@@ -1491,7 +1491,7 @@ function openSheet(id,from){const c=cd(id);if(!c)return;sheet={id,from};const L=
   $('#sheet').innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(c.n)}">${cardHTML(id,'tabindex="-1"','big')}<div class="shi"><h3>${esc(c.n)}</h3><table class="rt">${rows(c).map(([l,v])=>`<tr><th>${l}</th><td>${esc(String(v))}</td></tr>`).join('')}</table><p>${esc(howTo(c))}</p><div class="sha">${L.map(([l,a,dis])=>`<button class="${a.t==='disc'||a.t==='uneq'?'':a.side==='m'||a.t==='curse'||a.t==='buff'?'bad':'go'}" ${dis?'disabled':''} data-a="${esc(JSON.stringify(a))}">${esc(l)}</button>`).join('')}<button data-close>Закрити</button></div></div></div>`;$('#sheet').hidden=false}
 function closeSheet(){sheet=null;$('#sheet').hidden=true;$('#sheet').innerHTML=''}
 function tick(){if(!G||!G.cb)return;const left=allPassed(G)?0:Math.max(0,Math.ceil((rdyAt()-Date.now())/1000)),ok=canWin(G),c=$('#cdn');if(c){const t=left>0?`Відлік на втручання: ${left}\u00a0с`:'Втручатися вже пізно: можна битися';if(c.textContent!==t){const h0=c.offsetHeight;c.textContent=t;if(c.offsetHeight!==h0)fitStage()}}
-  const b=$('#fightBtn');if(!b)return;b.disabled=!ok||left>0;b.textContent=!ok?'Сили замало':left>0?`Битися (${left})`:'Битися!'}
+  const b=$('#fightBtn');if(!b)return;b.disabled=!ok||left>0;const bt=!ok?'Сили замало':left>0?`Битися (${left})`:'Битися!';if(b.textContent!==bt){const w0=b.offsetWidth;b.textContent=bt;if(b.offsetWidth!==w0)fitStage()}}
 setInterval(tick,250);
 
 /* ---------- торг, боти, звуки, реакції ---------- */
