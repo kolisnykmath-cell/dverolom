@@ -118,8 +118,9 @@ const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }
   ok(!r && E('S.g.seats[1].eq.some(id=>cd(id).k==="d_horns")') && E('S.g.seats[0].eq.length') === 1 && E('cd(S.g.seats[0].eq[0]).k') !== 'd_horns', 'Драконяча заздрість swaps items of one slot ' + (r || ''));
   // Placeholders and avatar
   E(`T_reset()`); E(`S.g.seats[0].hd.push(T_('d_scale'),T_('d_smoke'))`); E('render()'); await wait(50);
-  const ph = w.document.querySelectorAll('#hand .card.ph .phs');
-  ok(ph.length >= 2 && /Дизайн у процесі/.test(ph[0].textContent), 'dragon cards show the placeholder "Дизайн у процесі": ' + ph.length);
+  const fi = [...w.document.querySelectorAll('#hand .card.full img.fi')].map(i => i.getAttribute('src'));
+  ok(fi.includes('art/c/d_scale.webp') && fi.includes('art/c/d_smoke.webp') && !w.document.querySelector('#hand .phs'), 'dragon cards show their full art, no placeholder: ' + fi.join(','));
+  ok(E('EFF.filter(c=>c.set==="dragon").every(c=>!c.ph&&c.full==="art/c/"+c.k+".webp")'), 'every dragon card has its own picture');
   const av0 = E('avatar(S.g.seats[0],{})'); E(`S.g.seats[0].eq.push(T_('d_scale'),T_('d_horns'),T_('d_harp'))`);
   ok(E('avatar(S.g.seats[0],{})') === av0, 'dragon items do not change the hero picture');
   // Centre card opens
