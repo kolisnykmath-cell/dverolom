@@ -278,7 +278,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .chq .emos.ej{gap:4px}
 #chf{display:flex;gap:8px;padding:8px 12px 12px}
 #chf input{flex:1;min-width:0}
-.chc{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:99px;background:var(--fire);color:#2a1406;font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.chc{display:inline-grid;place-items:center;flex:none;box-sizing:border-box;line-height:1;text-shadow:none;letter-spacing:0;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;margin-left:6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--fire);color:#2a1406;font:800 12px/1 Montserrat,Rubik,sans-serif;text-align:center}
 .chc[hidden]{display:none}
 .mini img.ci{width:50px;height:58px;object-fit:cover;flex:none;border-radius:4px;border:1.5px solid #2e170c;background:#eed7a8}
 .pile .mini img.ci{width:60px;height:72px}
@@ -548,7 +548,7 @@ body.fit .lobby{gap:10px}
 .slot .mini:not(.full)>span{display:none}
 .slot .mini:not(.full) svg,.slot .mini:not(.full) img.ci{height:100%!important;width:auto!important;max-width:100%}
 .slot .mini:not(.full) .fa{height:100%!important;width:auto!important}
-.sbn{position:absolute;right:-4px;bottom:-4px;min-width:20px;padding:1px 4px;border-radius:999px;background:#361e12;border:1.5px solid var(--gold,#f3c64a);color:#ffe9a8;font:800 11px/1.2 Montserrat,Rubik,sans-serif;text-align:center;pointer-events:none}
+.sbn{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;box-sizing:border-box;line-height:1;text-shadow:none;letter-spacing:0;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;min-width:20px;height:20px;padding:0 4px;border-radius:999px;background:#361e12;border:1.5px solid var(--gold,#f3c64a);color:#ffe9a8;font:800 11px/1.2 Montserrat,Rubik,sans-serif;text-align:center;pointer-events:none}
 body.drg,body.drg *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 body.drg .pz.me .slot:not(.full):not(.nil){border-color:#f1e3c626}
 body[data-hk="1"][data-hs~="rc"] .pz.me .slot[data-slot="rc"],body[data-hk="1"][data-hs~="cc"] .pz.me .slot[data-slot="cc"],body[data-hk="1"][data-hs~="h"] .pz.me .slot[data-slot="h"],body[data-hk="1"][data-hs~="b"] .pz.me .slot[data-slot="b"],body[data-hk="1"][data-hs~="f"] .pz.me .slot[data-slot="f"],body[data-hk="1"][data-hs~="w"] .pz.me .slot[data-slot="w"],body[data-hk="1"][data-hs~="o"] .pz.me .slot[data-slot="o"]{border:2px solid #57d468;background:#57d4682e;box-shadow:0 0 0 2px #57d468,0 0 18px #57d468aa}
@@ -625,7 +625,7 @@ html.tav .slot[data-slot="o"]::after{background-image:url(art/tav/s_off.webp)}
 html.tav .slot[data-slot="f"]::after{background-image:url(art/tav/s_feet.webp)}
 html.tav .pz:not(.me) .slot:not(.two) .slab{display:none}
 html.tav .pz.me .slot:not(.full):not(.two) .slab{position:absolute;left:0;right:0;bottom:2px;font-size:10px;color:#f1e3c6bb;z-index:1}
-html.tav .sbn{border:0;border-radius:50%;min-width:24px;height:24px;line-height:24px;padding:0 3px;background:url(art/tav/t_badge.webp) center/100% 100%;color:#ffe9a8;font-size:11px}
+html.tav .sbn{border:0;border-radius:999px;min-width:24px;height:24px;line-height:1;padding:0 4px;background:url(art/tav/t_badge.webp) center/100% 100%;color:#ffe9a8;font-size:11px}
 html.tav .turnmark{background:url(art/tav/t_tab.webp) center/100% 100%;border-radius:0;color:#3a1d06;padding:0 14px;line-height:22px;font-size:12px}
 html.tav .pz.me .turnmark{background-image:url(art/tav/t_ribbon.webp);width:150px;height:26px;z-index:6;padding:0;font-size:0;line-height:24px;text-align:center}
 html.tav .pz.me .turnmark::after{content:"Твій хід";font-size:13px;font-weight:800;color:#4a2306;text-transform:uppercase;letter-spacing:.5px}
@@ -698,7 +698,8 @@ html.tav body:not(.fit) .fight .fs:has(.mfull)>.mon{grid-row:1/7;width:130px}htm
 html.tav body:not(.fit) .fight .mon img.mfull{width:130px;height:auto}
 html.tav body:not(.fit) .fight .pow{font-size:44px}html.tav body:not(.fit) .fight .mname{font-size:18px}html.tav body:not(.fit) .fight .mloot{font-size:14px}
 html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
-@media(max-width:720px){html.tav .top button[id]{font-size:0;gap:0;padding:0 1px}html.tav .top button[id]::before{width:22px;height:22px;margin:-3px 0}html.tav .top .chc{font-size:11px;margin-left:2px}html.tav .top .logo{width:120px;height:21px}}
+@media(max-width:720px){html.tav .top button[id]{font-size:0;gap:0;padding:0 1px}html.tav .top button[id]::before{width:22px;height:22px;margin:-3px 0}html.tav .top .chc{font-size:11px;margin-left:2px;min-width:19px;height:19px;padding:0 4px}html.tav .top .logo{width:120px;height:21px}}
+.zv{cursor:zoom-in}
 </style>
 <script>(()=>{try{const q=location.search.match(/[?&]tav=([01])/);if(q)localStorage.setItem('dv_tav',q[1]);if((localStorage.getItem('dv_tav')||'1')==='1')document.documentElement.classList.add('tav')}catch(e){if(!/[?&]tav=0/.test(location.search))document.documentElement.classList.add('tav')}})()</script>
 </head>
@@ -1447,7 +1448,7 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
   if(g.st==='start')return`${news}<div class="center">${DOOR}<div class="big-t">${mine?'Твій хід. Відчиняй двері!':`Хід гравця ${nm}`}</div><div class="acts">${mine?`<button class="go" data-a='{"t":"kick"}'>Відчинити двері</button>`:''}${skip}</div></div>`;
   const dopen=anim&&anim.k==='door'&&Date.now()-anim.t0<1000&&!RM()?`<div class="dopen" aria-hidden="true">${DOOR}</div>`:'';
   if(g.st==='door'){const c=cd(g.door),fresh=anim&&anim.k!=='turn'&&Date.now()-anim.t0<1500;const hasM=mine&&me>=0&&g.seats[me].hd.some(id=>cd(id).t==='m');
-    return`${dopen}${news}<div class="center">${c?cardHTML(g.door,'tabindex="-1"','big '+(fresh?'reveal':'')):''}<p>${c&&c.t==='cu'?'Прокляття вже подіяло.':'Карта пішла в руку.'} ${mine?'Тепер обшукай кімнату'+(hasM?' або зіграй монстра з руки, щоб битися.':'.'):`${nm} вирішує, що робити далі.`}</p><div class="acts">${mine?`<button class="go" data-a='{"t":"loot"}'>Обшукати кімнату</button>`:''}${skip}</div></div>`}
+    return`${dopen}${news}<div class="center">${c?cardHTML(g.door,`data-view="${g.door}" tabindex="0" role="button" aria-label="Роздивитися карту"`,'big zv '+(fresh?'reveal':'')):''}<p>${c&&c.t==='cu'?'Прокляття вже подіяло.':'Карта пішла в руку.'} ${mine?'Тепер обшукай кімнату'+(hasM?' або зіграй монстра з руки, щоб битися.':'.'):`${nm} вирішує, що робити далі.`}</p><div class="acts">${mine?`<button class="go" data-a='{"t":"loot"}'>Обшукати кімнату</button>`:''}${skip}</div></div>`}
   if(g.st==='fight'&&g.cb){const cb=g.cb,m=cd(cb.m),sp=sidePow(g),mp=monPow(g),ok=canWin(g),h=cb.h>=0?g.seats[cb.h]:null;
     const me_s=me>=0?g.seats[me]:null,fresh=anim&&anim.k==='door'&&Date.now()-anim.t0<1500;
     const why=`рівень ${f.lv} + речі ${gearBonus(f)}${rcBonus(f)?` + раса ${rcBonus(f)}`:''}${knB(g)?' + лицар наодинці 2':''}${ctxB(g,f,'f')?` ${ctxB(g,f,'f')<0?'−':'+'} уміння й речі ${Math.abs(ctxB(g,f,'f'))}`:''}${f.cz?` − лінь 3`:''}${h?` + ${esc(h.nm)} ${seatPow(h)+ctxB(g,h,'h')}`:''}${cb.pb?` + карти ${cb.pb}`:''}`;
@@ -1465,11 +1466,11 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
     ${cb.off.length&&!mine?`<div class="chips">${cb.off.map(j=>`<span class="chip">${esc(g.seats[j].nm)} пропонує допомогу за ${(cb.oq&&cb.oq[j])||0}</span>`).join('')}</div>`:''}${cb.pl.length?`<div class="chips">${cb.pl.map(([id,sd,by,v])=>`<span class="chip ${sd}">${esc(cd(id).n)}: ${sg(v)} ${sd==='m'?'монстру':'героям'} · ${esc((g.seats[by]||{}).nm||'')}</span>`).join('')}</div>`:''}
     <p class="fhint">${hint}</p><p class="cdn" id="cdn" aria-live="polite"></p>${cb.ro&&me_s&&!mine&&cb.h!==me&&!passed.includes(me)?`<p class="reo">Бій змінився: можна знову втрутитися</p>`:''}${others.length?`<p class="psn">${passed.filter(j=>others.includes(j)).length?`Не втручаються: ${others.filter(j=>passed.includes(j)).map(j=>esc(g.seats[j].nm)).join(', ')} (${others.filter(j=>passed.includes(j)).length} з ${others.length})`:`Ще ніхто не відмовився втручатися (0 з ${others.length})`}</p>`:''}<div class="acts">${B}</div>`}
   if(g.st==='end'){const L=g.last,c=L&&L.m?cd(L.m):null;let res='';
-    if(L&&L.r==='win')res=`<div class="res${(anim&&anim.k==='win'&&Date.now()-anim.t0<1600)?' hit':''}">${monsterArt(c)}<span class="stamp">Переможено</span></div><p>${nm} отримує +${L.up} рв. і ${L.tr} скарб${L.tr>1?'и':''}.</p>`;
-    else if(L&&(L.r==='run'||L.r==='esc'))res=`<div class="res">${L.d?die(L.d):''}${monsterArt(c)}<span class="stamp">Втік</span></div>`;
-    else if(L&&L.r==='fail')res=`<div class="res${(anim&&Date.now()-anim.t0<1600)?' hurt':''}">${die(L.d)}${monsterArt(c)}<span class="stamp f">Спіймали</span></div><p>${esc(c.bt)}</p>`;
+    if(L&&L.r==='win')res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res${(anim&&anim.k==='win'&&Date.now()-anim.t0<1600)?' hit':''}">${monsterArt(c)}<span class="stamp">Переможено</span></div><p>${nm} отримує +${L.up} рв. і ${L.tr} скарб${L.tr>1?'и':''}.</p>`;
+    else if(L&&(L.r==='run'||L.r==='esc'))res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res">${L.d?die(L.d):''}${monsterArt(c)}<span class="stamp">Втік</span></div>`;
+    else if(L&&L.r==='fail')res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res${(anim&&Date.now()-anim.t0<1600)?' hurt':''}">${die(L.d)}${monsterArt(c)}<span class="stamp f">Спіймали</span></div><p>${esc(c.bt)}</p>`;
     else if(L&&L.r==='loot')res=`<p>Кімнату обшукано, нова карта в руці.</p>`;
-    else if(L&&(L.r==='alarm'||L.r==='peace'))res=`<div class="res">${monsterArt(c)}<span class="stamp">${L.r==='alarm'?'Тривога':'Мир'}</span></div><p>${L.r==='alarm'?'Бій скасовано: ніхто нічого не отримав і не втратив.':'Монстр пішов без бою. Скарб є, рівня немає.'}</p>`;
+    else if(L&&(L.r==='alarm'||L.r==='peace'))res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res">${monsterArt(c)}<span class="stamp">${L.r==='alarm'?'Тривога':'Мир'}</span></div><p>${L.r==='alarm'?'Бій скасовано: ніхто нічого не отримав і не втратив.':'Монстр пішов без бою. Скарб є, рівня немає.'}</p>`;
     const s=g.seats[g.cur],over=s.hd.length-handLimit(s);
     return`${news}<div class="center">${res}${mine?`<p>${over>0?`У руці ${s.hd.length} карт, можна ${handLimit(s)}. Продай, вдягни, зіграй або скинь ${over} перед кінцем ходу.`:'Можеш вдягнути речі чи продати зайве, а потім завершити хід.'}</p>`:`<p>${nm} завершує хід.</p>`}<div class="acts">${mine?`<button class="go" data-a='{"t":"end"}' ${over>0?'disabled':''}>Завершити хід</button>`:''}${skip}</div></div>`}
   return news}
@@ -1806,6 +1807,7 @@ document.addEventListener('click',e=>{
   if(d.resume==='host'){const c=store.get('dv_lasthost'),v=c&&store.get('dv_h_'+c);if(v&&v.S)enterTable(c,true,v.S);return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-view][role="button"]')){e.preventDefault();e.target.click()}});
 addEventListener('resize',fit);try{document.fonts.ready.then(()=>fitStage())}catch(e){}
 document.addEventListener('fullscreenchange',()=>{$('#bFs').textContent=fsEl()?'Вийти з повного екрана':'Повний екран';setTimeout(fit,80)});
 $('#nm').value=prof.nm;

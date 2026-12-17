@@ -1,0 +1,15 @@
+<!DOCTYPE html><html class="tav"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>badges</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Rubik:wght@400;700;800&display=swap" rel="stylesheet"></head><body>
+<div class="top" style="display:flex;gap:8px;flex-wrap:wrap;padding:8px">
+<button id="bChat" aria-pressed="false">Чат<span class="chc">1</span></button>
+<button id="bChat2" aria-pressed="false">Чат<span class="chc">7</span></button>
+<button id="bChat3" aria-pressed="false">Чат<span class="chc">9+</span></button>
+<button aria-pressed="true">Чат<span class="chc">9+</span></button></div>
+<div style="display:flex;gap:30px;padding:20px">
+<div class="slot" style="position:relative;width:60px;height:60px;background:#333"><b class="sbn">+1</b></div>
+<div class="slot" style="position:relative;width:60px;height:60px;background:#333"><b class="sbn">+4</b></div>
+<div class="slot" style="position:relative;width:60px;height:60px;background:#333"><b class="sbn">+10</b></div>
+<div class="slot" style="position:relative;width:60px;height:60px;background:#333"><b class="sbn">-2</b></div></div>
+<p style="padding:8px">Лобі: <b class="flv">1</b> <b class="flv">12</b></p>
+<script>fetch('../index.html').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('style').forEach(s=>document.head.appendChild(s.cloneNode(true)))})</script>
+</body></html>
