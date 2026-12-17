@@ -32,6 +32,10 @@ html = html.split('botTick()}catch(e){}},350);').join('botTick()}catch(e){}},350
     ok(new RegExp('Твоя ціна: ' + n).test(shown), 'friend sees own price ' + n + ': ' + shown.slice(0, 60));
     const hostSees = (A.$('#stage') || {}).textContent || '';
     ok(new RegExp('допоможе за ' + n).test(hostSees), 'fighter sees the offer for ' + n);
+    if (n === 0) ok(btns().every(x => x.disabled) && /Наступна пропозиція через/.test(shown), 'friend must wait 15 s before the next offer');
+    // pretend 15 s have passed
+    B.w.__t('for(const k in offAt)offAt[k]-=16000'); A.w.__t('if(S.oc)for(const k in S.oc)S.oc[k]-=16000');
+    await wait(1200);
   }
   console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
 })();`);

@@ -205,6 +205,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 @media(max-width:520px){.sh{flex-direction:column;align-items:center}.sh .shi{width:100%}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2a1d14;border:1px solid var(--fire);color:var(--ink);padding:10px 16px;border-radius:12px;z-index:60;max-width:min(92vw,520px);box-shadow:0 8px 30px #000a;font-size:15px}
 #toast[hidden]{display:none}
+#hn{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:61;width:min(92vw,420px);background:var(--s1);border:2px solid var(--fire);border-radius:16px;padding:16px 18px;box-shadow:0 14px 50px #000c,0 0 30px #ff9a3c44;color:var(--ink);text-align:center;animation:nin .25s}
+#hn[hidden]{display:none}.offer .ocd{flex-basis:100%;font-size:13px;color:var(--dim)}#hn h3{margin:0 0 8px;color:var(--fire);font-size:18px}#hn p{margin:0 0 14px;line-height:1.4}#hn button{min-width:140px}
 /* avatar motion */
 .av{overflow:visible}
 .av :is(path,rect,circle,ellipse):not([stroke]):not([opacity]):not(.sh):not([fill=none]):not(.fc *){stroke:#3b2415;stroke-width:2.6;stroke-linejoin:round;paint-order:stroke}
@@ -777,6 +779,7 @@ html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
 <div id="rev" hidden role="dialog" aria-modal="true" aria-label="Нова карта" tabindex="-1"></div>
 <div id="peek" hidden aria-hidden="true"></div>
 <div id="toast" hidden role="status"></div>
+<div id="hn" hidden role="alertdialog" aria-labelledby="hnh" aria-describedby="hnt"><h3 id="hnh">Не можна завершити хід</h3><p id="hnt"></p><button class="go" id="hnx">Зрозуміло</button></div>
 
 <script>
 {
@@ -1391,7 +1394,7 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
     else if(x==='loot2'){g.cb.xt=(g.cb.xt||0)+2;bump();log(`${s.nm} грає «${c.n}»: за перемогу ще +2 скарби`,'b',-1,id)}
     else if(x==='alarm'||x==='peace'){const m=g.cb.m;let n=0;if(x==='peace'){const t=draw('t');if(t){g.seats[g.cur].hd.push(t);n=1}}g.last={m,r:x};discard(m);log(x==='alarm'?`${s.nm} піднімає тривогу: бій з «${cd(m).n}» скасовано`:`${g.seats[g.cur].nm} мириться з «${cd(m).n}» і бере ${n} скарб`,'r',-1,id);ev('run',g.cur,{ok:true});endFight()}
     break}
-  case'offer':{if(!fight||mine||g.cb.h>=0)return'Допомогти зараз не можна';if(g.seats[g.cur].nh)return'На цьому бійцеві прокляття: йому ніхто не може допомогти';const n=num(a.q,0,trOf(g),0),oq=g.cb.oq||(g.cb.oq={});if(!g.cb.off.includes(i))g.cb.off.push(i);oq[i]=n;const ps=g.cb.ps||[];if(ps.includes(i))ps.splice(ps.indexOf(i),1);extend();log(`${s.nm} пропонує допомогу за ${n} ${sk(n)}`);break}
+  case'offer':{if(!fight||mine||g.cb.h>=0)return'Допомогти зараз не можна';if(g.seats[g.cur].nh)return'На цьому бійцеві прокляття: йому ніхто не може допомогти';{const oc=S.oc||(S.oc={}),wt=OCD-(Date.now()-(oc[i]||0));if(wt>500)return`Наступну пропозицію можна зробити через ${Math.ceil(wt/1000)} с`;oc[i]=Date.now()}const n=num(a.q,0,trOf(g),0),oq=g.cb.oq||(g.cb.oq={});if(!g.cb.off.includes(i))g.cb.off.push(i);oq[i]=n;const ps=g.cb.ps||[];if(ps.includes(i))ps.splice(ps.indexOf(i),1);extend();log(`${s.nm} пропонує допомогу за ${n} ${sk(n)}`);break}
   case'decline':{if(!fight||!mine)return'Зараз не твій бій';const j=+a.j;if(!g.cb.off.includes(j))return'Цей гравець не пропонував допомогу';g.cb.off.splice(g.cb.off.indexOf(j),1);if(g.cb.oq)delete g.cb.oq[j];log(`${s.nm} відмовляється від допомоги ${g.seats[j].nm}`);break}
   case'accept':{if(!fight||!mine||g.cb.h>=0)return'Прийняти допомогу зараз не можна';const j=+a.j;if(!g.cb.off.includes(j))return'Цей гравець не пропонував допомогу';const n=(g.cb.oq&&g.cb.oq[j])||0;g.cb.h=j;g.cb.hn=n;g.cb.off=[];g.cb.oq={};bump();ev('equip',j);log(`${g.seats[j].nm} допомагає в бою за ${n} ${sk(n)}!`,'h');break}
   case'fight':if(!fight||!mine)return'Зараз не твій бій';if(Date.now()<S.rdyAt-900&&!allPassed(g))return'Зачекай: інші ще можуть втрутитися';if(!canWin(g))return'Сили замало: тікай або попроси допомоги';win();break;
@@ -1415,6 +1418,11 @@ if(!store.get('dv_v3')){if(prof.lk&&!prof.lk.hr){prof.lk.hr=4;if(store.get('dv_m
 const clean=n=>(String(n||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16))||'Гравець';
 const ci=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(+v||0)));
 const cleanLk=l=>({s:ci(l&&l.s,0,4),h:ci(l&&l.h,0,6),hs:ci(l&&l.hs,0,2),hr:hrOf({lk:l})});
+function overNote(g){const e=$('#hn');let key='',txt='';
+  if(g&&g.ph==='play'&&me>=0&&g.cur===me&&g.st==='end'){const s=g.seats[me],lim=handLimit(s),n=s.hd.length;if(n>lim){key=`${g.tn||0}:${n}`;txt=`У руці ${n} карт, а можна лише ${lim}. Позбудься ${n-lim}: натисни на карту в руці й обери «Продати», «Вдягнути» чи «Скинути». Тоді хід можна завершити.`}}
+  if(!key){e.hidden=true;overNote.k='';return}if(key!==overNote.k){overNote.k=key;$('#hnt').textContent=txt;e.hidden=false;sfx('pop')}}
+const OCD=15000,offAt={};
+setInterval(()=>{const e=document.querySelector('.ocd');if(!e)return;const w=me>=0&&offAt[me]?OCD-(Date.now()-offAt[me]):0;if(w<=0)render();else e.textContent=`Наступна пропозиція через ${Math.ceil(w/1000)} с`},1000);
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 function netNote(st){const n=$('#net');$('#create').disabled=st!=='ok';$('#joinb').disabled=st!=='ok';
   n.textContent=st==='ok'?'Створи стіл і скажи друзям код, або зайди за стіл друга нижче.':st==='none'?'У цьому перегляді гра з друзями недоступна. Відкрий сторінку в Claude, увійшовши в акаунт. Гра на одному пристрої працює.':'Підключаюся до кімнати…'}
@@ -1487,7 +1495,7 @@ function setG(g){G=g;if(g.ph==='over'){store.del('dv_cur');if(window.dvOver&&!DE
   if((g.chn||0)!==lastChn){if(lastChn!==null&&(g.chn||0)>lastChn&&g.ch&&g.ch.length){const L=g.ch[g.ch.length-1];EMO={s:L[0],x:L[1],t:Date.now()};if(L[0]!==(LOCAL?viewSeat:g.seats.findIndex(x=>x.u===ME))){sfx('pop');if($('#chat').hidden)chUn+=(g.chn||0)-lastChn}clearTimeout(setG.c);setG.c=setTimeout(render,4600)}lastChn=g.chn||0}
   if(g.em&&g.em.i!==lastEm){if(lastEm!==null){EMO={s:g.em.s,k:g.em.k,t:Date.now()};sfx('pop');clearTimeout(setG.e);setG.e=setTimeout(render,3100)}lastEm=g.em.i}else if(!g.em&&lastEm===null)lastEm=0;
   if(!LOCAL&&!HOST&&T){const ack=(g.ack&&g.ack[ME])||0,n=acts.length;acts=acts.filter(x=>x.n>ack);if(acts.length!==n)T.presence({acts}).catch(()=>{})}
-  render()}
+  render();try{overNote(g)}catch(e){}}
 function send(a){
   if(LOCAL||HOST){const i=LOCAL?viewSeat:S.g.seats.findIndex(s=>s.u===ME);const err=A(i,a);if(err)toast(err);else pub();return}
   if(!T||!G)return toast('Немає зв’язку зі столом');
@@ -1575,7 +1583,7 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
     else if(cb.rr)B+=`<span class="offer"><span>${nm} не втік (кубик ${cb.rd.d}) і вирішує, що робити далі</span></span>`;
     else if(mine){B+=`<button class="go" id="fightBtn" data-a='{"t":"fight"}' ${ok?'':'disabled'}>Битися</button><button class="bad" data-a='{"t":"run"}'>Тікати</button>${clsOf(f)==='knight'&&!cb.oath?`<button data-a='{"t":"abil","k":"oath"}'>Дати клятву: +3</button>`:''}`+dragBtns(g,f);
       for(const j of cb.off){const n=(cb.oq&&cb.oq[j])||0;B+=`<span class="offer"><span>${esc(g.seats[j].nm)} допоможе за ${n} ${sk(n)}</span><button class="go" data-a="${esc(JSON.stringify({t:'accept',j}))}">Прийняти</button><button data-a="${esc(JSON.stringify({t:'decline',j}))}">Відмовити</button></span>`}}
-    if(cb.rr);else if(mine);else if(me_s&&cb.h!==me){if(cb.h<0&&f.nh)B+=`<span class="offer"><span>На ${nm} прокляття: допомогти не можна</span></span>`;else if(cb.h<0){const TR=trOf(g),mine_=cb.oq&&cb.oq[me],def=Math.min(TR,U().ht);B+=`<span class="offer"><span>${cb.off.includes(me)?`Твоя ціна: ${mine_} ${sk(mine_)}. Змінити:`:`Допомогти ${nm} за`}</span>${Array.from({length:TR+1},(_,n)=>`<button class="${!cb.off.includes(me)&&n===def?'go':''}" ${cb.off.includes(me)&&n===mine_?'disabled':''} data-a="${esc(JSON.stringify({t:'offer',q:n}))}" aria-label="Допомогти за ${n} ${sk(n)}">${n}</button>`).join('')}<span>${cb.off.includes(me)?'':'скарб.'}</span></span>`}
+    if(cb.rr);else if(mine);else if(me_s&&cb.h!==me){if(cb.h<0&&f.nh)B+=`<span class="offer"><span>На ${nm} прокляття: допомогти не можна</span></span>`;else if(cb.h<0){const TR=trOf(g),mine_=cb.oq&&cb.oq[me],def=Math.min(TR,U().ht),ocw=offAt[me]?OCD-(Date.now()-offAt[me]):0;B+=`<span class="offer"><span>${cb.off.includes(me)?`Твоя ціна: ${mine_} ${sk(mine_)}. Змінити:`:`Допомогти ${nm} за`}</span>${Array.from({length:TR+1},(_,n)=>`<button class="${!cb.off.includes(me)&&n===def?'go':''}" ${(cb.off.includes(me)&&n===mine_)||ocw>0?'disabled':''} data-a="${esc(JSON.stringify({t:'offer',q:n}))}" aria-label="Допомогти за ${n} ${sk(n)}">${n}</button>`).join('')}<span>${cb.off.includes(me)?'':'скарб.'}</span>${ocw>0?`<span class="ocd" data-until="${offAt[me]+OCD}">Наступна пропозиція через ${Math.ceil(ocw/1000)} с</span>`:''}</span>`}
       B+=passed.includes(me)?`<button disabled>Ти не втручаєшся</button>`:`<button data-a='{"t":"pass"}'>Не втручатись</button>`}
     if((mine||f.bot)&&LOCAL&&!allPassed(g)&&others.length)B+=`<button data-a='{"t":"passall"}'>Ніхто не втручається</button>`;
     B+=skip;
@@ -1591,7 +1599,7 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
     else if(L&&L.r==='loot')res=`<p>Кімнату обшукано, нова карта в руці.</p>`;
     else if(L&&(L.r==='alarm'||L.r==='peace'))res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res">${monsterArt(c)}<span class="stamp">${L.r==='alarm'?'Тривога':'Мир'}</span></div><p>${L.r==='alarm'?'Бій скасовано: ніхто нічого не отримав і не втратив.':'Монстр пішов без бою. Скарб є, рівня немає.'}</p>`;
     const s=g.seats[g.cur],over=s.hd.length-handLimit(s);
-    return`${news}<div class="center">${res}${mine?`<p>${over>0?`У руці ${s.hd.length} карт, можна ${handLimit(s)}. Продай, вдягни, зіграй або скинь ${over} перед кінцем ходу.`:'Можеш вдягнути речі чи продати зайве, а потім завершити хід.'}</p>`:`<p>${nm} завершує хід.</p>`}<div class="acts">${mine?`<button class="go" data-a='{"t":"end"}' ${over>0?'disabled':''}>Завершити хід</button>`:''}${skip}</div></div>`}
+    return`${news}<div class="center">${res}${mine?`<p>${over>0?`У руці ${s.hd.length} карт, можна ${handLimit(s)}. Продай, вдягни, зіграй або скинь ${over} перед кінцем ходу.`:'Можеш вдягнути речі чи продати зайве, а потім завершити хід.'}</p>`:(over>0?`<p>${nm} не може завершити хід: у руці забагато карт (${s.hd.length} з ${handLimit(s)}). Чекаємо, поки позбудеться зайвих.</p>`:`<p>${nm} завершує хід.</p>`)}<div class="acts">${mine?`<button class="go" data-a='{"t":"end"}' ${over>0?'disabled':''}>Завершити хід</button>`:''}${skip}</div></div>`}
   return news}
 function handHTML(){const g=G;if(g.ph==='lobby')return'';if(me<0)return'<p style="margin:0;color:var(--dim)">Ти дивишся гру. Сісти за стіл можна до старту наступної партії.</p>';
   const s=g.seats[me],lim=handLimit(s),n=s.hd.length,playable=id=>cardActs(id,'hand').some(x=>x[1].t!=='disc'&&x[1].t!=='sell'&&!x[2]);
@@ -1927,7 +1935,7 @@ document.addEventListener('click',e=>{
   if(!b){if(e.target.id==='sheet')closeSheet();return}
   const d=b.dataset;
   if(d.x){doX(d.x);return}
-  if(d.a){closeSheet();try{send(JSON.parse(d.a))}catch(x){}return}
+  if(d.a){closeSheet();try{const a=JSON.parse(d.a);if(a.t==='offer'&&me>=0){const w=offAt[me]?OCD-(Date.now()-offAt[me]):0;if(w>0){toast(`Наступну пропозицію можна зробити через ${Math.ceil(w/1000)} с`);return}offAt[me]=Date.now();setTimeout(render,0)}send(a)}catch(x){}return}
   if(d.card){if(me>=0&&G&&G.ph==='play')openSheet(+d.card,'hand');return}
   if(d.eq){if(+d.eq)openSheet(+d.eq,'eq');return}
   if(d.view){if(+d.view)openSheet(+d.view,'view');return}
@@ -1941,6 +1949,8 @@ document.addEventListener('click',e=>{
   if(d.resume==='host'){const c=store.get('dv_lasthost'),v=c&&store.get('dv_h_'+c);if(v&&v.S)enterTable(c,true,v.S);return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
+$('#hnx').addEventListener('click',()=>{$('#hn').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hn').hidden)$('#hn').hidden=true});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-view][role="button"]')){e.preventDefault();e.target.click()}});
 addEventListener('resize',fit);try{document.fonts.ready.then(()=>fitStage())}catch(e){}
 document.addEventListener('fullscreenchange',()=>{$('#bFs').textContent=fsEl()?'Вийти з повного екрана':'Повний екран';setTimeout(fit,80)});
