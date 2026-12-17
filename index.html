@@ -192,6 +192,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .code{font-family:'Ruslan Display',serif;font-size:56px;letter-spacing:8px;color:var(--gold);text-shadow:0 0 24px #ff9a3c88}
 .lseats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .lseat{display:flex;flex-direction:column;align-items:center;font-size:14px;position:relative}
+.flv{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:#2a1406;font-size:12px;font-weight:900;vertical-align:1px}
 .lseat svg{width:84px;height:auto}
 .lseat button{min-height:30px;padding:0 8px;font-size:13px}
 .win svg.av{width:min(220px,50vw);height:auto}
@@ -710,7 +711,7 @@ html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
 <link rel="icon" href="art/c/hen.webp" type="image/webp">
 <script src="web/peerjs.min.js"></script>
 <script src="web/claude-shim.js?v=ad80bc85bd"></script>
-<script type="module" src="web/account.js?v=964249167b"></script>
+<script type="module" src="web/account.js?v=33ccf61b16"></script>
 </head>
 <body>
 <header class="top">
@@ -753,7 +754,7 @@ html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
       <button class="go" id="create" disabled>Створити стіл</button>
       <form id="joinf" class="row2"><input id="code" maxlength="4" placeholder="Код столу" autocomplete="off" aria-label="Код столу"><button id="joinb" disabled>Зайти</button></form>
       <div id="tables"></div>
-      <p class="hint">Скинь другу посилання на цей сайт і код столу. Друг відкриє сайт, введе код і зайде за стіл.</p>
+      <p class="hint">Щоб грати з друзями, усі входять через Google. Створи стіл і надішли другу посилання на нього: друг одразу сяде за стіл.</p>
       <div id="resumeH"></div>
     </section>
 
@@ -1322,18 +1323,27 @@ function resumeLocal(){const c=curSaved();if(!c||!c.local)return;const v=store.g
 function resumeNet(){const c=curSaved();if(!c||c.local||!room||view==='game')return;
   if(c.host){const v=store.get('dv_h_'+c.code);if(v&&v.S&&v.S.g.ph!=='over')enterTable(c.code,true,v.S);else store.del('dv_cur')}
   else enterTable(c.code,false)}
+/* акаунт гравця на сайті (web/account.js): id для досвіду й рівень для значка за столом */
+function accMine(){const a=window.dvAcc;return a&&typeof a.uid==='string'?{fu:a.uid,fl:a.lvl}:{}}
+function accSeat(pr){const o={};if(pr&&typeof pr.fu==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(pr.fu))o.fu=pr.fu;const l=ci(pr&&pr.fl,0,999);if(l)o.fl=l;return o}
 function initRoom(){const u=window.claude&&window.claude.use?window.claude.use('room'):Promise.resolve(null);
-  u.then(r=>{room=r||null;netNote(r?'ok':'none');if(!r)return;r.onPeers(ch=>{lobbyPeers=ch.peers;renderTables()},()=>{room=null;netNote('none')});lobbyPresence();resumeNet()}).catch(()=>{room=null;netNote('none')})}
+  u.then(r=>{room=r||null;netNote(r?'ok':'none');if(!r)return;r.onPeers(ch=>{lobbyPeers=ch.peers;renderTables()},()=>{room=null;netNote('none')});lobbyPresence();resumeNet();
+    /* запрошувальне посилання ?t=КОД: одразу за стіл (на сайті спершу вхід) */
+    const t=(location.search.match(/[?&]t=([A-Za-z]{4})(?:&|$)/)||[])[1];if(t&&view!=='game'&&!DEMO)enterTable(t,false)}).catch(()=>{room=null;netNote('none')})}
+window.dvJoin=c=>{if(view!=='game')enterTable(c,false)};
 async function enterTable(code,asHost,restore){
   if(!room)return toast('Гра з друзями тут недоступна');
-  prof.nm=clean($('#nm').value||prof.nm);if(!$('#nm').value.trim())return toast('Спершу введи ім’я персонажа');saveProf();
   code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4)return toast('Код столу має 4 літери');
+  /* на сайті за стіл з друзями сідають лише після входу (web/account.js); у Claude цієї перевірки немає */
+  if(window.dvGate){if(enterTable.busy)return;enterTable.busy=1;let okG=false;try{okG=await window.dvGate(code,asHost)}catch(e){}enterTable.busy=0;if(!okG||view==='game')return;
+    if(/[?&]t=/.test(location.search))try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])t=[A-Za-z]{4}&?/,'$1').replace(/[?&]$/,''))}catch(e){}}
+  prof.nm=clean($('#nm').value||prof.nm);if(!$('#nm').value.trim())return toast('Спершу введи ім’я персонажа');saveProf();
   try{T=await room.join('dv-'+code.toLowerCase())}catch(e){return toast(e&&e.uaMsg||'Не вдалося сісти за стіл. Спробуй ще раз')}
   CODE=code;HOST=asHost;LOCAL=false;acts=[];G=null;markCur({code,host:!!asHost});
   if(!asHost){clearTimeout(enterTable.w);enterTable.w=setTimeout(()=>{if(T&&!G&&CODE===code&&!HOST){toast(`Стіл ${code} не знайдено: можливо, гру вже завершено`);leave()}},30000)}
   lastEv=null;lastMsg=undefined;lastCbRv=null;
-  if(HOST){S=restore||{g:{v:3,ph:'lobby',code,host:ME,ts:Date.now(),sets:SETON.slice(),seats:[{u:ME,nm:prof.nm,lk:prof.lk}],log:['Стіл відкрито. Чекаємо на друзів.'],ev:{i:0},ack:{},rv:0}};}
-  T.presence(Object.assign({uid:ME,nm:prof.nm,lk:prof.lk,acts:[]},HOST?{host:1,g:S.g}:{})).catch(()=>{});
+  if(HOST){S=restore||{g:{v:3,ph:'lobby',code,host:ME,ts:Date.now(),sets:SETON.slice(),seats:[Object.assign({u:ME,nm:prof.nm,lk:prof.lk},accSeat(accMine()))],log:['Стіл відкрито. Чекаємо на друзів.'],ev:{i:0},ack:{},rv:0}};}
+  T.presence(Object.assign({uid:ME,nm:prof.nm,lk:prof.lk,acts:[]},accMine(),HOST?{host:1,g:S.g}:{})).catch(()=>{});
   T.onPeers(onTable,()=>toast('Зв’язок зі столом втрачено'));
   show('game');if(HOST)pub();else{$('#tbl').innerHTML='<div class="mid lob"><div id="stage"><div class="center"><p>Шукаю ведучого столу '+esc(code)+'…</p></div></div></div>'}lobbyPresence()}
 function onTable(ch){peers=ch.peers;
@@ -1343,8 +1353,8 @@ function onTable(ch){peers=ch.peers;
 function hostProcess(){const g=S.g;let ch=false;g.ack=g.ack||{};
   for(const p of peers){const pr=p.presence||{},u=pr.uid;if(p.sameTab||typeof u!=='string'||u===ME||u.length>20)continue;
     let i=g.seats.findIndex(s=>s.u===u);
-    if(i<0&&g.ph==='lobby'&&g.seats.length<6&&pr.nm){g.seats.push({u,nm:clean(pr.nm),lk:cleanLk(pr.lk)});i=g.seats.length-1;g.log.push(`${clean(pr.nm)} сідає за стіл`);ch=true}
-    if(i>=0&&g.ph==='lobby'){const s=g.seats[i],n=clean(pr.nm),l=cleanLk(pr.lk);if(s.nm!==n||JSON.stringify(s.lk)!==JSON.stringify(l)){s.nm=n;s.lk=l;ch=true}}
+    if(i<0&&g.ph==='lobby'&&g.seats.length<6&&pr.nm){g.seats.push(Object.assign({u,nm:clean(pr.nm),lk:cleanLk(pr.lk)},accSeat(pr)));i=g.seats.length-1;g.log.push(`${clean(pr.nm)} сідає за стіл`);ch=true}
+    if(i>=0&&g.ph==='lobby'){const s=g.seats[i],n=clean(pr.nm),l=cleanLk(pr.lk),a=accSeat(pr);if(s.nm!==n||JSON.stringify(s.lk)!==JSON.stringify(l)||s.fu!==a.fu||s.fl!==a.fl){s.nm=n;s.lk=l;delete s.fu;delete s.fl;Object.assign(s,a);ch=true}}
     if(i<0)continue;
     const L=(Array.isArray(pr.acts)?pr.acts:[]).filter(a=>a&&typeof a.n==='number'&&a.n>(g.ack[u]||0)).sort((x,y)=>x.n-y.n);
     for(const a of L){const err=A(i,a);g.ack[u]=a.n;if(err)g.msg={u,t:String(err),i:((g.msg&&g.msg.i)||0)+1};ch=true}}
@@ -1357,7 +1367,8 @@ function pub(){const g=S.g;g.rv=(g.rv||0)+1;g.dl=S.dd?S.dd.length:0;g.tl=S.td?S.
 /* підсумок завершеної гри для кабінету на сайті (web/account.js); у Claude ніхто його не слухає */
 function overSum(g){const my=LOCAL?g.seats.findIndex(s=>s.u==='L0'):g.seats.findIndex(s=>s.u===ME);if(my<0||!g.gn)return null;
   const pl=i=>i===g.win?1:1+(g.win>=0?1:0)+g.seats.filter((s,j)=>j!==g.win&&j!==i&&s.lv>g.seats[i].lv).length;
-  return{id:g.gn+(LOCAL?'-l':'-o'),ts:Date.now(),mode:LOCAL?'local':'online',code:LOCAL?'':String(CODE||''),place:pl(my),of:g.seats.length,lv:g.seats[my].lv,won:my===g.win,winner:g.win>=0?String(g.seats[g.win].nm||''):'',turns:g.tn||0,
+  const hum=g.seats.filter(s=>!s.bot);
+  return{id:g.gn+(LOCAL?'-l':'-o'),mid:LOCAL?'':String(CODE||'')+'-'+g.gn,fus:LOCAL?[]:hum.map(s=>s.fu||''),wfu:!LOCAL&&g.win>=0&&!g.seats[g.win].bot?g.seats[g.win].fu||'':'',ts:Date.now(),mode:LOCAL?'local':'online',code:LOCAL?'':String(CODE||''),place:pl(my),of:g.seats.length,lv:g.seats[my].lv,won:my===g.win,winner:g.win>=0?String(g.seats[g.win].nm||''):'',turns:g.tn||0,
     players:g.seats.map((s,i)=>({n:String(s.nm||''),lv:s.lv||1,r:(RACE[raceOf(s)]||{}).n||'',c:clsOf(s)!=='none'?(CLS[clsOf(s)]||{}).n||'':'',bot:!!s.bot,me:i===my,win:i===g.win,place:pl(i)}))}}
 function setG(g){G=g;if(g.ph==='over'){store.del('dv_cur');if(window.dvOver&&!DEMO&&setG.ov!==g.gn){setG.ov=g.gn;try{const r=overSum(g);if(r)window.dvOver(r)}catch(e){}}}else if(view==='game'&&Date.now()-(setG.mt||0)>60e3){setG.mt=Date.now();const c=store.get('dv_cur');if(c){c.t=Date.now();store.set('dv_cur',c)}}
   if(g.ev&&g.ev.i!==lastEv){if(lastEv!==null){anim=Object.assign({t0:Date.now()},g.ev);evSound(g.ev);clearTimeout(setG.t);setG.t=setTimeout(render,2100)}lastEv=g.ev.i}
@@ -1438,7 +1449,7 @@ function flyAll(){if(RM()||view!=='game')return;const src=document.querySelector
       an.onfinish=()=>f.remove();setTimeout(()=>f.remove(),2500)}})}
 function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
   const le=g.log&&g.log.length?ent(g.log[g.log.length-1]):null,news=le?`<p class="news k-${le[1]||'n'}">${KI[le[1]]?`<i>${KI[le[1]]}</i> `:''}${esc(le[0])}</p>`:'';
-  if(g.ph==='lobby')return`<div class="lobby"><p class="rl">${rulesLine(RULES)}${isH&&CAN_EDIT?' Змінити правила можна у вкладці «Карти».':''}</p>${setsHTML(setsOf(g),isH?(on=>`data-a='${esc(JSON.stringify({t:'sets',on}))}'`):null)}<div class="code" aria-label="Код столу">${esc(CODE||'')}</div><p>Скажи друзям цей код. Вони відкриють цей сайт і введуть код. За столом до 6 гравців.</p><div class="lseats">${g.seats.map((s,i)=>`<div class="lseat">${avatar(s)}<span>${esc(s.nm)}${s.u===g.host?' · ведучий':''}${s.bot?' · бот':''}</span>${isH&&i>0?`<button data-a="${esc(JSON.stringify({t:'kickp',j:i}))}">Прибрати</button>`:''}</div>`).join('')}</div>${isH?`<div class="acts">${g.seats.length<6?`<button data-a='{"t":"addbot"}'>Додати бота</button>`:''}<button class="go" data-a='{"t":"start"}'>Почати гру${g.seats.length<2?' самому':''}</button></div>`:'<p>Чекаємо, поки ведучий почне гру…</p>'}</div>`;
+  if(g.ph==='lobby')return`<div class="lobby"><p class="rl">${rulesLine(RULES)}${isH&&CAN_EDIT?' Змінити правила можна у вкладці «Карти».':''}</p>${setsHTML(setsOf(g),isH?(on=>`data-a='${esc(JSON.stringify({t:'sets',on}))}'`):null)}<div class="code" aria-label="Код столу">${esc(CODE||'')}</div><p>Скажи друзям цей код. Або надішли їм посилання нижче. За столом до 6 гравців.</p>${window.dvLobby?window.dvLobby(CODE||''):''}<div class="lseats">${g.seats.map((s,i)=>`<div class="lseat">${avatar(s)}<span>${esc(s.nm)}${s.fl?` <b class="flv" title="Рівень гравця">${ci(s.fl,1,999)}</b>`:''}${s.u===g.host?' · ведучий':''}${s.bot?' · бот':''}</span>${isH&&i>0?`<button data-a="${esc(JSON.stringify({t:'kickp',j:i}))}">Прибрати</button>`:''}</div>`).join('')}</div>${isH?`<div class="acts">${g.seats.length<6?`<button data-a='{"t":"addbot"}'>Додати бота</button>`:''}<button class="go" data-a='{"t":"start"}'>Почати гру${g.seats.length<2?' самому':''}</button></div>`:'<p>Чекаємо, поки ведучий почне гру…</p>'}</div>`;
   if(g.ph==='over'){const w=g.seats[g.win];return`${news}<div class="center win fx-over">${avatar(w,{mood:'win'})}<div class="big-t">${esc(w.nm)} перемагає!</div><p>${(g.cfg||U()).wl}-й рівень здобуто. Слава, пісні й безкоштовний торт.</p>${isH?`<button class="go" data-a='{"t":"again"}'>Зіграти ще раз</button>`:''}</div>`}
   const f=g.seats[g.cur],mine=me===g.cur,nm=esc(f.nm);
   const skip=!LOCAL&&isH&&!present(f.u)?`<button data-a='{"t":"skip"}'>Пропустити хід: ${nm} немає</button>`:'';

@@ -43,9 +43,9 @@ PATCHES = [
      'Гра з друзями зараз недоступна: потрібен інтернет. Гра на одному пристрої працює.', 1),
     # the site has no "Share" button and no public list of tables
     ('Друг має бути в Claude, і ти маєш поділитися з ним цією сторінкою через кнопку «Поділитися» вгорі. Тоді він побачить твій стіл тут або введе код.',
-     'Скинь другу посилання на цей сайт і код столу. Друг відкриє сайт, введе код і зайде за стіл.', 1),
+     'Щоб грати з друзями, усі входять через Google. Створи стіл і надішли другу посилання на нього: друг одразу сяде за стіл.', 1),
     ('Вони побачать стіл у списку на головній або введуть код вручну.',
-     'Вони відкриють цей сайт і введуть код.', 1),
+     'Або надішли їм посилання нижче.', 1),
     # the site's network adapter says why a join failed (server unreachable / no link to the table)
     ("catch(e){return toast('Не вдалося сісти за стіл. Спробуй ще раз')}",
      "catch(e){return toast(e&&e.uaMsg||'Не вдалося сісти за стіл. Спробуй ще раз')}", 1),
@@ -59,8 +59,11 @@ def main():
         html = f.read()
     with open(os.path.join(ROOT, 'web', 'claude-shim.js'), 'rb') as f:
         shim_v = hashlib.sha256(f.read()).hexdigest()[:10]
-    with open(os.path.join(ROOT, 'web', 'account.js'), 'rb') as f, open(os.path.join(ROOT, 'web', 'firebase-config.js'), 'rb') as g:
-        acc_v = hashlib.sha256(f.read() + g.read()).hexdigest()[:10]
+    acc_src = b''
+    for fn in ('account.js', 'fbapi.js', 'firebase-config.js'):  # account.js вантажить решту з тією ж версією
+        with open(os.path.join(ROOT, 'web', fn), 'rb') as f:
+            acc_src += f.read()
+    acc_v = hashlib.sha256(acc_src).hexdigest()[:10]
     errors = []
     for old, new, count in PATCHES:
         n = html.count(old)

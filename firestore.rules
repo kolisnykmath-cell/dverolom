@@ -1,8 +1,20 @@
 rules_version = '2';
-// Дверолом: кожен бачить і записує лише свої ігри. Чужі кабінети закриті.
+// Дверолом: правила бази гравців.
 // Вставити у Firebase: Firestore Database > Rules > замінити все цим текстом > Publish.
+//
+// Що тут захищено:
+//  - users/{uid}/games: історія ігор, бачить і пише лише сам гравець;
+//  - players/{uid}: публічний профіль для таблиці лідерів (нік, досвід, перемоги);
+//    досвід росте лише на 100 за перемогу, яку підтвердив інший гравець того ж столу;
+//  - nicks/{нік малими літерами}: хто зайняв нік, щоб ніки не повторювались
+//    (ключ ніка рахує гра, бо lower() у правилах не змінює кирилицю);
+//  - players/{uid}/friends, reqs, inv: друзі, запити в друзі й запрошення до столу;
+//  - matches/{id}: підсумок онлайн-гри (хто грав і хто переміг) та підтвердження гравців.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function P(uid) { return /databases/$(database)/documents/players/$(uid); }
+
     match /users/{uid}/games/{gameId} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
@@ -19,6 +31,123 @@ service cloud.firestore {
         && request.resource.data.turns is int
         && request.resource.data.players is list && request.resource.data.players.size() <= 6;
       allow update: if false;
+    }
+
+    // нік займають і звільняють разом зі зміною профілю (одним пакетом)
+    match /nicks/{lc} {
+      allow read: if true;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(P(request.auth.uid)).data.nk == lc;
+      allow delete: if signed() && resource.data.uid == request.auth.uid
+        && getAfter(P(request.auth.uid)).data.nk != lc;
+      allow update: if false;
+    }
+
+    match /players/{uid} {
+      function nickOk(v) {
+        return v.nick is string && v.nick.size() >= 3 && v.nick.size() <= 16 && v.nick == v.nick.trim()
+          && !v.nick.matches('.*[/<>"`\\\\].*')
+          && v.nk is string && v.nk.size() >= 3 && v.nk.size() <= 16
+          && getAfter(/databases/$(database)/documents/nicks/$(v.nk)).data.uid == uid;
+      }
+      function d() { return request.resource.data; }
+      allow read: if true;
+      allow create: if signed() && request.auth.uid == uid
+        && d().keys().hasOnly(['nick', 'nk', 'xp', 'wins', 'last', 'lastMid'])
+        && nickOk(d())
+        && d().xp == 0 && d().wins == 0 && d().last == request.time && d().lastMid == '';
+      allow update: if signed() && request.auth.uid == uid
+        && d().keys().hasOnly(['nick', 'nk', 'xp', 'wins', 'last', 'lastMid'])
+        && (
+          (d().diff(resource.data).affectedKeys().hasOnly(['nick', 'nk']) && nickOk(d()))
+          ||
+          (d().diff(resource.data).affectedKeys().hasOnly(['xp', 'wins', 'last', 'lastMid'])
+            && d().xp == resource.data.xp + 100
+            && d().wins == resource.data.wins + 1
+            && d().last == request.time
+            && request.time > resource.data.last + duration.value(2, 'm')
+            && d().lastMid is string && d().lastMid.size() > 0 && d().lastMid.size() <= 60
+            && !exists(/databases/$(database)/documents/players/$(uid)/claims/$(d().lastMid))
+            && existsAfter(/databases/$(database)/documents/players/$(uid)/claims/$(d().lastMid)))
+        );
+      allow delete: if false;
+
+      // перемога, за яку вже дано досвід: друга заявка на ту саму гру неможлива
+      match /claims/{mid} {
+        allow read: if signed() && request.auth.uid == uid;
+        allow create: if signed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['by', 'ts'])
+          && request.resource.data.ts == request.time
+          && request.resource.data.by is string && request.resource.data.by != uid
+          && get(/databases/$(database)/documents/matches/$(mid)).data.winner == uid
+          && exists(/databases/$(database)/documents/matches/$(mid)/ok/$(request.resource.data.by))
+          && getAfter(P(uid)).data.lastMid == mid;
+        allow update, delete: if false;
+      }
+
+      // друзі: запис з'являється лише тоді, коли один із двох прийняв запит іншого
+      match /friends/{fid} {
+        allow read: if signed() && request.auth.uid == uid;
+        allow create: if signed() && fid != uid
+          && request.resource.data.keys().hasOnly(['ts'])
+          && request.resource.data.ts == request.time
+          && (
+            (request.auth.uid == uid && exists(/databases/$(database)/documents/players/$(uid)/reqs/$(fid)))
+            || (request.auth.uid == fid && exists(/databases/$(database)/documents/players/$(fid)/reqs/$(uid)))
+          );
+        allow delete: if signed() && (request.auth.uid == uid || request.auth.uid == fid);
+        allow update: if false;
+      }
+
+      // запит у друзі від гравця {from}
+      match /reqs/{from} {
+        allow read, delete: if signed() && (request.auth.uid == uid || request.auth.uid == from);
+        allow create: if signed() && request.auth.uid == from && from != uid
+          && exists(P(uid))
+          && request.resource.data.keys().hasOnly(['nick', 'ts'])
+          && request.resource.data.ts == request.time
+          && request.resource.data.nick == get(P(from)).data.nick;
+        allow update: if false;
+      }
+
+      // запрошення до столу від друга {from}
+      match /inv/{from} {
+        allow read, delete: if signed() && request.auth.uid == uid;
+        allow create, update: if signed() && request.auth.uid == from
+          && exists(/databases/$(database)/documents/players/$(uid)/friends/$(from))
+          && request.resource.data.keys().hasOnly(['code', 'nick', 'ts'])
+          && request.resource.data.code is string && request.resource.data.code.matches('^[A-Z]{4}$')
+          && request.resource.data.ts == request.time
+          && request.resource.data.nick == get(P(from)).data.nick;
+      }
+    }
+
+    // підсумок онлайн-гри: хто грав (2–6 гравців) і хто переміг
+    match /matches/{mid} {
+      allow read: if signed();
+      allow create: if signed() && mid.size() <= 60
+        && request.resource.data.keys().hasOnly(['players', 'winner', 'by', 'ts'])
+        && request.resource.data.players is list
+        && request.resource.data.players.size() >= 2 && request.resource.data.players.size() <= 6
+        && request.resource.data.players.toSet().size() == request.resource.data.players.size()
+        && request.auth.uid in request.resource.data.players
+        && request.resource.data.winner in request.resource.data.players
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+
+      // інший гравець того ж столу підтверджує, що бачив ту саму перемогу
+      match /ok/{u} {
+        allow read: if signed();
+        allow create: if signed() && request.auth.uid == u
+          && u in get(/databases/$(database)/documents/matches/$(mid)).data.players
+          && u != get(/databases/$(database)/documents/matches/$(mid)).data.winner
+          && request.resource.data.keys().hasOnly(['ts'])
+          && request.resource.data.ts == request.time;
+        allow update, delete: if false;
+      }
     }
   }
 }
