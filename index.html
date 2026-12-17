@@ -700,6 +700,10 @@ html.tav body:not(.fit) .fight .pow{font-size:44px}html.tav body:not(.fit) .figh
 html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
 @media(max-width:720px){html.tav .top button[id]{font-size:0;gap:0;padding:0 1px}html.tav .top button[id]::before{width:22px;height:22px;margin:-3px 0}html.tav .top .chc{font-size:11px;margin-left:2px;min-width:19px;height:19px;padding:0 4px}html.tav .top .logo{width:120px;height:21px}}
 .zv{cursor:zoom-in}
+.card.ph .ca{background:repeating-linear-gradient(135deg,#f1e2c2 0 10px,#e9d5ad 10px 20px)}
+.card .phs{position:absolute;left:50%;bottom:6%;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;background:#2b160c;color:#ffd76a;border:1.5px dashed #ffd76a;border-radius:6px;padding:2px 7px;font-size:calc(10px*var(--k));font-weight:800;box-shadow:0 2px 0 #0006}
+.phart{color:#7a5230}
+.rrp{display:inline-flex;align-items:center;gap:8px}.rrp .die{width:34px;height:34px}
 </style>
 <script>(()=>{try{const q=location.search.match(/[?&]tav=([01])/);if(q)localStorage.setItem('dv_tav',q[1]);if((localStorage.getItem('dv_tav')||'1')==='1')document.documentElement.classList.add('tav')}catch(e){if(!/[?&]tav=0/.test(location.search))document.documentElement.classList.add('tav')}})()</script>
 <meta name="description" content="Дверолом: весела карткова гра для 1–6 гравців. Відчиняй двері, бийся з монстрами, збирай спорядження. Грай з друзями за кодом столу.">
@@ -802,14 +806,17 @@ gnome:{n:'Гном',sh:'+1 за зброю, кує силу, повільно т
 orc:{n:'Орк',sh:'+1 у бою',d:'+1 до сили в кожному бою.',m:[['Завжди','+1 у кожному бою']]},
 cat:{n:'Котолюд',sh:'тікає вдало, шукає цікаве',d:'Під час втечі кидає кубик двічі й бере кращий результат. Раз за свій хід поза боєм може скинути карту й узяти карту дверей. Деякі монстри б’ють котолюдів сильніше.',m:[['Завжди','тікаючи, кидає кубик двічі'],['Дія','скинь карту поза боєм: візьми двері'],['Слабкість','деякі монстри б’ють сильніше']]},
 stone:{n:'Каменешкірий',sh:'відбиває прокляття, стає брилою',d:'Коли на нього діє прокляття, кидає кубик: на 5 або 6 прокляття не спрацьовує. Раз за свій бій може скинути карту: якщо втеча не вдасться, погане не спрацює. Тікає з −1 до кидка.',m:[['Завжди','прокляття не діє на 5 або 6'],['Дія','скинь карту: якщо не втечеш, погане мине'],['Слабкість','−1 до втечі']]}};
+RACE.drake={n:'Драконороджений',sh:'дихає вогнем, тікає від драконів',d:'Раз за свій бій може скинути карту з руки: +2 до сили, а коли в бою є дракон, +3. Від драконів тікає з +1 до кидка.',m:[['Дія','скинь карту: +2, проти дракона +3'],['Завжди','+1 до втечі від драконів']]};
 const CLS={none:{n:'Без класу',sh:'',d:'Класу ще немає.',m:[]},
 knight:{n:'Лицар',sh:'сильний наодинці, дає клятву',d:'+2 до сили, коли б’ється без помічника. Важкі речі не заважають йому тікати. У своєму бою може дати клятву: +3 до сили, але якщо після цього втече, втратить 1 рівень.',m:[['Завжди','+2, коли б’єшся сам; важке не заважає втечі'],['Дія','клятва: +3, але втеча коштує рівня']]},
 mage:{n:'Маг',sh:'спалює карти, телепортується',d:'Раз за бій може спалити карту з руки й отримати +3. Або натомість скинути карту й телепортуватися зі свого бою: утеча без кидка і без поганого.',m:[['Дія','спали карту: +3 (раз за бій)'],['Дія','або скинь карту й телепортуйся з бою']]},
 archer:{n:'Лучник',sh:'луки +2, легкий, стріляє в будь-який бій',d:'Будь-який лук дає йому ще +2. Тікає з +1 до кидка. Раз за бій, навіть чужий, може скинути карту й вистрілити: +2 героям або монстрові.',m:[['Завжди','луки дають ще +2; втеча +1'],['Дія','у будь-якому бою скинь карту: +2 будь-кому']]},
 alch:{n:'Алхімік',sh:'сильні зілля, вигідний продаж, обмін',d:'Його разові зілля дають на 2 більше, а продає він їх удвічі дорожче. Раз за свій хід поза боєм може обміняти карту з руки на верхню карту скиду скарбів.',m:[['Завжди','зілля +2, продає їх удвічі дорожче'],['Дія','обміняй карту на верх скиду скарбів']]},
 bard:{n:'Бард',sh:'сильний помічник, співає в чужих боях',d:'Коли допомагає, має +2 до сили, а коли б’ється сам, −1. Раз за чужий бій, де він не помічник, може скинути карту й заспівати: героям +2, а якщо вони переможуть, бард бере 1 скарб.',m:[['Завжди','+2, коли допомагаєш; −1, коли сам'],['Дія','у чужому бою скинь карту: героям +2, тобі скарб']]}};
+CLS.slayer={n:'Драконоборець',sh:'+2 проти драконів, перекидає втечу',d:'+2 до сили, коли в бою є дракон. Раз за свій бій після невдалого кидка на втечу від будь-якого монстра може скинути 2 карти з руки й перекинути кубик; новий результат обов’язковий.',m:[['Завжди','+2, коли в бою є дракон'],['Дія','не втік: скинь 2 карти й перекинь кубик']]};
 const TYPEN={m:'Монстр',mb:'Підсилення',cu:'Прокляття',race:'Раса',cls:'Клас',sp:'Особлива',g:'Річ',p:'Зілля',lv:'Рівень'};
 const SPD={stash:{sh:'візьми 2 скарби',d:'У свій хід поза боєм: візьми 2 карти скарбів.'},map:{sh:'візьми 2 двері',d:'У свій хід поза боєм: візьми 2 карти дверей.'},cave:{sh:'монстру −4',d:'Зіграй у будь-якому бою: монстр отримує −4.'},alarm:{sh:'бій скасовано',d:'Зіграй у будь-якому бою: монстр іде в скид, ніхто нічого не отримує і не втрачає.'},merc:{sh:'+4 твоєму боку',d:'Зіграй у бою, де ти б’єшся або допомагаєш: найманець додає +4 і після бою йде.'},loot2:{sh:'+2 скарби',d:'Зіграй у своєму бою: за перемогу ще +2 скарби.'},peace:{sh:'монстр іде, +1 скарб',d:'Зіграй у своєму бою: монстр іде без бою, ти береш 1 скарб, але рівня не отримуєш.'},magpie:{sh:'вкради карту',d:'У свій хід поза боєм: забери випадкову карту з руки іншого гравця.'}};
+Object.assign(SPD,{kin:{sh:'дракон із руки в бій',d:'Зіграй у будь-якому бою з драконом: додай одного дракона зі своєї руки до бою. Сила, скарби й рівні драконів додаються, а якщо втекти не вдасться, спрацює погане кожного.'},mix:{sh:'перехопи скарб',d:'Зіграй у чужому бою. Якщо бійці переможуть, один випадковий скарб із їхньої нагороди йде тобі в руку, а боєць бере натомість верхній скарб із колоди.'},diplo:{sh:'дракон іде, 2 скарби',d:'Зіграй у своєму бою з одним драконом до втечі. Скинь ще 2 карти з руки: дракон іде у скид, ти береш 2 скарби (не більше його нагороди), рівня немає.'},coin:{sh:'кубик втечі: 7 мінус результат',d:'Зіграй одразу після свого кидка на втечу, до наслідків: результат кубика стає 7 мінус цей результат. Звичайні модифікатори втечі діють.'}});
 const sg=v=>v<0?'−'+(-v):'+'+v;
 const SLOTN={h:'голова',b:'тіло',f:'ноги',w:'одна рука',w2:'дві руки',o:'друга рука'};
 const D=[
@@ -943,7 +950,41 @@ const D=[
 {k:'manual',t:'lv',n:'Підручник для героїв',g:0,fl:'Розділ 1: як не загинути. Розділ 2: див. розділ 1.'},
 {k:'star',t:'lv',n:'Падаюча зірка',g:0,fl:'Загадай бажання. Ось воно: ти виріс.'},
 {k:'letter',t:'lv',n:'Таємний лист від гільдії',g:0,fl:'Гільдія пише: «Ти нам підходиш». Печатка пахне лавандою.'},
-{k:'spar',t:'lv',n:'Тренування з тінню',g:0,fl:'Тінь б’ється чесно. Перемогти її — справжній ріст.'}
+{k:'spar',t:'lv',n:'Тренування з тінню',g:0,fl:'Тінь б’ється чесно. Перемогти її — справжній ріст.'},
+/* ---------- Драконяче доповнення (set:'dragon'). ph:1 — малюнка ще немає, тому карта-заглушка «Дизайн у процесі»; речі без поля v не змінюють персонажа.
+   dr:1 — тег «Дракон»; dk — особлива механіка дракона; sx — короткий текст на карті; dx — повний текст із таблиці. ---------- */
+{k:'d_smoke',set:'dragon',ph:1,t:'m',dr:1,dk:'smoke',n:'Димний Дракончик',lv:2,tr:1,bad:[['hpick',1]],bt:'Скинь одну карту з руки (іде найменш цінна).',sx:'−2, якщо в героя немає зброї',dx:'Дракон. Якщо в героя немає зброї, дракончик отримує −2 до сили.',fl:'Вогню ще немає, зате диму на три квартали.'},
+{k:'d_hamster',set:'dragon',ph:1,t:'m',dr:1,dk:'hamster',n:'Дракон-Хом’як',lv:4,tr:2,bad:[['cheapeq']],bt:'Скинь найдешевшу вдягнену річ.',sx:'за перемогу +1 скарб, найдешевший у скид',dx:'Дракон. Перед нагородою відкрий на один скарб більше: найдешевший із відкритих іде в скид, решту отримуєш.',fl:'Набив щоки золотом. Тепер не може дихати вогнем.'},
+{k:'d_allergy',set:'dragon',ph:1,t:'m',dr:1,dk:'alg',n:'Дракон із алергією',lv:6,tr:2,bad:[['h']],bt:'Втрачаєш головний убір.',sx:'перше зілля в бою на дракона не діє',dx:'Дракон. Перше зілля, зігране в цьому бою, не дає нічого, якщо його зіграли на дракона; карта йде в скид.',fl:'Чхає полум’ям на пилок, котів і героїв.'},
+{k:'d_landlord',set:'dragon',ph:1,t:'m',dr:1,dk:'rent',n:'Дракон-Орендодавець',lv:8,tr:2,bad:[['armlv']],bt:'Втрачаєш броню, а якщо її немає, 1 рівень.',sx:'віддай річ від 400 зол.: дракону −4',dx:'Дракон. У своєму бою можеш скинути вдягнену річ ціною від 400 зол.: дракон отримує −4 до сили (раз за бій).',fl:'Печера без ремонту, зате з видом на лаву.'},
+{k:'d_mirror',set:'dragon',ph:1,t:'m',dr:1,dk:'mirror',n:'Дракон-Дзеркальник',lv:10,tr:3,bad:[['weap']],bt:'Скинь одну вдягнену зброю (найслабшу); якщо її немає, карту з руки.',sx:'+ бонус найсильнішої зброї бійця, до +4',dx:'Дракон. Додає до своєї сили базовий бонус найсильнішої вдягненої зброї бійця, максимум +4.',fl:'Віддзеркалює все, крім власних недоліків.'},
+{k:'d_jealous',set:'dragon',ph:1,t:'m',dr:1,dk:'jealous',n:'Дракон-Ревнивець',lv:12,tr:3,bad:[['hpick',1],['lvl',1]],bt:'Скинь одну карту з руки й утрачаєш 1 рівень.',sx:'+4, якщо в бою є помічник',dx:'Дракон. Якщо до бою приєднався помічник, дракон отримує +4.',fl:'Не любить, коли герої приходять парами.'},
+{k:'d_ice',set:'dragon',ph:1,t:'m',dr:1,dk:'ice',n:'Крижаний Дракон із нежитем',lv:14,tr:4,bad:[['f'],['hand',1]],bt:'Втрачаєш взуття та одну випадкову карту з руки.',sx:'перше підсилення на нього ще +2',dx:'Дракон. Перша карта підсилення монстра, зіграна на нього, дає ще +2 до сили, якщо її бонус додатний.',fl:'Вогонь не працює. Лікар радив теплий чай.'},
+{k:'d_bone',set:'dragon',ph:1,t:'m',dr:1,u:1,n:'Кісткодракон на пенсії',lv:17,tr:4,lu:2,nc:{lv:3},bad:[['lvl',2],['h'],['cheapeq']],bt:'Втрачаєш 2 рівні, головний убір і найдешевшу вдягнену річ.',dx:'Дракон і нежить. За перемогу +2 рівні. Не переслідує героїв 3 рівня й нижче. Бонуси проти драконів і проти нежиті діють разом.',fl:'Пішов на пенсію ще до того, як помер.'},
+{k:'d_boss',set:'dragon',ph:1,t:'m',dr:1,dk:'boss',n:'Дракон-Фінальний Бос',lv:20,tr:5,lu:2,nc:{lv:4},bad:[['dead']],bt:'Смерть: утрачаєш усі речі й карти.',sx:'зілля на героїв дають на 3 менше',dx:'Дракон. За перемогу +2 рівні. Не переслідує героїв 4 рівня й нижче. Зілля, зіграні в цьому бою на героїв, дають на 3 менше (мінімум 0).',fl:'Вимагає пропустити заставку, але кнопки немає.'},
+{k:'d_drake',set:'dragon',ph:1,t:'race',r:'drake',n:'Драконороджений',cp:2,fl:'Дихає вогнем, особливо коли бачить рахунки.'},
+{k:'d_slayer',set:'dragon',ph:1,t:'cls',c:'slayer',n:'Драконоборець',cp:2,fl:'Диплом драконоборця видали після бою з ящіркою.'},
+{k:'d_burn',set:'dragon',ph:1,t:'cu',fx:'burn',n:'Підпалена самооцінка',fl:'Твій меч не тупий. Він просто втратив мотивацію.'},
+{k:'d_envy',set:'dragon',ph:1,t:'cu',fx:'envy',n:'Драконяча заздрість',fl:'У сусіда скарб завжди блищить яскравіше.'},
+{k:'d_fire',set:'dragon',ph:1,t:'mb',n:'Вогнетривкий',b:3,xt:1,drb:5,sx:'дракону +5 замість +3',dx:'Зіграй на монстра в будь-якому бою: +3 до його сили і +1 скарб. Якщо в бою дракон, замість +3 буде +5.',fl:'Перевірено в духовці. Духовка не вижила.'},
+{k:'d_kin',set:'dragon',ph:1,t:'sp',x:'kin',n:'Драконячий родич',fl:'Прийшов на сімейне свято. Герой — основна страва.'},
+{k:'d_mix',set:'dragon',ph:1,t:'sp',x:'mix',n:'Переплутані скарби',fl:'На мішках не було підписів. Або були, але дракон їх з’їв.'},
+{k:'d_diplo',set:'dragon',ph:1,t:'sp',x:'diplo',n:'Драконяча дипломатія',fl:'Дивно, але дракони теж люблять переговори.'},
+{k:'d_horns',set:'dragon',ph:1,t:'g',s:'h',n:'Шолом із зайвими рогами',b:2,g:400,tw:{keep:1},sx:'прокляття не знищить: скинь карту з руки',dx:'Якщо прокляття має знищити цей шолом, скинь одну карту з руки, і шолом залишиться.',fl:'Роги декоративні. Принаймні так сказали продавці.'},
+{k:'d_scale',set:'dragon',ph:1,t:'g',s:'b',n:'Обладунок із драконячої шкіри',b:3,g:700,tw:{scale:1},sx:'раз за свій бій: підсилення монстра −2',dx:'Раз за свій бій можеш зменшити на 2 один додатний бонус підсилення монстра (мінімум 0).',fl:'Етикетка: не прати при температурі нижче 600 градусів.'},
+{k:'d_claws',set:'dragon',ph:1,t:'g',s:'f',n:'Капці з кігтями',b:1,g:300,tw:{six:1},sx:'на втечі випала 6: після бою візьми двері',dx:'Якщо під час утечі на кубику випала 6, після бою візьми 1 карту дверей (раз за бій).',fl:'Ідеальні для нічного походу до холодильника.'},
+{k:'d_tooth',set:'dragon',ph:1,t:'g',s:'w',n:'Зубочистка великого дракона',b:2,g:400,tw:{b15:2},sx:'+2 проти монстра 15+ рівня',dx:'Якщо базовий рівень монстра 15 або вище, отримуєш ще +2 до сили (один раз за бій).',fl:'Дракон користувався нею після лицарів.'},
+{k:'d_blade',set:'dragon',ph:1,t:'g',s:'w',n:'Клинок зворотного полум’я',b:3,g:600,tw:{bl:1},sx:'чуже зілля монстру: тобі +1 (раз за бій)',dx:'Раз за свій бій, коли інший гравець додає монстрові силу зіллям, герої отримують +1.',fl:'Вогонь повертається відправнику. Без гарантії доставки.'},
+{k:'d_harp',set:'dragon',ph:1,t:'g',s:'w2',n:'Гарпун для літаючих проблем',b:4,g:700,tw:{drg:2},sx:'+2, коли в бою дракон',dx:'Якщо в бою є дракон, ще +2 до сили. Драконоборець може натомість узяти +1 до втечі від усіх монстрів цього бою.',fl:'Приземляє драконів і завищені очікування.'},
+{k:'d_lid',set:'dragon',ph:1,t:'g',s:'o',n:'Кришка від драконячого казана',b:2,g:400,tw:{lid:1},sx:'скинь після невдалої втечі: перекинь кубик',dx:'Раз за свій бій можеш скинути цю річ після невдалої втечі й перекинути кубик. Новий результат обов’язковий.',fl:'З казаном було б надійніше, але важче бігти.'},
+{k:'d_maw',set:'dragon',ph:1,t:'g',s:'h',n:'Паща на прокат',b:3,g:500,req:{r:['drake']},tw:{maw:1},sx:'скинь карту: скасуй зілля монстру до +3',dx:'Раз за свій бій можеш скинути карту з руки й скасувати бонус одного зілля, зіграного на монстра, якщо він до +3 включно.',fl:'Запасна щелепа для особливо палких суперечок.'},
+{k:'d_flame',set:'dragon',ph:1,t:'p',n:'Еліксир фальшивого полум’я',b:3,fl5:5,g:300,col:'#ff7a2a',sx:'+3, а з драконом чи драконородженим +5',dx:'Зіграй у будь-якому бою на героїв або монстра: +3 до сили. Якщо на вибраному боці є драконороджений або дракон, натомість +5. Алхімік додає ще +2.',fl:'Виглядає страшно, пахне кетчупом.'},
+{k:'d_ext',set:'dragon',ph:1,t:'p',n:'Вогнегасник останньої надії',b:0,ext:1,g:400,col:'#d8392b',sx:'гасить щойно зігране чуже зілля',dx:'Зіграй одразу після того, як інший гравець зіграв зілля з бонусом сили: його бонус скасовано, обидві карти йдуть у скид.',fl:'Інструкцію спалили під час першого використання.'},
+{k:'d_coin',set:'dragon',ph:1,t:'sp',x:'coin',tdk:1,n:'Драконяча монета з двома орлами',g:300,fl:'Решки немає. Є підозра, що це шахрайство.'},
+{k:'d_cert',set:'dragon',ph:1,t:'lv',alt:1,n:'Грамота за приборкання ящірки',g:0,sx:'+1 рівень, або скарб після перемоги над драконом',dx:'+1 рівень поза своїм боєм, але не переможний. Одразу після перемоги над драконом можеш натомість узяти 1 скарб.',fl:'Розмір ящірки в грамоті не уточнюється.'},
+{k:'d_teen',set:'dragon',ph:1,t:'m',dr:1,n:'Дракончик-Підліток',lv:1,tr:1,bad:[['hpick',1]],bt:'Скинь одну карту з руки (іде найменш цінна).',fl:'Батьки вигнали з печери, бо не прибирав у скарбниці.'},
+{k:'d_veg',set:'dragon',ph:1,t:'m',dr:1,n:'Дракон-Вегетаріанець',lv:3,tr:1,nc:{r:'cat'},bad:[['lvl',1]],bt:'Втрачаєш 1 рівень.',fl:'Їсть лише салат. Лицарів тільки з овочами.'},
+{k:'d_post',set:'dragon',ph:1,t:'m',dr:1,dk:'post',n:'Дракон-Поштар',lv:5,tr:2,bad:[['f']],bt:'Втрачаєш взуття.',sx:'+2 проти героя без головного убору',dx:'Дракон. +2 до сили проти героя без головного убору.',fl:'Доставляє новини вогнем. Розписатися ніде, бланк згорів.'}
 ];
 /* ---------- правила і зміни карт (редактор) ---------- */
 const DEF_RULES={tm:60,wl:10,hl:5,rn:5,gp:1000,sd:3,st:3,ht:1};
@@ -953,7 +994,9 @@ const cleanRules=r=>{const o={};for(const[k,,a,b]of RULEF)o[k]=num(r&&r[k]!==und
 let RULES=cleanRules(DEF_RULES),EFF=[];
 const CUT={lvl:'Ціль втрачає 1 рівень.',h:'Ціль втрачає головний убір.',b:'Ціль втрачає броню.',f:'Ціль втрачає взуття.',w:'Ціль втрачає зброю.',o:'Ціль втрачає річ у другій руці.',hands:'Ціль скидає одну річ, яку тримає в руках.',hb:'Ціль втрачає головний убір і броню.',best:'Ціль втрачає свою найдорожчу вдягнену річ.',gift:'Випадкова вдягнена річ цілі переходить у руку гравця з найнижчим рівнем.',hand2:'Ціль скидає 2 випадкові карти з руки.',handall:'Ціль скидає всю руку.',gold:'Ціль втрачає все золото, а без золота скидає 1 карту з руки.',race:'Ціль втрачає расу і знову стає людиною.',cls:'Ціль втрачає клас.',lazy:'−3 до сили цілі в її наступному бою.',nohelp:'У наступному бою цілі ніхто не може допомогти.',norun:'У наступному бою цілі тікати на 2 важче.'};
 const CUN={lvl:'−1 рівень',h:'втрата шолома',b:'втрата броні',f:'втрата взуття',w:'втрата зброї',o:'втрата речі з другої руки',hands:'втрата речі з рук',hb:'втрата шолома і броні',best:'втрата найдорожчої речі',gift:'річ іде найслабшому',hand2:'−2 карти з руки',handall:'вся рука в скид',gold:'втрата золота',race:'втрата раси',cls:'втрата класу',lazy:'−3 у наступному бою',nohelp:'без допомоги в бою',norun:'втеча на 2 важча'};
+CUT.burn='До кінця наступного бою цілі її найсильніша вдягнена зброя не дає сили.';CUT.envy='Ти й ціль обмінюєтеся вдягненими речами одного місця. Якщо обмін неможливий або прокляття відкрили з колоди, ціль скидає карту з руки.';CUN.burn='зброя не діє в наступному бою';CUN.envy='обмін речами';
 const RACEW={human:'людей',elf:'ельфів',gnome:'гномів',orc:'орків',cat:'котолюдів',stone:'каменешкірих'},CLSW={bard:'бардів',knight:'лицарів',mage:'магів',archer:'лучників',alch:'алхіміків'};
+RACEW.drake='драконороджених';CLSW.slayer='драконоборців';
 const okImg=u=>typeof u==='string'&&u.length<450000&&(/^\/_blob\/[^\s"'<>?#]+$/.test(u)||/^https:\/\/[^\s"'<>]+$/.test(u)||/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u));
 function cleanOv(b,o){const r={};if(!o||typeof o!=='object')return r;
   if(typeof o.n==='string'&&o.n.trim())r.n=o.n.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,28);
@@ -974,10 +1017,11 @@ const FULLC=new Set([]);
 const ART={/*ART{*/"bat":"art/bat.webp","c_alch":"art/c_alch.webp","cactus":"art/cactus.webp","candle":"art/candle.webp","cauld":"art/cauld.webp","ficus":"art/ficus.webp","fire":"art/fire.webp","frog":"art/frog.webp","ghost":"art/ghost.webp","hen":"art/hen.webp","hungry":"art/hungry.webp","letter":"art/letter.webp","merc":"art/merc.webp","poker":"art/poker.webp","r_stone":"art/r_stone.webp","ram":"art/ram.webp","shroom":"art/shroom.webp","skel":"art/skel.webp","slime":"art/slime.webp","slip":"art/slip.webp","snail":"art/snail.webp","spider":"art/spider.webp","spring":"art/spring.webp","sticky":"art/sticky.webp"/*}ART*/};
 /* Колоди (доповнення). Щоб додати доповнення: допиши {id,n,d} у SETS і додай його карти в КІНЕЦЬ масиву D з полем set:'<id>'.
    Номери наявних карт тоді не зміняться. Карти без поля set належать до базової колоди. */
-const SETS=[{id:'base',n:'Базова колода',d:'Усі карти, з якими гра почалась: двері й скарби.'}];
+const SETS=[{id:'base',n:'Базова колода',d:'Усі карти, з якими гра почалась: двері й скарби.'},{id:'dragon',n:'Драконяче доповнення',d:'Дракони, драконороджений, драконоборець і їхні речі: 34 карти. Грається разом із базовою колодою. Малюнки ще в роботі.',add:1}];
 D.forEach(c=>{if(!c.set)c.set='base'});
 const setN=id=>(SETS.find(z=>z.id===id)||{}).n||id;
-const cleanSets=a=>{const o=(Array.isArray(a)?a:[]).filter(x=>SETS.some(z=>z.id===x));return o.length?[...new Set(o)]:['base']};
+const isAddSet=x=>!!(SETS.find(z=>z.id===x)||{}).add;
+const cleanSets=a=>{const o=[...new Set((Array.isArray(a)?a:[]).filter(x=>SETS.some(z=>z.id===x)))];if(!o.some(x=>!isAddSet(x)))o.unshift('base');return o};
 const setsOf=g=>cleanSets(g&&g.sets);
 function rebuild(){EFF=D.map(b=>eff(b,{}))}
 rebuild();
@@ -986,11 +1030,15 @@ const idOf=k=>(D.findIndex(c=>c.k===k)+1)*10;
 const cpOf=c=>c.cp===undefined?1:c.cp;
 const U=()=>{try{return(G&&G.cfg)||RULES}catch(e){return RULES}};
 const isDoor=t=>['m','mb','cu','race','cls','sp'].includes(t);
+const isDoorC=c=>!!c&&!c.tdk&&isDoor(c.t);
+/* бій може мати кількох монстрів: cb.m і ще cb.mx (Драконячий родич) */
+const monsOf=g=>g&&g.cb?[g.cb.m].concat(g.cb.mx||[]):[],isDr=c=>!!(c&&c.dr),hasDr=g=>monsOf(g).some(id=>isDr(cd(id))),hasDk=(g,k)=>monsOf(g).some(id=>(cd(id)||{}).dk===k);
+const cval=id=>{const c=cd(id);if(!c)return 0;return c.g||({lv:500,race:250,cls:250,sp:150,mb:80,m:60,cu:40}[c.t]||100)},cheapIdx=a=>a.reduce((b,id,x)=>cval(id)<cval(a[b])?x:b,0);
 const raceOf=s=>s._r||(s.rc&&cd(s.rc)?cd(s.rc).r:'human');
 const clsOf=s=>s._c||(s.cc&&cd(s.cc)?cd(s.cc).c:'none');
 const handLimit=(s,c)=>(c||U()).hl;
 const runNeed=(s,c)=>Math.max(1,(c||U()).rn+(s.rz||0));
-function runBon(s,g){const kn=clsOf(s)==='knight';let b=(s.eq||[]).reduce((p,id)=>{const v=+cd(id).esc||0;return p+(kn&&v<0?0:v)},0);const r=raceOf(s);if(r==='gnome'||r==='stone')b-=1;if(clsOf(s)==='archer')b+=1;if(g&&g.cb)b+=g.cb.rb||0;return b}
+function runBon(s,g){const kn=clsOf(s)==='knight';let b=(s.eq||[]).reduce((p,id)=>{const v=+cd(id).esc||0;return p+(kn&&v<0?0:v)},0);const r=raceOf(s);if(r==='gnome'||r==='stone')b-=1;if(clsOf(s)==='archer')b+=1;if(g&&g.cb){b+=g.cb.rb||0;if(r==='drake'&&hasDr(g))b+=1;if(g.cb.hp&&s===g.seats[g.cur])b+=1}return b}
 const sellPr=(s,c)=>(c.g||0)*(c.t==='p'&&clsOf(s)==='alch'?2:1);
 const sellUp=(s,add)=>{const C=E();let t=(s.gold||0)+add,lv=s.lv,up=0;while(t>=C.gp&&lv<C.wl-1){t-=C.gp;lv++;up++}return[up,t]};
 const sellLbl=(s,c)=>{const pr=sellPr(s,c),[up,t]=sellUp(s,pr);return up?`Продати за ${pr} зол. · +${up} рівень!`:`Продати за ${pr} зол. · буде ${t} з ${E().gp}`};
@@ -998,24 +1046,29 @@ const goldHTML=s=>{const gp=E().gp,g=s.gold||0;return`<div class="sg" title="З�
 function oathPay(g){const s=g.seats[g.cur];if(g.cb&&g.cb.oath&&s.lv>1){s.lv--;log(`${s.nm} порушує лицарську клятву: −1 рівень`,'f',-1)}}
 function reqOk(s,c){const r=c.req;if(!r)return true;if(r.c&&!r.c.includes(clsOf(s)))return false;if(r.r&&!r.r.includes(raceOf(s)))return false;if(r.nc&&r.nc.includes(clsOf(s)))return false;return true}
 function reqText(c){const r=c.req;if(!r)return'';if(r.c)return'лише '+r.c.map(k=>CLS[k].n.toLowerCase()).join(' або ');if(r.r)return'лише '+r.r.map(k=>RACE[k].n.toLowerCase()).join(' або ');if(r.nc)return'не для: '+r.nc.map(k=>CLS[k].n.toLowerCase()).join(', ');return''}
-function gearBonus(s){let p=raceOf(s)==='gnome'?Math.min(3,s.fb||0):0;for(const id of s.eq||[]){const c=cd(id);if(!c)continue;p+=c.b||0;const w=c.tw;if(w){if(w.cb&&clsOf(s)===w.cb.c)p+=w.cb.b;if(w.rb&&raceOf(s)===w.rb.r)p+=w.rb.b}if(c.v==='bow'&&clsOf(s)==='archer')p+=2;if((c.s==='w'||c.s==='w2')&&raceOf(s)==='gnome')p+=1}return p}
+function gearBonus(s){let p=raceOf(s)==='gnome'?Math.min(3,s.fb||0):0;for(const id of s.eq||[]){const c=cd(id);if(!c)continue;p+=c.b||0;const w=c.tw;if(w){if(w.cb&&clsOf(s)===w.cb.c)p+=w.cb.b;if(w.rb&&raceOf(s)===w.rb.r)p+=w.rb.b}if(c.v==='bow'&&clsOf(s)==='archer')p+=2;if((c.s==='w'||c.s==='w2')&&raceOf(s)==='gnome')p+=1}if(s.pz)p-=bestWeap(s);return p}
 const rcBonus=s=>(raceOf(s)==='orc'?1:0);
 const knB=g=>g.cb&&g.cb.h<0&&clsOf(g.seats[g.cur])==='knight'?2:0;
 const twSum=(s,f)=>(s.eq||[]).reduce((p,id)=>{const c=cd(id);return p+((c&&c.tw&&c.tw[f])||0)},0);
-function ctxB(g,s,role){if(!s||!g.cb)return 0;const m=cd(g.cb.m);let p=0;if(m.u)p+=twSum(s,'ud');if(m.lv>=10)p+=twSum(s,'big');if(role==='f'&&g.cb.h<0)p+=twSum(s,'solo');if(role==='h'){p+=twSum(s,'help');if(raceOf(s)==='elf')p+=1;if(clsOf(s)==='bard')p+=2}if(role==='f'&&g.cb.h<0&&clsOf(s)==='bard')p-=1;return p}
-const trOf=g=>Math.max(0,cd(g.cb.m).tr+(g.cb.xt||0)+twSum(g.seats[g.cur],'lt'));
+function ctxB(g,s,role){if(!s||!g.cb)return 0;const M=monsOf(g).map(cd),dr=M.some(isDr);let p=0;if(M.some(m=>m.u))p+=twSum(s,'ud');if(M.some(m=>m.lv>=10))p+=twSum(s,'big');if(M.some(m=>m.lv>=15))p+=twSum(s,'b15');if(dr&&!(role==='f'&&g.cb.hp))p+=twSum(s,'drg');if(dr&&clsOf(s)==='slayer')p+=2;if(role==='f'&&g.cb.h<0)p+=twSum(s,'solo');if(role==='h'){p+=twSum(s,'help');if(raceOf(s)==='elf')p+=1;if(clsOf(s)==='bard')p+=2}if(role==='f'&&g.cb.h<0&&clsOf(s)==='bard')p-=1;return p}
+const trOf=g=>Math.max(0,monsOf(g).reduce((p,id)=>p+cd(id).tr,0)+(g.cb.xt||0)+twSum(g.seats[g.cur],'lt'));
 const noWeap=s=>!(s.eq||[]).some(id=>{const c=cd(id);return c&&(c.s==='w'||c.s==='w2')});
-const potV=(s,c)=>c.b+(clsOf(s)==='alch'?2:0);
+const bestWeap=s=>(s.eq||[]).reduce((p,id)=>{const c=cd(id);return c&&(c.s==='w'||c.s==='w2')?Math.max(p,c.b||0):p},0);
+/* сила зілля: side — на кого ('p' герої, 'm' монстр); g — гра, щоб урахувати драконів */
+function potV(s,c,side,g){if(c.ext)return 0;let v=c.b;const cb=g&&g.cb;if(c.fl5&&cb&&(side==='m'?hasDr(g):[g.cur,cb.h].some(j=>j>=0&&g.seats[j]&&raceOf(g.seats[j])==='drake')))v=c.fl5;v+=clsOf(s)==='alch'?2:0;if(side==='p'&&cb&&hasDk(g,'boss'))v=Math.max(0,v-3);return v}
 const seatPow=s=>(s.lv||1)+gearBonus(s)+rcBonus(s)+(s.cz||0);
 function sidePow(g){const cb=g.cb;let p=seatPow(g.seats[g.cur])+cb.pb+knB(g)+ctxB(g,g.seats[g.cur],'f');if(cb.h>=0&&g.seats[cb.h])p+=seatPow(g.seats[cb.h])+ctxB(g,g.seats[cb.h],'h');return p}
-function vsBonus(g){const m=cd(g.cb.m),f=g.seats[g.cur];if(!m.vs)return 0;if(m.vs.nw&&noWeap(f))return m.vs.b;if(m.vs.r&&raceOf(f)===m.vs.r)return m.vs.b;if(m.vs.c&&clsOf(f)===m.vs.c)return m.vs.b;return 0}
-const monPow=g=>cd(g.cb.m).lv+vsBonus(g)+g.cb.mb;
+function vsOne(g,m){const f=g.seats[g.cur];let b=0;if(m.vs){if(m.vs.nw&&noWeap(f))b+=m.vs.b;else if(m.vs.r&&raceOf(f)===m.vs.r)b+=m.vs.b;else if(m.vs.c&&clsOf(f)===m.vs.c)b+=m.vs.b}
+  switch(m.dk){case'smoke':if(noWeap(f))b-=2;break;case'post':if(!slots(f).h)b+=2;break;case'mirror':b+=Math.min(4,bestWeap(f));break;case'jealous':if(g.cb.h>=0)b+=4;break}return b}
+function vsBonus(g){return monsOf(g).reduce((p,id)=>p+vsOne(g,cd(id)),0)}
+const monPow=g=>monsOf(g).reduce((p,id)=>p+cd(id).lv,0)+vsBonus(g)+g.cb.mb;
 function canWin(g){if(!g.cb)return false;const a=sidePow(g),b=monPow(g);return a>b}
 function slots(s){const o={};for(const id of s.eq||[]){const c=cd(id);if(c)o[c.s==='w2'?'w':c.s]=c}return o}
-function special(c){const L=[];if(c.u)L.push('нежить');if(c.vs)L.push(c.vs.nw?`+${c.vs.b}, якщо в бійця немає зброї`:`+${c.vs.b} проти ${c.vs.r?RACEW[c.vs.r]:CLSW[c.vs.c]}`);if(c.nc)L.push(c.nc.r?`не переслідує ${RACEW[c.nc.r]}`:`не переслідує гравців до ${c.nc.lv} рівня`);return L.join('; ')}
+function special(c){const L=[];if(c.dr)L.push('дракон');if(c.u)L.push('нежить');if(c.vs)L.push(c.vs.nw?`+${c.vs.b}, якщо в бійця немає зброї`:`+${c.vs.b} проти ${c.vs.r?RACEW[c.vs.r]:CLSW[c.vs.c]}`);if(c.nc)L.push(c.nc.r?`не переслідує ${RACEW[c.nc.r]}`:`не переслідує гравців до ${c.nc.lv} рівня`);if(c.sx)L.push(c.sx);return L.join('; ')}
 const CLSD={bard:'барду',knight:'лицарю',mage:'магу',archer:'лучнику',alch:'алхіміку'},RACED={elf:'ельфу',gnome:'гному',cat:'котолюду',stone:'каменешкірому',human:'людині'};
-function twText(c){const w=c.tw;if(!w)return'';const L=[];if(w.ud)L.push(`+${w.ud} проти нежиті`);if(w.big)L.push(`+${w.big} проти монстрів 10+ рівня`);if(w.solo)L.push(`+${w.solo}, коли б’єшся сам`);if(w.help)L.push(`+${w.help}, коли допомагаєш`);if(w.cb)L.push(`${CLSD[w.cb.c]} ще +${w.cb.b}`);if(w.rb)L.push(`${RACED[w.rb.r]} ще +${w.rb.b}`);if(w.lt)L.push(`+${w.lt} скарб за перемогу`);if(w.bail)L.push('скинь у бою, щоб утекти без кидка');return L.join('; ')}
-function rows(c){switch(c.t){
+CLSD.slayer='драконоборцю';RACED.drake='драконородженому';
+function twText(c){const w=c.tw;if(!w)return'';const L=[];if(w.ud)L.push(`+${w.ud} проти нежиті`);if(w.big)L.push(`+${w.big} проти монстрів 10+ рівня`);if(w.solo)L.push(`+${w.solo}, коли б’єшся сам`);if(w.help)L.push(`+${w.help}, коли допомагаєш`);if(w.cb)L.push(`${CLSD[w.cb.c]} ще +${w.cb.b}`);if(w.rb)L.push(`${RACED[w.rb.r]} ще +${w.rb.b}`);if(w.lt)L.push(`+${w.lt} скарб за перемогу`);if(w.bail)L.push('скинь у бою, щоб утекти без кидка');if(c.sx)L.push(c.sx);return L.join('; ')}
+function rows0(c){switch(c.t){
   case'm':{const R=[['Рівень',c.lv],['Скарби',c.tr],['Перемога',`+${c.lu||1} рв.`]];const sp=special(c);if(sp)R.push(['Особливе',sp]);R.push(['Погане',c.bt]);return R}
   case'mb':return[['Монстру',sg(c.b)],['Скарби',sg(c.xt||0)],['Коли','у будь-якому бою']];
   case'cu':return[['Ефект',CUN[c.fx]||c.d],['Кому','будь-кому']];
@@ -1025,7 +1078,9 @@ function rows(c){switch(c.t){
   case'g':{const R=[['Сила',`+${c.b}`],['Місце',SLOTN[c.s]],['Ціна',`${c.g} зол.`],['Хто може',c.req?reqText(c):'усі']];if(c.v==='bow')R.push(['Лучнику','ще +2']);if(c.tw)R.push(['Особливе',twText(c)]);if(c.esc)R.push(['Втеча',`${sg(c.esc)} до кидка`]);return R}
   case'p':return[['Ефект',c.esc?'втеча з бою':`+${c.b} у бою`],['Кому',c.esc?'собі':'будь-кому'],['Ціна',`${c.g} зол.`]];
   case'lv':return[['Ефект','+1 рівень'],['Обмеження',`не дає ${U().wl}-й`]]}return[]}
-function howTo(c){switch(c.t){case'm':return'Б’єшся з ним, коли він виходить із дверей, або кидаєш у бій із руки після дверей.';case'mb':return c.b<0?'Зіграй під час будь-якого бою, щоб монстр ослаб, а скарбів за нього стало менше.':'Зіграй під час будь-якого бою: монстр сильнішає, а скарбів за нього більше.';case'sp':return(SPD[c.x]||{}).d||'';case'cu':return(c.d||'')+' Діє одразу на того, хто відчинив двері, або зіграй із руки на будь-кого.';case'race':return RACE[c.r].d+' Зіграй поза боєм.';case'cls':return CLS[c.c].d+' Зіграй поза боєм.';case'g':return'Вдягай поза боєм: річ з’явиться на персонажі.';case'p':return c.esc?'Розбий у своєму бою й утечи без наслідків.':'Разове, грається в будь-якому бою: тобі, іншому гравцю чи монстру.';case'lv':return'+1 рівень поза своїм боєм. Останній рівень так не взяти.'}return''}
+function rows(c){const R=rows0(c);if(c.sx&&(c.t==='p'||c.t==='lv')){const e=R.find(r=>r[0]==='Ефект');if(e)e[1]=c.sx}if(c.sx&&c.t==='mb')R.push(['Особливе',c.sx]);return R}
+function howTo(c){return c.dx||howTo0(c)}
+function howTo0(c){switch(c.t){case'm':return'Б’єшся з ним, коли він виходить із дверей, або кидаєш у бій із руки після дверей.';case'mb':return c.b<0?'Зіграй під час будь-якого бою, щоб монстр ослаб, а скарбів за нього стало менше.':'Зіграй під час будь-якого бою: монстр сильнішає, а скарбів за нього більше.';case'sp':return(SPD[c.x]||{}).d||'';case'cu':return(c.d||'')+' Діє одразу на того, хто відчинив двері, або зіграй із руки на будь-кого.';case'race':return RACE[c.r].d+' Зіграй поза боєм.';case'cls':return CLS[c.c].d+' Зіграй поза боєм.';case'g':return'Вдягай поза боєм: річ з’явиться на персонажі.';case'p':return c.esc?'Розбий у своєму бою й утечи без наслідків.':'Разове, грається в будь-якому бою: тобі, іншому гравцю чи монстру.';case'lv':return'+1 рівень поза своїм боєм. Останній рівень так не взяти.'}return''}
 
 /* ---------- малюнки ---------- */
 const DK='#22160f';
@@ -1127,8 +1182,10 @@ troll:()=>`<rect x="0" y="102" width="120" height="18" fill="#8a7a6a"/><path d="
 giant:()=>`<path d="M8 120 Q14 100 20 120 M14 106 q-6 -6 -8 -2 M14 106 q6 -6 8 -2" stroke="#4f9a38" stroke-width="3" fill="none"/><rect x="30" y="64" width="60" height="56" rx="12" fill="#4f7a3a"/><path d="M44 64 V120 M76 64 V120" stroke="#3a5a2a" stroke-width="5"/><circle cx="60" cy="40" r="26" fill="#e2b088"/><path d="M40 52 Q60 80 80 52 Q70 60 60 60 Q50 60 40 52Z" fill="#c7843a"/><path d="M20 26 Q60 0 100 26 Q60 18 20 26Z" fill="#d9b84a"/><rect x="38" y="10" width="44" height="14" rx="6" fill="#d9b84a"/><path d="M38 20 H82" stroke="#a5852a" stroke-width="3"/>${EY(50,70,40,5)}<path d="M52 54 Q60 58 68 54" stroke="#5b2a10" stroke-width="3" fill="none"/><path d="M88 84 L72 74" stroke="#5ab0ff" stroke-width="5"/><rect x="86" y="78" width="26" height="22" rx="4" fill="#5ab0ff"/><circle cx="70" cy="73" r="4" fill="#3a90df"/><path d="M92 78 Q100 64 108 78" stroke="#3a90df" stroke-width="3" fill="none"/><path d="M66 78 l-4 8 M70 80 l-2 9" stroke="#5ab0ff" stroke-width="2"/>`,
 dragon:c=>`<path d="M60 70 L12 28 Q24 58 8 74 Q30 70 34 90Z" fill="${c.col2}"/><path d="M60 70 L108 28 Q96 58 112 74 Q90 70 86 90Z" fill="${c.col2}"/><ellipse cx="60" cy="88" rx="28" ry="26" fill="${c.col}"/><ellipse cx="60" cy="94" rx="15" ry="18" fill="#f2d27a"/><circle cx="60" cy="44" r="22" fill="${c.col}"/><path d="M44 28 L36 8 L50 24Z M76 28 L84 8 L70 24Z" fill="#f2e6c8"/><ellipse cx="60" cy="56" rx="13" ry="8" fill="${c.col2}"/><circle cx="55" cy="55" r="2" fill="#1a0f0a"/><circle cx="65" cy="55" r="2" fill="#1a0f0a"/>${EY(50,70,40,5,'#ffe36b')}<path d="M55 66 q-8 10 -2 18 M65 66 q8 10 2 18" stroke="#ff9a3c" stroke-width="3" fill="none" opacity=".8"/>${c.k==='borsch'?`<path d="M88 100 L106 70" stroke="#d7dbe0" stroke-width="4"/><ellipse cx="108" cy="66" rx="5" ry="7" fill="#d7dbe0"/>`:`<rect x="88" y="88" width="18" height="20" rx="3" fill="#fff"/><path d="M106 92 q7 4 0 10" stroke="#fff" stroke-width="3" fill="none"/><path d="M92 84 q3 -5 0 -9 M100 84 q3 -5 0 -9" stroke="#ccc" stroke-width="2" fill="none"/>`}`};
 const CROWN=y=>`<path d="M44 ${y} l4 -14 8 9 4 -12 4 12 8 -9 4 14Z" fill="#f2c230" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="${y-5}" r="2.5" fill="#e0392b"/>`;
+/* заглушка для карт без малюнка (дизайн у процесі) */
+const PHART=(c,cls='')=>`<svg class="ma phart ${cls}" viewBox="0 0 120 120" aria-hidden="true"><rect x="7" y="7" width="106" height="106" rx="14" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 6" opacity=".5"/><path d="M30 80 Q26 52 50 42 L56 22 L64 38 Q72 34 78 24 L80 42 Q96 50 94 68 Q92 86 72 88 L42 90 Q32 90 30 80Z" fill="currentColor" opacity=".16"/><circle cx="70" cy="58" r="4" fill="currentColor" opacity=".45"/><path d="M40 70 q10 6 22 0" stroke="currentColor" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`;
 const faArt=(c,cls='')=>`<span class="fa ma ${cls}" aria-hidden="true"><img src="${esc(c.fa)}" alt="" draggable="false"></span>`;
-const monsterArt=(c,cls='')=>c.fa?faArt(c,cls):c.img?`<img class="ma ci ${cls}" src="${esc(c.img)}" alt="">`:`<svg class="ma ${cls}" viewBox="0 0 120 120" aria-hidden="true">${(MA[c.a]||MA.slime)(c)}${c.ov==='crown'?CROWN(c.oy||20):''}</svg>`;
+const monsterArt=(c,cls='')=>c.ph?PHART(c,cls):c.fa?faArt(c,cls):c.img?`<img class="ma ci ${cls}" src="${esc(c.img)}" alt="">`:`<svg class="ma ${cls}" viewBox="0 0 120 120" aria-hidden="true">${(MA[c.a]||MA.slime)(c)}${c.ov==='crown'?CROWN(c.oy||20):''}</svg>`;
 const WB={sword:'-12 -54 24 68',axe:'-7 -49 33 64',pan:'-18 -49 36 62',dagger:'-11 -31 22 43',wand:'-14 -45 28 57',hammer:'-18 -52 36 67',bow:'-28 -49 36 98',staff:'-12 -76 24 109',club:'-12 -58 26 73',spear:'-10 -82 20 117'};
 const OB={shieldRound:'74 84 40 40',shieldTower:'76 76 36 54',lantern:'76 108 34 34',book:'76 86 36 42'};
 function itemArt(c){let vb,h;
@@ -1139,6 +1196,7 @@ function itemArt(c){let vb,h;
   else{vb=WB[c.v];h=WPN[c.v]}
   return`<svg viewBox="${vb}" aria-hidden="true">${h}</svg>`}
 function icon(c){
+  if(c.ph)return PHART(c);
   if(c.fa)return faArt(c);
   if(c.img)return`<img class="ci" src="${esc(c.img)}" alt="" loading="lazy">`;
   if(c.t==='m')return monsterArt(c);
@@ -1159,12 +1217,12 @@ function face(c){const R=rows(c);let lt=TYPEN[c.t],pl=TYPEN[c.t],rt='',drop=[],t
     case'cu':lt='Двері';pl='Прокляття!';rt='Шкода';break;
     case'race':lt='Двері';pl='Раса';rt='Вміння';break;
     case'cls':lt='Двері';pl='Клас';rt='Вміння';break;
-    case'sp':lt='Двері';pl='Особлива';break;
+    case'sp':lt=c.tdk?'Скарб':'Двері';pl='Особлива';break;
     case'g':lt=SLOTT[c.s]||'Річ';pl=c.b?`+${c.b} бонус`:(c.esc?`+${c.esc} втеча`:'+0');rt=`${c.g} зол.`;drop=['Сила'];tg=['Місце','Ціна'];break;
     case'p':lt='Разова';pl=c.esc?'Втеча':`+${c.b} бонус`;rt=`${c.g} зол.`;tg=['Ціна'];break;
     case'lv':lt='Рівень';pl='+1 рівень';rt='Скарб';drop=['Ефект'];break}
   const nl=c.n.length,tf=nl<=12?1:nl<=18?.9:nl<=24?.82:.74;return{tf,lt,pl,rt,R:R.filter(([l])=>!drop.includes(l)).map(([l,v])=>[l,v,tg.includes(l)])}}
-const cardFace=(c,attr,cls='')=>{const f=face(c);if(c.full){const fb=c.t==='m'?`${c.tr} ${SKR(c.tr)}${(c.lu||1)>1?` · +${c.lu} рівні`:''}`:(c.t==='mb'?f.rt:'');const al=[c.n,f.pl,...f.R.filter(([l])=>l!=='Скарби').map(([l,v])=>`${l}: ${v}`),fb,c.fl||''].filter(Boolean).map(x=>String(x).replace(/[.\s]+$/,'')).join('. ');return`<button class="card full t-${c.t} ${isDoor(c.t)?'td':'tt'} ${cls}" ${attr} aria-label="${esc(al)}"><img loading="lazy" decoding="async" class="fi" src="${c.full}" alt="" draggable="false">${c.t==='m'&&FULLC.has(c.k)?`<span class="fb" aria-hidden="true"><b>${c.tr}</b><i> ${SKR(c.tr)}</i></span>`:''}</button>`}return`<button class="card t-${c.t} ${isDoor(c.t)?'td':'tt'} ${cls}" ${attr}><span class="cfi"><span class="cn" style="--tf:${f.tf}"><i aria-hidden="true">▸</i><b>${esc(c.n)}</b><i aria-hidden="true">◂</i></span><span class="ca">${icon(c)}</span><span class="rw">${f.R.map(([l,v,x])=>`<span${x?' class="x"':''}><i>${l}:</i> <b>${esc(String(v))}</b></span>`).join('')}${c.fl?`<span class="fl">${esc(c.fl)}</span>`:''}</span><span class="cb"><i>${esc(f.lt)}</i><b>${esc(f.pl)}</b><i>${esc(f.rt)}</i></span></span></button>`};
+const cardFace=(c,attr,cls='')=>{const f=face(c);if(c.full){const fb=c.t==='m'?`${c.tr} ${SKR(c.tr)}${(c.lu||1)>1?` · +${c.lu} рівні`:''}`:(c.t==='mb'?f.rt:'');const al=[c.n,f.pl,...f.R.filter(([l])=>l!=='Скарби').map(([l,v])=>`${l}: ${v}`),fb,c.fl||''].filter(Boolean).map(x=>String(x).replace(/[.\s]+$/,'')).join('. ');return`<button class="card full t-${c.t} ${isDoorC(c)?'td':'tt'} ${cls}" ${attr} aria-label="${esc(al)}"><img loading="lazy" decoding="async" class="fi" src="${c.full}" alt="" draggable="false">${c.t==='m'&&FULLC.has(c.k)?`<span class="fb" aria-hidden="true"><b>${c.tr}</b><i> ${SKR(c.tr)}</i></span>`:''}</button>`}return`<button class="card t-${c.t} ${isDoorC(c)?'td':'tt'} ${cls}${c.ph?' ph':''}" ${attr}><span class="cfi"><span class="cn" style="--tf:${f.tf}"><i aria-hidden="true">▸</i><b>${esc(c.n)}</b><i aria-hidden="true">◂</i></span><span class="ca">${icon(c)}${c.ph?'<span class="phs">Дизайн у процесі</span>':''}</span><span class="rw">${f.R.map(([l,v,x])=>`<span${x?' class="x"':''}><i>${l}:</i> <b>${esc(String(v))}</b></span>`).join('')}${c.fl?`<span class="fl">${esc(c.fl)}</span>`:''}</span><span class="cb"><i>${esc(f.lt)}</i><b>${esc(f.pl)}</b><i>${esc(f.rt)}</i></span></span></button>`};
 if(typeof Image!=='undefined')setTimeout(()=>{for(const u of [...Object.values(FULL),...Object.values(ART)]){const i=new Image();i.src=u}},1500);
 const cardHTML=(id,attr,cls='')=>{const c=cd(id);if(!c)return'';return cardFace(c,attr===undefined?`data-card="${id}"`:attr,cls)};
 const mini=(id,attr,lab)=>{const c=cd(id);if(!c)return'';if(c.full)return`<button class="mini full t-${c.t}" ${attr} aria-label="${esc(c.n)}${lab?' '+esc(lab):''}" title="${esc(c.n)}"><img loading="lazy" decoding="async" class="mf" src="${esc(c.full)}" alt="" draggable="false"></button>`;return`<button class="mini t-${c.t}" ${attr} aria-label="${esc(c.n)}" title="${esc(c.n)}">${icon(c)}<span>${esc(lab||'')}</span></button>`};
@@ -1177,19 +1235,21 @@ const E=()=>(S&&S.g&&S.g.cfg)||RULES;
 const RDY=()=>E().tm*1000;
 function allPassed(g){const cb=g&&g.cb;if(!cb)return false;const ps=cb.ps||[];return g.seats.every((s,j)=>j===g.cur||j===cb.h||ps.includes(j))}
 function draw(k){const d=k==='d'?S.dd:S.td,p=k==='d'?S.ddis:S.tdis;if(!d.length&&p.length)d.push(...shuffle(p.splice(0)));return d.pop()||0}
-function discard(id){const c=cd(id);if(!c)return;if(isDoor(c.t)){S.ddis.push(id);S.g.dt=id}else{S.tdis.push(id);S.g.tt=id}}
+function discard(id){const c=cd(id);if(!c)return;if(isDoorC(c)){S.ddis.push(id);S.g.dt=id}else{S.tdis.push(id);S.g.tt=id}}
 function log(t,k,j,c){const g=S.g;g.ln=(g.ln||0)+1;const e=[t,k||'',g.tn||0];if(j!==undefined||c)e.push(j===undefined?-1:j);if(c)e.push(c);g.log.push(e);while(g.log.length>8)g.log.shift()}
 function ev(k,s,x){S.g.ev={i:((S.g.ev&&S.g.ev.i)||0)+1,k,s,x}}
 function take(s,id){const k=s.hd.indexOf(id);if(k<0)throw'Цієї карти немає в руці';s.hd.splice(k,1)}
 function clash(s,c){return s.eq.filter(id=>{const e=cd(id);if(c.s==='w2')return['w','w2','o'].includes(e.s);if(c.s==='w'||c.s==='o')return e.s===c.s||e.s==='w2';return e.s===c.s})}
 function fixGear(s){for(const id of s.eq.slice()){if(!reqOk(s,cd(id))){s.eq.splice(s.eq.indexOf(id),1);s.hd.push(id)}}}
-function lose(s,slot){const k=s.eq.findIndex(id=>{const c=cd(id);return c.s===slot||(slot==='w'&&c.s==='w2')});if(k>=0)discard(s.eq.splice(k,1)[0])}
+function lose(s,slot){const k=s.eq.findIndex(id=>{const c=cd(id);return c.s===slot||(slot==='w'&&c.s==='w2')});if(k>=0&&!keepIt(s,s.eq[k]))discard(s.eq.splice(k,1)[0])}
+/* Шолом із зайвими рогами: прокляття його не знищить, якщо є чим заплатити з руки */
+function keepIt(s,id){const c=cd(id);if(!S.curse||!c||!c.tw||!c.tw.keep||!s.hd.length)return false;const x=s.hd.splice(cheapIdx(s.hd),1)[0];discard(x);log(`${s.nm} скидає «${cd(x).n}» і зберігає «${c.n}»`,'e',-1,id);return true}
 function fx(i,k,n){const s=S.g.seats[i];switch(k){
   case'lvl':s.lv=Math.max(1,s.lv-(n||1));break;
   case'h':case'b':case'f':case'w':case'o':lose(s,k);break;
   case'hand':for(let x=0;x<n&&s.hd.length;x++)discard(s.hd.splice(rnd(s.hd.length),1)[0]);break;
   case'handall':while(s.hd.length)discard(s.hd.pop());break;
-  case'best':if(s.eq.length){let b=0;s.eq.forEach((id,x)=>{if(cd(id).g>cd(s.eq[b]).g)b=x});discard(s.eq.splice(b,1)[0])}break;
+  case'best':if(s.eq.length){let b=0;s.eq.forEach((id,x)=>{if(cd(id).g>cd(s.eq[b]).g)b=x});if(!keepIt(s,s.eq[b]))discard(s.eq.splice(b,1)[0])}break;
   case'dead':while(s.eq.length)discard(s.eq.pop());while(s.hd.length)discard(s.hd.pop());s.dead=1;break;
   case'race':if(s.rc){discard(s.rc);s.rc=0;fixGear(s)}break;
   case'cls':if(s.cc){discard(s.cc);s.cc=0;fixGear(s)}break;
@@ -1201,28 +1261,73 @@ function fx(i,k,n){const s=S.g.seats[i];switch(k){
   case'alleq':while(s.eq.length)discard(s.eq.pop());break;
   case'nohelp':s.nh=1;break;
   case'norun':s.rz=2;break;
+  case'hpick':for(let x=0;x<(n||1)&&s.hd.length;x++)discard(s.hd.splice(cheapIdx(s.hd),1)[0]);break;
+  case'cheapeq':if(s.eq.length)discard(s.eq.splice(cheapIdx(s.eq),1)[0]);break;
+  case'armlv':if(s.eq.some(id=>cd(id).s==='b'))lose(s,'b');else s.lv=Math.max(1,s.lv-1);break;
+  case'weap':{const W=s.eq.filter(id=>['w','w2'].includes(cd(id).s));if(W.length){const id=W.reduce((a,b)=>(cd(b).b||0)<(cd(a).b||0)?b:a);s.eq.splice(s.eq.indexOf(id),1);discard(id)}else fx(i,'hpick',1);break}
+  case'burn':s.pz=1;break;
   case'gift':{if(!s.eq.length)break;let lo=-1;S.g.seats.forEach((x,j)=>{if(j!==i&&(lo<0||x.lv<S.g.seats[lo].lv))lo=j});if(lo<0)break;const k=rnd(s.eq.length),id=s.eq.splice(k,1)[0];S.g.seats[lo].hd.push(id);log(`«${cd(id).n}» переходить до ${S.g.seats[lo].nm}`,'',-1,id);break}}}
-function curseOn(j,c){const t=S.g.seats[j];if(raceOf(t)==='stone'){const d=1+rnd(6);if(d>=5){log(`${t.nm} кидає ${d}: кам’яна шкіра відбиває «${c.n}»`,'e',-1);return false}}fx(j,c.fx,1);return true}
+function curseOn(j,c,by){const t=S.g.seats[j];if(raceOf(t)==='stone'){const d=1+rnd(6);if(d>=5){log(`${t.nm} кидає ${d}: кам’яна шкіра відбиває «${c.n}»`,'e',-1);return false}}S.curse=1;try{if(c.fx==='envy')envy(j,by);else fx(j,c.fx,1)}finally{S.curse=0}return true}
+/* Драконяча заздрість: обмін найдешевшими речами першого спільного місця; інакше ціль скидає карту */
+function envy(j,by){const g=S.g,t=g.seats[j],s=by>=0&&by!==j?g.seats[by]:null,sl=id=>{const x=cd(id).s;return x==='w2'?'w':x};
+  if(s)for(const k of['h','b','f','w','o']){const a=s.eq.filter(id=>sl(id)===k),b=t.eq.filter(id=>sl(id)===k);if(a.length&&b.length){const x=a[cheapIdx(a)],y=b[cheapIdx(b)];s.eq.splice(s.eq.indexOf(x),1);t.eq.splice(t.eq.indexOf(y),1);wear(s,y);wear(t,x);log(`${s.nm} і ${t.nm} міняються речами: «${cd(x).n}» і «${cd(y).n}»`,'c',-1);return}}
+  fx(j,'hpick',1)}
+function wear(s,id){const c=cd(id);for(const o of clash(s,c)){s.eq.splice(s.eq.indexOf(o),1);s.hd.push(o)}s.eq.push(id);fixGear(s)}
 function fightStart(id){const g=S.g;g.cbv=(g.cbv||0)+1;g.fid=(g.fid||0)+1;g.cb={m:id,mb:0,pb:0,xt:0,h:-1,off:[],oq:{},hn:0,sp:0,pl:[],ps:[],fid:g.fid,rv:g.cbv,rdyIn:RDY()};S.rdyAt=Date.now()+RDY();g.st='fight';g.last=null}
 function extend(){const g=S.g;S.rdyAt=Math.max(S.rdyAt||0,Date.now()+Math.min(20000,RDY()));g.cbv++;g.cb.rv=g.cbv;g.cb.rdyIn=S.rdyAt-Date.now()}
 function bump(){const g=S.g;S.rdyAt=Math.max(S.rdyAt||0,Date.now()+Math.min(20000,RDY()));g.cb.ps=[];g.cbv++;g.cb.rv=g.cbv;g.cb.rdyIn=S.rdyAt-Date.now()}
 function played(id,side,by,v){const pl=S.g.cb.pl;pl.push([id,side,by,v||0]);while(pl.length>6)pl.shift()}
 function rp(id,by,k,j){if(!id)return;const R=S.g.rp||(S.g.rp=[]);R.push(j===undefined?[id,by,k]:[id,by,k,j]);while(R.length>10)R.shift()}
-function endFight(){const g=S.g;const f=g.seats[g.cur];f.cz=0;f.nh=0;f.rz=0;if(g.cb.h>=0)g.seats[g.cb.h].cz=0;g.cb=null;g.st='end'}
+function endFight(){const g=S.g;const f=g.seats[g.cur];f.cz=0;f.nh=0;f.rz=0;f.pz=0;if(g.cb.h>=0){g.seats[g.cb.h].cz=0;g.seats[g.cb.h].pz=0}g.cb=null;g.st='end'}
 function nextTurn(){const g=S.g;g.tn=(g.tn||0)+1;g.cur=(g.cur+1)%g.seats.length;g.rp=[];g.st='start';g.door=0;g.last=null;const s=g.seats[g.cur];s.sw=0;s.fg=0;s.ck=0;if(s.dead){s.dead=0;for(let k=0;k<2;k++){const a=draw('d'),b=draw('t');if(a)s.hd.push(a);if(b)s.hd.push(b)}log(`${s.nm} повертається з того світу з новими картами`,'x')}log(`Хід гравця ${s.nm}`,'t',g.cur);ev('turn',g.cur)}
-function begin(){const g=S.g,dr=[],tr=[];g.cfg=cleanRules(RULES);g.v=4;g.sets=setsOf(g);const SON=new Set(g.sets);EFF.forEach((c,x)=>{if(!SON.has(c.set||'base'))return;for(let k=0;k<Math.min(6,cpOf(c));k++)(isDoor(c.t)?dr:tr).push((x+1)*10+k)});S.dd=shuffle(dr);S.td=shuffle(tr);S.ddis=[];S.tdis=[];
-  g.seats.forEach(s=>{Object.assign(s,{lv:1,rc:0,cc:0,eq:[],hd:[],gold:0,dead:0,cz:0,nh:0,rz:0,sw:0});const C=g.cfg;for(let k=0;k<C.sd;k++){const x=draw('d');if(x)s.hd.push(x)}for(let k=0;k<C.st;k++){const x=draw('t');if(x)s.hd.push(x)}});
+function begin(){const g=S.g,dr=[],tr=[];g.cfg=cleanRules(RULES);g.v=4;g.sets=setsOf(g);const SON=new Set(g.sets);EFF.forEach((c,x)=>{if(!SON.has(c.set||'base'))return;for(let k=0;k<Math.min(6,cpOf(c));k++)(isDoorC(c)?dr:tr).push((x+1)*10+k)});S.dd=shuffle(dr);S.td=shuffle(tr);S.ddis=[];S.tdis=[];
+  g.seats.forEach(s=>{Object.assign(s,{lv:1,rc:0,cc:0,eq:[],hd:[],gold:0,dead:0,cz:0,nh:0,rz:0,sw:0,pz:0});const C=g.cfg;for(let k=0;k<C.sd;k++){const x=draw('d');if(x)s.hd.push(x)}for(let k=0;k<C.st;k++){const x=draw('t');if(x)s.hd.push(x)}});
   g.gn=Date.now().toString(36);Object.assign(g,{ph:'play',tn:1,ln:0,rp:[],cur:rnd(g.seats.length),st:'start',cb:null,win:-1,log:[],dt:0,tt:0,door:0,last:null});log('Гра почалася! Перший хід: '+g.seats[g.cur].nm,'t',g.cur);ev('turn',g.cur)}
-function win(){const g=S.g,i=g.cur,s=g.seats[i],cb=g.cb,m=cd(cb.m),up=m.lu||1,C=E();s.lv=Math.min(C.wl,s.lv+up);let tr=trOf(g),hn='';
+function win(){const g=S.g,i=g.cur,s=g.seats[i],cb=g.cb,ids=monsOf(g),M=ids.map(cd),up=M.reduce((p,m)=>p+(m.lu||1),0),C=E(),dr=M.some(isDr);s.lv=Math.min(C.wl,s.lv+up);let tr=trOf(g),hn='';
   if(cb.h>=0){const hs=g.seats[cb.h],n=Math.min(tr,cb.hn===undefined?C.ht:cb.hn);for(let k=0;k<n;k++){const t=draw('t');if(t)hs.hd.push(t)}tr-=n;hn=n?`, ${hs.nm} бере ${n} за допомогу`:`, ${hs.nm} допоміг задарма`;if(raceOf(hs)==='elf'){const t=draw('t');if(t){hs.hd.push(t);hn+=' і ще 1 як ельф'}}}
-  for(let k=0;k<tr;k++){const t=draw('t');if(t)s.hd.push(t)}
+  const got=[];for(let k=0;k<tr;k++){const t=draw('t');if(t)got.push(t)}
+  if(M.some(m=>m.dk==='hamster')){const t=draw('t');if(t)got.push(t);if(got.length>1){const x=got.splice(cheapIdx(got),1)[0];discard(x);hn+=`, «${cd(x).n}» хом’як забирає назад`}}
+  for(const j of cb.mix||[]){if(j===i||!g.seats[j]||!got.length)continue;const x=got.splice(rnd(got.length),1)[0];g.seats[j].hd.push(x);const t=draw('t');if(t)got.push(t);hn+=`, ${g.seats[j].nm} перехоплює один скарб`}
+  s.hd.push(...got);
   for(const j of cb.bd||[]){const t=draw('t');if(t){g.seats[j].hd.push(t);hn+=`, ${g.seats[j].nm} бере 1 за пісню`}}
-  discard(cb.m);g.last={m:cb.m,r:'win',up,tr};log(`${s.nm} перемагає «${m.n}»: +${up} рв., скарбів: ${tr}${hn}`,'w',-1,cb.m);ev('win',i,cb.m);endFight();
+  for(const x of ids)discard(x);g.last={m:cb.m,r:'win',up,tr,dr:dr?1:0};log(`${s.nm} перемагає «${M.map(m=>m.n).join('» і «')}»: +${up} рв., скарбів: ${tr}${hn}`,'w',-1,cb.m);ev('win',i,cb.m);endFight();
   if(s.lv>=C.wl){g.ph='over';g.win=i;log(`${s.nm} досягає ${C.wl} рівня і перемагає в грі!`,'g');ev('over',i)}}
-function run(){const g=S.g,i=g.cur,s=g.seats[i],m=cd(g.cb.m);let ok=false,d=0,d2=0;const free=m.nc&&((m.nc.lv&&s.lv<=m.nc.lv)||(m.nc.r&&raceOf(s)===m.nc.r));
-  if(free)ok=true;else{const need=runNeed(s,E()),bon=runBon(s,g);d=1+rnd(6);if(raceOf(s)==='cat'){d2=1+rnd(6);d=Math.max(d,d2)}ok=d+bon>=need}
-  oathPay(g);if(ok)log(free?`«${m.n}» не переслідує ${s.nm}`:`${s.nm} тікає від «${m.n}» (кубик: ${d})`,'r',-1,g.cb.m);else{if(g.cb.safe)log(`${s.nm} не втік (кубик: ${d}), але кам’яна брила витримує удар: погане не спрацьовує`,'r',-1,g.cb.m);else{log(`${s.nm} не втік (кубик: ${d}). ${m.bt}`,'f',-1,g.cb.m);for(const b of m.bad)fx(i,b[0],b[1])}}
-  g.last={m:g.cb.m,r:ok?'run':'fail',d,free:!!free};discard(g.cb.m);ev(ok?'run':(s.dead?'dead':'hurt'),i,{d,ok});endFight()}
+/* Утеча: кидок, потім (якщо не вдалося і є чим) вибір: перекинути (драконоборець, кришка), монета або прийняти наслідки (cb.rr). */
+function escRoll(s){let d=1+rnd(6);if(raceOf(s)==='cat')d=Math.max(d,1+rnd(6));return d}
+const escOk=(g,d)=>{const s=g.seats[g.cur];return d+runBon(s,g)>=runNeed(s,E())};
+function rrOpts(g){const s=g.seats[g.cur],cb=g.cb,L=[];if(!cb||!cb.rd||cb.rd.coin)return L;if(clsOf(s)==='slayer'&&!cb.rrs&&s.hd.length>=2)L.push({k:'slayer'});if(!cb.rrl&&s.eq.some(id=>{const c=cd(id);return c&&c.tw&&c.tw.lid}))L.push({k:'lid'});const coin=s.hd.find(id=>(cd(id)||{}).x==='coin');if(coin)L.push({k:'coin',id:coin});return L}
+function run(){const g=S.g,i=g.cur,s=g.seats[i],cb=g.cb,ids=monsOf(g);
+  const chase=ids.filter(id=>{const m=cd(id);return!(m.nc&&((m.nc.lv&&s.lv<=m.nc.lv)||(m.nc.r&&raceOf(s)===m.nc.r)))});
+  if(!chase.length){runEnd(true,0,true);return}
+  const d=escRoll(s);cb.rd={d,chase};if(d===6)cb.six=1;
+  if(escOk(g,d)){runEnd(true,d);return}
+  if(rrOpts(g).length){cb.rr=1;log(`${s.nm} не втік (кубик: ${d}), але може змінити кидок`,'r',-1);return}
+  runEnd(false,d)}
+function rrAct(g,i,s,a){const cb=g.cb;if(!cb||i!==g.cur||!cb.rr)return'Зараз немає кидка, який можна змінити';const R=cb.rd,k=a.k;
+  if(k==='ok'){runEnd(false,R.d);return}
+  const o=rrOpts(g).find(x=>x.k===k);if(!o)return'Так зараз не можна';
+  if(k==='slayer'){const pay=pickPay(s,a.ids,2);for(const y of pay){take(s,y);discard(y);rp(y,i,'burn')}cb.rrs=1;R.d=escRoll(s);log(`${s.nm} як драконоборець скидає 2 карти й перекидає кубик: ${R.d}`,'r',-1)}
+  else if(k==='lid'){const l=s.eq.find(x=>{const c=cd(x);return c&&c.tw&&c.tw.lid});s.eq.splice(s.eq.indexOf(l),1);discard(l);rp(l,i,'fog');cb.rrl=1;R.d=escRoll(s);log(`${s.nm} скидає «${cd(l).n}» і перекидає кубик: ${R.d}`,'r',-1,l)}
+  else if(k==='coin'){take(s,o.id);discard(o.id);rp(o.id,i,'sp');const d0=R.d;R.d=7-d0;R.coin=1;log(`${s.nm} підкидає монету з двома орлами: ${d0} стає ${R.d}`,'r',-1,o.id)}
+  if(R.d===6)cb.six=1;
+  if(escOk(g,R.d))runEnd(true,R.d);else if(!rrOpts(g).length)runEnd(false,R.d)}
+function runEnd(ok,d,free){const g=S.g,i=g.cur,s=g.seats[i],cb=g.cb,ids=monsOf(g),chase=(cb.rd&&cb.rd.chase)||ids,nm=ids.map(x=>cd(x).n).join('» і «'),six=cb.six&&s.eq.some(id=>{const c=cd(id);return c&&c.tw&&c.tw.six});cb.rr=0;
+  oathPay(g);
+  if(ok)log(free?`«${nm}» не переслідує ${s.nm}`:`${s.nm} тікає від «${nm}» (кубик: ${d})`,'r',-1,cb.m);
+  else if(cb.safe)log(`${s.nm} не втік (кубик: ${d}), але кам’яна брила витримує удар: погане не спрацьовує`,'r',-1,cb.m);
+  else for(const x of chase){const m=cd(x);log(`${s.nm} не втік${ids.length>1?` від «${m.n}»`:''} (кубик: ${d}). ${m.bt}`,'f',-1,x);for(const b of m.bad)fx(i,b[0],b[1]);if(s.dead)break}
+  g.last={m:cb.m,r:ok?'run':'fail',d,free:!!free};for(const x of ids)discard(x);ev(ok?'run':(s.dead?'dead':'hurt'),i,{d,ok});endFight();
+  if(six){const t=draw('d');if(t){s.hd.push(t);log(`${s.nm}: на кубику була 6, капці з кігтями приносять карту дверей`,'',-1)}}}
+/* карти, якими платять за вміння: обрані гравцем (ids) або найменш цінні з руки */
+function pickPay(s,ids,n,ex){const H=s.hd.filter(x=>x!==ex);if(H.length<n)return null;if(Array.isArray(ids)){const u=[...new Set(ids.map(Number))].filter(x=>H.includes(x));if(u.length===n)return u}const o=[],R=H.slice();for(let k=0;k<n;k++)o.push(R.splice(cheapIdx(R),1)[0]);return o}
+/* особливі карти доповнення: родич, переплутані скарби, дипломатія, монета */
+function dragSp(g,i,s,id,c,a,fight,mine){const x=c.x,cb=g.cb;
+  if(x==='coin')return rrAct(g,i,s,{k:'coin'});
+  if(!fight)return'Цю карту грають у бою';
+  if(x==='kin'){if(!hasDr(g))return'Родича кличуть лише в бій із драконом';const m=+a.m,mc=cd(m);if(!mc||!isDr(mc)||!s.hd.includes(m))return'Обери дракона з руки';if((cb.mx||[]).length>=3)return'У бою вже забагато драконів';take(s,id);take(s,m);discard(id);rp(id,i,'sp');rp(m,i,'mon');(cb.mx||(cb.mx=[])).push(m);played(id,'m',i,mc.lv);bump();ev('buff',g.cur,id);log(`${s.nm} кличе родича: у бій вступає «${mc.n}», рівень ${mc.lv}`,'m',-1,m);return}
+  if(x==='mix'){if(mine)return'Цю карту грають у чужому бою';if((cb.mix||[]).includes(i))return'Ти вже зіграв таку карту в цьому бою';take(s,id);discard(id);rp(id,i,'sp');(cb.mix||(cb.mix=[])).push(i);bump();log(`${s.nm} грає «${c.n}»: якщо ${g.seats[g.cur].nm} переможе, один скарб із нагороди дістанеться ${s.nm}`,'c',-1,id);return}
+  if(x==='diplo'){if(!mine)return'Цю карту грають лише у своєму бою';const ids=monsOf(g);if(ids.length!==1||!isDr(cd(ids[0])))return'Домовитися можна лише з одним драконом';const pay=pickPay(s,a.ids,2,id);if(!pay)return'Треба ще 2 карти в руці, щоб скинути';const n=Math.min(2,trOf(g));take(s,id);discard(id);rp(id,i,'sp');for(const y of pay){take(s,y);discard(y);rp(y,i,'burn')}for(let k=0;k<n;k++){const t=draw('t');if(t)s.hd.push(t)}const m=cb.m;g.last={m,r:'diplo',n};discard(m);log(`${s.nm} домовляється з «${cd(m).n}»: дракон іде, ${n} ${sk(n)} без рівня`,'r',-1,id);ev('run',g.cur,{ok:true});endFight();return}
+  return'Невідома карта'}
 /* Будь-яка зміна бою (сила, помічник, нагорода, хто перемагає) знову відкриває вікно втручання:
    позначки «не втручаюсь» знімаються, відлік оновлюється, і бій закінчується лише тоді, коли всі інші знову відмовились. */
 function fSig(g){const cb=g&&g.st==='fight'&&g.cb;if(!cb)return null;try{return[cb.fid,monPow(g),sidePow(g),cb.h,cb.xt||0,canWin(g)?1:0].join('|')}catch(e){return null}}
@@ -1232,7 +1337,7 @@ function A(i,a){const g0=S&&S.g,sig=fSig(g0),ps0=sig?(g0.cb.ps||[]).length:0,r=A
   return r}
 function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столом';const t=a.t,id=+a.id||0,c=id?cd(id):null;
   try{
-  if(t==='sets'){if(g.ph!=='lobby')return'Колоди обирають до початку гри';if(!LOCAL&&s.u!==g.host)return'Колоди обирає ведучий';const on=(Array.isArray(a.on)?a.on:[]).filter(x=>SETS.some(z=>z.id===x));if(!on.length)return'Потрібна хоча б одна колода';g.sets=[...new Set(on)];if(!LOCAL){SETON=g.sets.slice();store.set('dv_sets',SETON)}return}
+  if(t==='sets'){if(g.ph!=='lobby')return'Колоди обирають до початку гри';if(!LOCAL&&s.u!==g.host)return'Колоди обирає ведучий';const on=(Array.isArray(a.on)?a.on:[]).filter(x=>SETS.some(z=>z.id===x));if(!on.length)return'Потрібна хоча б одна колода';g.sets=cleanSets(on);if(!LOCAL){SETON=g.sets.slice();store.set('dv_sets',SETON)}return}
   if(t==='start'){if(g.ph!=='lobby')return'Гра вже йде';if(!LOCAL&&s.u!==g.host)return'Почати може лише ведучий';begin();return}
   if(t==='again'){if(g.ph!=='over')return;if(!LOCAL&&s.u!==g.host)return'Нову гру запускає ведучий';g.ph='lobby';g.log=['Нова гра. Чекаємо на старт.'];g.cb=null;return}
   if(t==='kickp'){if(g.ph!=='lobby'||s.u!==g.host)return'Лише ведучий у лобі';const j=+a.j;if(j>0&&g.seats[j]){g.seats.splice(j,1);delete g.ack}g.ack=g.ack||{};return}
@@ -1243,6 +1348,7 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
   if(g.ph!=='play')return'Гра ще не почалася';
   const fight=g.st==='fight'&&!!g.cb,inC=fight&&(i===g.cur||i===g.cb.h),mine=i===g.cur;
   if(id&&!c)return'Невідома карта';
+  if(fight&&g.cb.rr&&t!=='rr'&&t!=='skip'&&!(t==='special'&&c&&c.x==='coin'))return'Спершу треба вирішити кидок утечі';
   switch(t){
   case'kick':{if(!mine||g.st!=='start')return'Зараз не можна відчиняти двері';const d=draw('d');if(!d)return'Колода дверей порожня';const dc=cd(d);g.door=d;ev('door',i,d);rp(d,i,'door');
     if(dc.t==='m'){log(`${s.nm} відчиняє двері: ${dc.n}, рівень ${dc.lv}!`,'m',-1,d);fightStart(d)}
@@ -1253,13 +1359,16 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
   case'equip':if(inC)return'Під час бою не переодягаються';if(c.t!=='g')return'Це не річ';if(!reqOk(s,c))return`Не підходить: ${reqText(c)}`;take(s,id);for(const o of clash(s,c)){s.eq.splice(s.eq.indexOf(o),1);s.hd.push(o)}s.eq.push(id);rp(id,i,'eq');ev('equip',i,id);log(`${s.nm} вдягає «${c.n}»`,'',-1,id);break;
   case'uneq':if(inC)return'Під час бою не переодягаються';if(!s.eq.includes(id))return'Ця річ не вдягнена';s.eq.splice(s.eq.indexOf(id),1);s.hd.push(id);break;
   case'sell':{if(!mine||fight)return'Продавати можна у свій хід поза боєм';if(!c.g)return'Це не продається';if(s.hd.includes(id))take(s,id);else if(s.eq.includes(id))s.eq.splice(s.eq.indexOf(id),1);else return'Цієї карти в тебе немає';discard(id);rp(id,i,'sell');const pr=sellPr(s,c);s.gold+=pr;let up=0;const C=E();while(s.gold>=C.gp&&s.lv<C.wl-1){s.gold-=C.gp;s.lv++;up++}log(`${s.nm} продає «${c.n}» за ${pr} зол.${up?` і отримує +${up} рв.!`:''} Золото: ${s.gold} з ${C.gp}`,up?'l':'',-1,id);if(up)ev('lvl',i);break}
-  case'lvup':if(inC)return'Не під час свого бою';if(c.t!=='lv')return'Це не карта рівня';if(s.lv>=E().wl-1)return'Останній рівень можна здобути лише в бою';take(s,id);discard(id);rp(id,i,'lv');s.lv++;ev('lvl',i);log(`${s.nm} використовує «${c.n}»: +1 рівень`,'l',-1,id);break;
+  case'lvup':if(inC)return'Не під час свого бою';if(c.t!=='lv')return'Це не карта рівня';if(a.alt){if(!c.alt)return'Ця карта так не вміє';if(!mine||g.st!=='end'||!g.last||g.last.r!=='win'||!g.last.dr)return'Скарб замість рівня можна взяти одразу після перемоги над драконом';take(s,id);discard(id);rp(id,i,'lv');const t=draw('t');if(t)s.hd.push(t);g.last.dr=0;log(`${s.nm} показує «${c.n}» і бере скарб замість рівня`,'',-1,id);break}if(s.lv>=E().wl-1)return'Останній рівень можна здобути лише в бою';take(s,id);discard(id);rp(id,i,'lv');s.lv++;ev('lvl',i);log(`${s.nm} використовує «${c.n}»: +1 рівень`,'l',-1,id);break;
   case'race':case'cls':{if(inC)return'Під час бою не можна';if(c.t!==t)return'Невідома карта';take(s,id);const key=t==='race'?'rc':'cc';if(s[key])discard(s[key]);s[key]=id;rp(id,i,'rc');fixGear(s);ev('equip',i);log(`${s.nm} тепер ${c.n}`,'e',-1,id);break}
-  case'curse':{if(c.t!=='cu')return'Це не прокляття';const j=+a.j,tg=g.seats[j];if(!tg)return'Немає такого гравця';take(s,id);curseOn(j,c);discard(id);rp(id,i,'cu',j);ev('curse',j,id);log(`${s.nm} проклинає ${tg.nm}: «${c.n}»`,'c',-1,id);break}
-  case'buff':if(!fight)return'Підсилювати монстра можна лише під час бою';if(c.t!=='mb')return'Це не підсилення';take(s,id);g.cb.mb+=c.b;g.cb.xt=(g.cb.xt||0)+(c.xt||0);played(id,'m',i,c.b);rp(id,i,'mb');discard(id);bump();ev('buff',g.cur,id);log(`${s.nm} ${c.b<0?'послаблює':'підсилює'} монстра: «${c.n}», ${sg(c.b)}${c.xt?`, скарби ${sg(c.xt)}`:''}`,'b',-1,id);break;
-  case'pot':{if(!fight)return'Зілля п’ють лише в бою';if(c.t!=='p')return'Це не зілля';
+  case'curse':{if(c.t!=='cu')return'Це не прокляття';const j=+a.j,tg=g.seats[j];if(!tg)return'Немає такого гравця';take(s,id);curseOn(j,c,i);discard(id);rp(id,i,'cu',j);ev('curse',j,id);log(`${s.nm} проклинає ${tg.nm}: «${c.n}»`,'c',-1,id);break}
+  case'buff':{if(!fight)return'Підсилювати монстра можна лише під час бою';if(c.t!=='mb')return'Це не підсилення';const cb=g.cb;let b=c.b,ice='';if(c.drb&&hasDr(g))b=c.drb;if(b>0&&!cb.ice&&hasDk(g,'ice')){cb.ice=1;b+=2;ice=' (крижаний дракон: ще +2)'}take(s,id);cb.mb+=b;cb.xt=(cb.xt||0)+(c.xt||0);if(b>0)(cb.mbp||(cb.mbp=[])).push(b);played(id,'m',i,b);rp(id,i,'mb');discard(id);bump();ev('buff',g.cur,id);log(`${s.nm} ${b<0?'послаблює':'підсилює'} монстра: «${c.n}», ${sg(b)}${ice}${c.xt?`, скарби ${sg(c.xt)}`:''}`,'b',-1,id);break}
+  case'pot':{if(!fight)return'Зілля п’ють лише в бою';if(c.t!=='p')return'Це не зілля';const cb=g.cb;
+    if(c.ext){const P=cb.lp,last=cb.pl[cb.pl.length-1];if(!P||P.x||P.by===i||!last||last[0]!==P.id)return'Вогнегасник грають одразу після чужого зілля';if(!(P.v>0))return'Те зілля нічого не додало';take(s,id);discard(id);rp(id,i,'pot'+P.side);if(P.side==='m')cb.mb-=P.v;else cb.pb-=P.v;P.x=1;const e=(cb.pm||[]).find(e=>e[0]===P.id);if(e)e[1]=0;played(id,P.side,i,-P.v);bump();ev('buff',g.cur,id);log(`${s.nm} гасить «${cd(P.id).n}»: −${P.v} ${P.side==='m'?'монстрові':'героям'}`,'b',-1,id);break}
     if(c.esc){if(!inC)return'Втекти може лише той, хто б’ється';oathPay(g);take(s,id);discard(id);rp(id,i,'fog');log(`${s.nm} розбиває «${c.n}»: усі тікають без наслідків`,'r',-1,id);g.last={m:g.cb.m,r:'esc'};discard(g.cb.m);ev('run',g.cur,{ok:true});endFight();break}
-    const side=a.side==='m'?'m':'p',v=potV(s,c);take(s,id);rp(id,i,side==='m'?'potm':'potp');if(side==='m')g.cb.mb+=v;else g.cb.pb+=v;played(id,side,i,v);discard(id);bump();ev('buff',g.cur,id);log(`${s.nm} кидає «${c.n}»: +${v} ${side==='m'?'монстрові':'героям'}`,'b',-1,id);break}
+    const side=a.side==='m'?'m':'p';let v=potV(s,c,side,g),note='',bl='';if(side==='m'&&!cb.np&&hasDk(g,'alg')){v=0;note=' Дракон чхає: перше зілля на нього не діє.'}cb.np=(cb.np||0)+1;take(s,id);rp(id,i,side==='m'?'potm':'potp');if(side==='m')cb.mb+=v;else cb.pb+=v;played(id,side,i,v);discard(id);cb.lp={id,side,by:i,v};if(side==='m')(cb.pm||(cb.pm=[])).push([id,v]);
+    if(side==='m'&&v>0&&i!==g.cur&&!cb.bl&&g.seats[g.cur].eq.some(x=>(cd(x).tw||{}).bl)){cb.bl=1;cb.pb+=1;bl=` Клинок зворотного полум’я: героям +1.`}
+    bump();ev('buff',g.cur,id);log(`${s.nm} кидає «${c.n}»: +${v} ${side==='m'?'монстрові':'героям'}.${note}${bl}`,'b',-1,id);break}
   case'bail':{if(!fight||!mine)return'Так можна втекти лише зі свого бою';if(!s.eq.includes(id)||!c.tw||!c.tw.bail)return'Ця річ так не вміє';oathPay(g);s.eq.splice(s.eq.indexOf(id),1);discard(id);rp(id,i,'fog');log(`${s.nm} жертвує «${c.n}» і тікає без кидка`,'r',-1,id);g.last={m:g.cb.m,r:'esc'};discard(g.cb.m);ev('run',g.cur,{ok:true});endFight();break}
   case'abil':{const k=a.k,cb=g.cb,R=raceOf(s),K=clsOf(s);const pay=()=>{if(!s.hd.includes(id))return'Обери карту з руки, яку скинеш';take(s,id);discard(id);rp(id,i,'burn');return''};let e;
     if(k==='oath'){if(!fight||!mine)return'Клятву дають лише у своєму бою';if(K!=='knight')return'Так уміють лише лицарі';if(cb.oath)return'Клятву вже дано';cb.oath=1;cb.pb+=3;bump();log(`${s.nm} дає лицарську клятву: +3, але втеча коштуватиме рівня`,'b',-1);break}
@@ -1270,10 +1379,16 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
     if(k==='song'){if(!fight||mine||cb.h===i)return'Співають лише в чужому бою, де ти не помічник';if(K!=='bard')return'Так уміють лише барди';cb.bd=cb.bd||[];if(cb.bd.includes(i))return'Ти вже співав у цьому бою';if(e=pay())return e;cb.bd.push(i);cb.pb+=2;bump();log(`${s.nm} співає баладу: героям +2`,'b',-1,id);break}
     if(k==='forge'){if(!mine||fight)return'Кувати можна у свій хід поза боєм';if(R!=='gnome')return'Так уміють лише гноми';if(s.fg)return'Цього ходу ти вже кував';if((s.fb||0)>=3)return'Більше перекувати не вийде: уже +3';if(!c||c.t!=='g')return'Перекувати можна лише річ';if(e=pay())return e;s.fb=(s.fb||0)+1;s.fg=1;log(`${s.nm} перековує «${c.n}»: +1 до сили назавжди`,'l',-1,id);break}
     if(k==='peek'){if(!mine||fight)return'Лише у свій хід поза боєм';if(R!=='cat')return'Так уміють лише котолюди';if(s.ck)return'Цього ходу ти вже шукав';if(e=pay())return e;s.ck=1;const d=draw('d');if(d)s.hd.push(d);log(`${s.nm} зазирає в щілину й знаходить карту дверей`,'',-1);break}
+    if(k==='breath'){if(!fight||!mine)return'Лише у своєму бою';if(R!=='drake')return'Так уміють лише драконороджені';if(cb.br)return'У цьому бою ти вже дихав вогнем';if(e=pay())return e;cb.br=1;const v=hasDr(g)?3:2;cb.pb+=v;played(id,'p',i,v);bump();log(`${s.nm} дихає вогнем: +${v}`,'b',-1,id);break}
+    if(k==='maw'){if(!fight||!mine)return'Лише у своєму бою';if(!s.eq.some(x=>(cd(x).tw||{}).maw))return'Потрібна вдягнена «Паща на прокат»';if(cb.mw)return'Пащу в цьому бою вже використано';const P=(cb.pm||[]).filter(p=>p[1]>0&&p[1]<=3).sort((x,y)=>y[1]-x[1])[0];if(!P)return'Немає зілля на монстрі до +3, яке можна скасувати';if(e=pay())return e;cb.mw=1;cb.mb-=P[1];log(`${s.nm} клацає пащею: «${cd(P[0]).n}» більше не дає монстрові +${P[1]}`,'b',-1,id);P[1]=0;bump();break}
+    if(k==='scale'){if(!fight||!mine)return'Лише у своєму бою';if(!s.eq.some(x=>(cd(x).tw||{}).scale))return'Потрібен вдягнений «Обладунок із драконячої шкіри»';if(cb.sc)return'Обладунок у цьому бою вже спрацював';const B=(cb.mbp||[]).map((v,x)=>[v,x]).filter(p=>p[0]>0).sort((x,y)=>y[0]-x[0])[0];if(!B)return'На монстра ще не грали підсилень';const r=Math.min(2,B[0]);cb.mbp[B[1]]-=r;cb.mb-=r;cb.sc=1;bump();log(`${s.nm} підставляє драконячу шкіру: підсилення монстра −${r}`,'b',-1);break}
+    if(k==='rent'){if(!fight||!mine)return'Лише у своєму бою';if(!hasDk(g,'rent'))return'Тут немає орендодавця';if(cb.rent)return'Оренду вже сплачено';const it=s.eq.includes(+a.it)?+a.it:s.eq.filter(x=>(cd(x).g||0)>=400).sort((x,y)=>cd(x).g-cd(y).g)[0];if(!it||(cd(it).g||0)<400)return'Потрібна вдягнена річ ціною від 400 зол.';s.eq.splice(s.eq.indexOf(it),1);discard(it);rp(it,i,'sell');cb.rent=1;cb.mb-=4;bump();log(`${s.nm} віддає орендодавцю «${cd(it).n}»: дракону −4`,'b',-1,it);break}
+    if(k==='harp'){if(!fight||!mine)return'Лише у своєму бою';if(K!=='slayer'||!s.eq.some(x=>(cd(x).tw||{}).drg))return'Так може лише драконоборець із гарпуном';cb.hp=cb.hp?0:1;bump();log(cb.hp?`${s.nm} готує гарпун до втечі: +1 до втечі замість +2 до сили`:`${s.nm} знову б’ється гарпуном: +2 до сили проти дракона`,'b',-1);break}
     return'Невідоме вміння'}
   case'spell':if(!inC)return'Чари працюють лише в твоєму бою';if(clsOf(s)!=='mage')return'Так уміють лише маги';if(g.cb.sp>=1)return'У цьому бою ти вже спалював карту';take(s,id);discard(id);rp(id,i,'burn');g.cb.sp++;g.cb.pb+=3;played(id,'p',i,3);bump();log(`${s.nm} спалює «${c.n}» у магічному вогні: +3`,'b',-1,id);break;
   case'aswap':{if(!mine||fight)return'Обмін лише у свій хід поза боєм';if(clsOf(s)!=='alch')return'Так уміють лише алхіміки';if(s.sw)return'Цього ходу ти вже міняв';if(!S.tdis.length)return'Скид скарбів порожній';take(s,id);const got=S.tdis.pop();g.tt=S.tdis.length?S.tdis[S.tdis.length-1]:0;discard(id);s.hd.push(got);s.sw=1;rp(id,i,'swap');log(`${s.nm} міняє «${c.n}» на «${cd(got).n}» зі скиду`,'',-1,got);break}
   case'special':{if(c.t!=='sp')return'Це не особлива карта';const x=c.x;
+    if(x==='kin'||x==='mix'||x==='diplo'||x==='coin'){const e=dragSp(g,i,s,id,c,a,fight,mine);if(e)return e;break}
     if(x==='stash'||x==='map'||x==='magpie'){if(!mine||fight)return'Цю карту грають у свій хід поза боєм'}
     else if(!fight)return'Цю карту грають у бою';
     if((x==='loot2'||x==='peace')&&!mine)return'Цю карту грають лише у своєму бою';
@@ -1294,6 +1409,7 @@ function A0(i,a){const g=S.g,s=g.seats[i];if(!s)return'Ти не за столо
   case'run':if(!fight||!mine)return'Зараз не твій бій';run();break;
   case'pass':{if(!fight)return'Зараз немає бою';if(inC)return'Ти сам у цьому бою';const ps=g.cb.ps||(g.cb.ps=[]);if(!ps.includes(i))ps.push(i);if(allPassed(g)){S.rdyAt=Date.now();g.cbv++;g.cb.rv=g.cbv;log('Ніхто не втручається: можна битися')}else log(`${s.nm} не втручається`);break}
   case'passall':{if(!LOCAL)return'Так можна лише на одному пристрої';if(!fight)return'Зараз немає бою';g.cb.ps=g.seats.map((x,j)=>j);S.rdyAt=Date.now();g.cbv++;g.cb.rv=g.cbv;log('Ніхто не втручається: можна битися');break}
+  case'rr':{const e=rrAct(g,i,s,a);if(e)return e;break}
   case'disc':take(s,id);discard(id);rp(id,i,'disc');log(`${s.nm} скидає «${c.n}»`,'',-1,id);break;
   case'end':if(!mine||g.st!=='end')return'Хід ще не завершено';if(s.hd.length>handLimit(s,E()))return`У руці забагато карт: можна ${handLimit(s,E())}. Продай, зіграй або скинь зайві`;nextTurn();break;
   case'skip':if(!LOCAL&&s.u!==g.host)return'Пропустити хід може ведучий';if(fight){discard(g.cb.m);endFight()}log(`Хід гравця ${g.seats[g.cur].nm} пропущено`,'x');nextTurn();break;
@@ -1463,23 +1579,26 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
   if(g.st==='fight'&&g.cb){const cb=g.cb,m=cd(cb.m),sp=sidePow(g),mp=monPow(g),ok=canWin(g),h=cb.h>=0?g.seats[cb.h]:null;
     const me_s=me>=0?g.seats[me]:null,fresh=anim&&anim.k==='door'&&Date.now()-anim.t0<1500;
     const why=`рівень ${f.lv} + речі ${gearBonus(f)}${rcBonus(f)?` + раса ${rcBonus(f)}`:''}${knB(g)?' + лицар наодинці 2':''}${ctxB(g,f,'f')?` ${ctxB(g,f,'f')<0?'−':'+'} уміння й речі ${Math.abs(ctxB(g,f,'f'))}`:''}${f.cz?` − лінь 3`:''}${h?` + ${esc(h.nm)} ${seatPow(h)+ctxB(g,h,'h')}`:''}${cb.pb?` + карти ${cb.pb}`:''}`;
-    const mwhy=`рівень ${m.lv}${vsBonus(g)?` + ${vsBonus(g)} проти тебе`:''}${cb.mb?` + карти ${cb.mb}`:''}`;
+    const mwhy=`рівень ${monsOf(g).reduce((p,x)=>p+cd(x).lv,0)}${vsBonus(g)?` ${vsBonus(g)<0?'−':'+'} ${Math.abs(vsBonus(g))} проти тебе`:''}${cb.mb?` + карти ${cb.mb}`:''}`;
     const passed=cb.ps||[],others=g.seats.map((x,j)=>j).filter(j=>j!==g.cur&&j!==cb.h);
     let B='';
-    if(mine){B+=`<button class="go" id="fightBtn" data-a='{"t":"fight"}' ${ok?'':'disabled'}>Битися</button><button class="bad" data-a='{"t":"run"}'>Тікати</button>${clsOf(f)==='knight'&&!cb.oath?`<button data-a='{"t":"abil","k":"oath"}'>Дати клятву: +3</button>`:''}`;
+    if(mine&&cb.rr)B+=rrHTML(g,f);
+    else if(cb.rr)B+=`<span class="offer"><span>${nm} не втік (кубик ${cb.rd.d}) і вирішує, що робити далі</span></span>`;
+    else if(mine){B+=`<button class="go" id="fightBtn" data-a='{"t":"fight"}' ${ok?'':'disabled'}>Битися</button><button class="bad" data-a='{"t":"run"}'>Тікати</button>${clsOf(f)==='knight'&&!cb.oath?`<button data-a='{"t":"abil","k":"oath"}'>Дати клятву: +3</button>`:''}`+dragBtns(g,f);
       for(const j of cb.off){const n=(cb.oq&&cb.oq[j])||0;B+=`<span class="offer"><span>${esc(g.seats[j].nm)} допоможе за ${n} ${sk(n)}</span><button class="go" data-a="${esc(JSON.stringify({t:'accept',j}))}">Прийняти</button><button data-a="${esc(JSON.stringify({t:'decline',j}))}">Відмовити</button></span>`}}
-    else if(me_s&&cb.h!==me){if(cb.h<0&&f.nh)B+=`<span class="offer"><span>На ${nm} прокляття: допомогти не можна</span></span>`;else if(cb.h<0){const TR=trOf(g),mine_=cb.oq&&cb.oq[me],def=Math.min(TR,U().ht);B+=`<span class="offer"><span>${cb.off.includes(me)?`Твоя ціна: ${mine_} ${sk(mine_)}. Змінити:`:`Допомогти ${nm} за`}</span>${Array.from({length:TR+1},(_,n)=>`<button class="${!cb.off.includes(me)&&n===def?'go':''}" ${cb.off.includes(me)&&n===mine_?'disabled':''} data-a="${esc(JSON.stringify({t:'offer',q:n}))}" aria-label="Допомогти за ${n} ${sk(n)}">${n}</button>`).join('')}<span>${cb.off.includes(me)?'':'скарб.'}</span></span>`}
+    if(cb.rr);else if(mine);else if(me_s&&cb.h!==me){if(cb.h<0&&f.nh)B+=`<span class="offer"><span>На ${nm} прокляття: допомогти не можна</span></span>`;else if(cb.h<0){const TR=trOf(g),mine_=cb.oq&&cb.oq[me],def=Math.min(TR,U().ht);B+=`<span class="offer"><span>${cb.off.includes(me)?`Твоя ціна: ${mine_} ${sk(mine_)}. Змінити:`:`Допомогти ${nm} за`}</span>${Array.from({length:TR+1},(_,n)=>`<button class="${!cb.off.includes(me)&&n===def?'go':''}" ${cb.off.includes(me)&&n===mine_?'disabled':''} data-a="${esc(JSON.stringify({t:'offer',q:n}))}" aria-label="Допомогти за ${n} ${sk(n)}">${n}</button>`).join('')}<span>${cb.off.includes(me)?'':'скарб.'}</span></span>`}
       B+=passed.includes(me)?`<button disabled>Ти не втручаєшся</button>`:`<button data-a='{"t":"pass"}'>Не втручатись</button>`}
     if((mine||f.bot)&&LOCAL&&!allPassed(g)&&others.length)B+=`<button data-a='{"t":"passall"}'>Ніхто не втручається</button>`;
     B+=skip;
     const hint=mine?(ok?'Поки йде відлік, інші можуть втрутитися або натиснути «Не втручатись».':`Сили замало. ${f.nh?'Допомоги не буде через прокляття. Зіграй зілля':'Попроси допомоги, зіграй зілля'} або тікай: на кубику треба ${Math.max(1,runNeed(f)-runBon(f,g))} або більше${cb.oath?' (але клятва коштуватиме рівня)':''}.`):me_s&&cb.h!==me?'Допоможи, підкинь монстрові карту з руки або натисни «Не втручатись».':'';
     return`${news}<div class="fight ${fxc(g.cur)} ${anim&&anim.k==='buff'&&Date.now()-anim.t0<1500?'fx-buff':''}"><div class="fs"><div class="avs">${avatar(f,{mood:moodOf(g.cur)})}${h?`<span class="help">${avatar(h,{mood:moodOf(cb.h)})}</span>`:''}</div><div class="pow ${ok?'':'lose'}">${sp}</div><div class="mname">${nm}${h?' і '+esc(h.nm):''}</div><div class="why">${why}</div></div><div class="vs">проти</div><div class="fs"><div class="mon ${fresh?'reveal':''}" style="--sz:${(.78+Math.min(m.lv,20)/45).toFixed(2)}"><div class="bob2">${(m.full||m.fa)?`<img class="mfull" data-view="${cb.m}" title="Натисни, щоб збільшити" src="${esc(m.full||m.fa)}" alt="Карта монстра ${esc(m.n)}" draggable="false">`:monsterArt(m)}</div></div><div class="pow m">${mp}</div><div class="mname">${esc(m.n).replace(/(\S+-\S+)/g,'<span class="nw">$1</span>')}</div><div class="why">${mwhy}${special(m)?'. '+esc(special(m)):''}</div><div class="mloot"><span class="mtr">💰 <b>${trOf(g)}</b> ${SKR(trOf(g))}${(m.lu||1)>1?` · +${m.lu} рівні`:''}</span><span class="mbt"><b>Погане:</b> ${esc(m.bt)}</span></div></div></div>
-    ${cb.off.length&&!mine?`<div class="chips">${cb.off.map(j=>`<span class="chip">${esc(g.seats[j].nm)} пропонує допомогу за ${(cb.oq&&cb.oq[j])||0}</span>`).join('')}</div>`:''}${cb.pl.length?`<div class="chips">${cb.pl.map(([id,sd,by,v])=>`<span class="chip ${sd}">${esc(cd(id).n)}: ${sg(v)} ${sd==='m'?'монстру':'героям'} · ${esc((g.seats[by]||{}).nm||'')}</span>`).join('')}</div>`:''}
+    ${(cb.mx||[]).length?`<div class="chips">${cb.mx.map(x=>`<span class="chip m">Ще в бою: ${esc(cd(x).n)}, рівень ${cd(x).lv}, ${cd(x).tr} ${SKR(cd(x).tr)}</span>`).join('')}</div>`:''}${cb.off.length&&!mine?`<div class="chips">${cb.off.map(j=>`<span class="chip">${esc(g.seats[j].nm)} пропонує допомогу за ${(cb.oq&&cb.oq[j])||0}</span>`).join('')}</div>`:''}${cb.pl.length?`<div class="chips">${cb.pl.map(([id,sd,by,v])=>`<span class="chip ${sd}">${esc(cd(id).n)}: ${sg(v)} ${sd==='m'?'монстру':'героям'} · ${esc((g.seats[by]||{}).nm||'')}</span>`).join('')}</div>`:''}
     <p class="fhint">${hint}</p><p class="cdn" id="cdn" aria-live="polite"></p>${cb.ro&&me_s&&!mine&&cb.h!==me&&!passed.includes(me)?`<p class="reo">Бій змінився: можна знову втрутитися</p>`:''}${others.length?`<p class="psn">${passed.filter(j=>others.includes(j)).length?`Не втручаються: ${others.filter(j=>passed.includes(j)).map(j=>esc(g.seats[j].nm)).join(', ')} (${others.filter(j=>passed.includes(j)).length} з ${others.length})`:`Ще ніхто не відмовився втручатися (0 з ${others.length})`}</p>`:''}<div class="acts">${B}</div>`}
   if(g.st==='end'){const L=g.last,c=L&&L.m?cd(L.m):null;let res='';
     if(L&&L.r==='win')res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res${(anim&&anim.k==='win'&&Date.now()-anim.t0<1600)?' hit':''}">${monsterArt(c)}<span class="stamp">Переможено</span></div><p>${nm} отримує +${L.up} рв. і ${L.tr} скарб${L.tr>1?'и':''}.</p>`;
     else if(L&&(L.r==='run'||L.r==='esc'))res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res">${L.d?die(L.d):''}${monsterArt(c)}<span class="stamp">Втік</span></div>`;
     else if(L&&L.r==='fail')res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res${(anim&&Date.now()-anim.t0<1600)?' hurt':''}">${die(L.d)}${monsterArt(c)}<span class="stamp f">Спіймали</span></div><p>${esc(c.bt)}</p>`;
+    else if(L&&L.r==='diplo')res=`<div class="res">${monsterArt(c)}<span class="stamp">Домовились</span></div><p>Дракон пішов, скарбів: ${L.n}, рівня немає.</p>`;
     else if(L&&L.r==='loot')res=`<p>Кімнату обшукано, нова карта в руці.</p>`;
     else if(L&&(L.r==='alarm'||L.r==='peace'))res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res">${monsterArt(c)}<span class="stamp">${L.r==='alarm'?'Тривога':'Мир'}</span></div><p>${L.r==='alarm'?'Бій скасовано: ніхто нічого не отримав і не втратив.':'Монстр пішов без бою. Скарб є, рівня немає.'}</p>`;
     const s=g.seats[g.cur],over=s.hd.length-handLimit(s);
@@ -1490,9 +1609,10 @@ function handHTML(){const g=G;if(g.ph==='lobby')return'';if(me<0)return'<p style
   return`<div class="hand"><h3>${LOCAL?esc(s.nm)+': карти в руці':'Твої карти в руці'} <small>${n} з ${lim}${n>lim?' · наприкінці ходу треба позбутися зайвих':''}${LOCAL&&me!==g.cur?' · ти дієш за цього гравця':''}</small></h3><div class="emos ej" aria-label="Швидкі реакції">${EMJ.map((t,k)=>`<button data-a='{"t":"emo","k":${k+EMN}}' aria-label="Реакція ${t}">${t}</button>`).join('')}</div><div class="stats"><span class="stat">Рівень <b>${s.lv}</b></span><span class="stat">Сила <b>${seatPow(s)}</b></span><span class="stat">Золото <b>${s.gold}</b></span><span class="stat" title="${esc(RACE[raceOf(s)].d)}">Раса <b>${RACE[raceOf(s)].n}</b></span><span class="stat" title="${esc(CLS[clsOf(s)].d)}">Клас <b>${CLS[clsOf(s)].n}</b></span>${s.cz?'<span class="stat">Лінь <b>−3</b></span>':''}${s.nh?'<span class="stat">Без допомоги <b>1 бій</b></span>':''}${s.rz?'<span class="stat">Втеча <b>−2</b></span>':''}<span class="stat">Підказка: <b>натисни на карту</b></span></div><div class="cards">${n?s.hd.map(id=>cardHTML(id,undefined,(playable(id)?'can':'')+(REV.includes(id)?' pend':isNew()&&NEW.hd.includes(id)?' newc':''))).join(''):'<p style="color:var(--dim);margin:0">Рука порожня.</p>'}</div></div>`}
 function cardActs(id,from){const g=G,L=[];if(me<0||!g||g.ph!=='play')return L;const s=g.seats[me],c=cd(id),mt=me===g.cur,fight=g.st==='fight'&&!!g.cb,inC=fight&&(me===g.cur||me===g.cb.h);
   if(from==='view')return L;
-  if(from==='eq'){if(inC&&mt&&c.tw&&c.tw.bail&&s.eq.includes(id))L.push(['Скинути й утекти без кидка',{t:'bail',id}]);if(!inC)L.push(['Зняти в руку',{t:'uneq',id}]);if(mt&&!fight&&c.g)L.push([sellLbl(s,c),{t:'sell',id}]);return L}
+  if(from==='eq'){if(inC&&mt&&c.tw&&c.tw.bail&&s.eq.includes(id))L.push(['Скинути й утекти без кидка',{t:'bail',id}]);if(inC&&mt&&s.eq.includes(id)){const cb=g.cb;if(hasDk(g,'rent')&&!cb.rent&&(c.g||0)>=400)L.push(['Віддати орендодавцю: дракону −4',{t:'abil',k:'rent',it:id}]);if(c.tw&&c.tw.scale&&!cb.sc&&(cb.mbp||[]).some(v=>v>0))L.push(['Підсилення монстра −2',{t:'abil',k:'scale'}]);if(c.tw&&c.tw.drg&&clsOf(s)==='slayer')L.push([cb.hp?'Гарпун: знову +2 до сили':'Гарпун: +1 до втечі замість +2',{t:'abil',k:'harp'}])}if(!inC)L.push(['Зняти в руку',{t:'uneq',id}]);if(mt&&!fight&&c.g)L.push([sellLbl(s,c),{t:'sell',id}]);return L}
   if(c.t==='g'&&!inC)L.push([reqOk(s,c)?'Вдягнути':'Не підходить: '+reqText(c),{t:'equip',id},!reqOk(s,c)]);
-  if(c.t==='p'&&fight){if(c.esc){if(inC)L.push(['Розбити й утекти',{t:'pot',id}])}else{const v=potV(s,c),fn=g.seats[g.cur].nm;L.push([inC?`Випити: +${v} нам`:`+${v} гравцю ${fn}`,{t:'pot',id,side:'p'}]);L.push([`+${v} монстрові`,{t:'pot',id,side:'m'}])}}
+  if(c.t==='p'&&fight){if(c.ext){const P=g.cb.lp,last=g.cb.pl[g.cb.pl.length-1],okE=!!(P&&!P.x&&P.by!==me&&P.v>0&&last&&last[0]===P.id);L.push([okE?`Погасити «${cd(P.id).n}»: −${P.v}`:'Лише одразу після чужого зілля',{t:'pot',id},!okE])}else if(c.esc){if(inC)L.push(['Розбити й утекти',{t:'pot',id}])}else{const vp=potV(s,c,'p',g),vm=potV(s,c,'m',g),fn=g.seats[g.cur].nm;L.push([inC?`Випити: +${vp} нам`:`+${vp} гравцю ${fn}`,{t:'pot',id,side:'p'}]);L.push([`+${vm} монстрові`,{t:'pot',id,side:'m'}])}}
+  if(c.alt&&mt&&g.st==='end'&&g.last&&g.last.r==='win'&&g.last.dr)L.push(['Узяти скарб замість рівня',{t:'lvup',id,alt:1}]);
   if(c.t==='lv'&&!inC){const top=s.lv>=U().wl-1;L.push([top?'Останній рівень лише в бою':'Підняти рівень',{t:'lvup',id},top])}
   if(c.t==='m'&&mt&&g.st==='door')L.push(['Битися з цим монстром',{t:'trouble',id}]);
   if(c.t==='mb'&&fight)L.push([c.b<0?`Послабити монстра: ${sg(c.b)}`:`Підсилити монстра: +${c.b}`,{t:'buff',id}]);
@@ -1500,6 +1620,10 @@ function cardActs(id,from){const g=G,L=[];if(me<0||!g||g.ph!=='play')return L;co
     if(x==='stash'||x==='map')L.push([mt&&!fight?'Зіграти':'Лише у свій хід поза боєм',{t:'special',id},!(mt&&!fight)]);
     else if(x==='magpie'){if(mt&&!fight)g.seats.forEach((t,j)=>{if(j!==me)L.push([`Вкрасти в ${t.nm}`,{t:'special',id,j},!t.hd.length])});else L.push(['Лише у свій хід поза боєм',{t:'special',id},true])}
     else if(x==='merc')L.push([inC?'Покликати: +4 нам':'Лише коли ти в бою',{t:'special',id},!inC]);
+    else if(x==='kin'){const dr=s.hd.filter(m=>m!==id&&isDr(cd(m)));if(fight&&hasDr(g)&&dr.length)dr.forEach(m=>L.push([`Додати в бій: ${cd(m).n}`,{t:'special',id,m}]));else L.push([fight&&hasDr(g)?'Потрібен дракон у руці':'Лише в бою з драконом',{t:'special',id},true])}
+    else if(x==='mix')L.push([fight&&!mt?'Зіграти в цьому бою':'Лише в чужому бою',{t:'special',id},!(fight&&!mt)]);
+    else if(x==='diplo'){const ok1=fight&&mt&&monsOf(g).length===1&&hasDr(g)&&s.hd.length>=3;L.push([ok1?'Домовитися: скинути ще 2 карти':'Лише у своєму бою з одним драконом',{t:'special',id},!ok1])}
+    else if(x==='coin'){const ok1=!!(fight&&mt&&g.cb.rr&&g.cb.rd&&!g.cb.rd.coin);L.push([ok1?`Підкинути: кубик ${g.cb.rd.d} стане ${7-g.cb.rd.d}`:'Лише одразу після свого кидка на втечу',{t:'special',id},!ok1])}
     else if(x==='loot2'||x==='peace')L.push([fight&&mt?'Зіграти у своєму бою':'Лише у своєму бою',{t:'special',id},!(fight&&mt)]);
     else L.push([fight?'Зіграти в бою':'Лише під час бою',{t:'special',id},!fight])}
   if(c.t==='cu')g.seats.forEach((t,j)=>L.push([`Прокляти: ${t.nm}${j===me?' (себе)':''}`,{t:'curse',id,j}]));
@@ -1509,6 +1633,8 @@ function cardActs(id,from){const g=G,L=[];if(me<0||!g||g.ph!=='play')return L;co
    if(fight&&mt&&K==='mage'&&cb.sp<1)ab('Скинути й телепортуватися: втеча без кидка','tele');
    if(fight&&mt&&R==='elf'&&!cb.lf)ab('Скинути й сховатися в листі: +2 до втечі','leaf');
    if(fight&&mt&&R==='stone'&&!cb.safe)ab('Скинути й стати брилою: погане не спрацює','boulder');
+   if(fight&&mt&&R==='drake'&&!cb.br)ab(`Скинути й дихнути вогнем: +${hasDr(g)?3:2}`,'breath');
+   if(fight&&mt&&!cb.mw&&s.eq.some(x=>(cd(x).tw||{}).maw)&&(cb.pm||[]).some(p=>p[1]>0&&p[1]<=3))ab('Скинути й клацнути пащею: скасувати зілля монстру','maw');
    if(fight&&K==='archer'&&!(cb.ar||[]).includes(me)){ab('Скинути й вистрілити: +2 героям','arrow',{side:'p'});ab('Скинути й вистрілити: +2 монстрові','arrow',{side:'m'})}
    if(fight&&!mt&&cb.h!==me&&K==='bard'&&!(cb.bd||[]).includes(me))ab('Скинути й заспівати: героям +2','song');
    if(mt&&!fight&&R==='gnome'&&c.t==='g'&&!s.fg&&(s.fb||0)<3)ab('Перекувати: +1 до сили назавжди','forge');
@@ -1516,6 +1642,13 @@ function cardActs(id,from){const g=G,L=[];if(me<0||!g||g.ph!=='play')return L;co
   if(mt&&!fight&&clsOf(s)==='alch'&&!s.sw&&g.tt&&cd(g.tt))L.push([`Обміняти на «${cd(g.tt).n}» зі скиду`,{t:'aswap',id}]);
   if(mt&&!fight&&c.g)L.push([sellLbl(s,c),{t:'sell',id}]);
   L.push(['Скинути',{t:'disc',id}]);return L}
+function dragBtns(g,f){const cb=g.cb,L=[],it=(f.eq||[]).filter(x=>(cd(x).g||0)>=400).sort((x,y)=>cd(x).g-cd(y).g)[0];
+  if(hasDk(g,'rent')&&!cb.rent&&it)L.push([`Віддати «${cd(it).n}»: дракону −4`,{t:'abil',k:'rent',it}]);
+  if(!cb.sc&&f.eq.some(x=>(cd(x).tw||{}).scale)&&(cb.mbp||[]).some(v=>v>0))L.push(['Драконяча шкіра: підсилення −2',{t:'abil',k:'scale'}]);
+  if(clsOf(f)==='slayer'&&f.eq.some(x=>(cd(x).tw||{}).drg))L.push([cb.hp?'Гарпун: знову +2 до сили':'Гарпун: +1 до втечі замість +2',{t:'abil',k:'harp'}]);
+  return L.map(([l,a])=>`<button data-a="${esc(JSON.stringify(a))}">${esc(l)}</button>`).join('')}
+function rrHTML(g,f){const cb=g.cb,R=cb.rd,o=rrOpts(g),lab={slayer:'Скинути 2 карти й перекинути',lid:'Скинути кришку й перекинути'};
+  return`<span class="offer rrp">${die(R.d)}<span>Не втік: на кубику ${R.d}, треба ${Math.max(1,runNeed(f)-runBon(f,g))} або більше</span></span>`+o.map(x=>`<button class="go" data-a="${esc(JSON.stringify({t:'rr',k:x.k}))}">${x.k==='coin'?`Монета: ${R.d} стане ${7-R.d}`:lab[x.k]}</button>`).join('')+`<button class="bad" data-a='{"t":"rr","k":"ok"}'>Прийняти наслідки</button>`}
 function openSheet(id,from){const c=cd(id);if(!c)return;sheet={id,from};const L=cardActs(id,from);
   $('#sheet').innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(c.n)}">${cardHTML(id,'tabindex="-1"','big')}<div class="shi"><h3>${esc(c.n)}</h3><table class="rt">${rows(c).map(([l,v])=>`<tr><th>${l}</th><td>${esc(String(v))}</td></tr>`).join('')}</table><p>${esc(howTo(c))}</p><div class="sha">${L.map(([l,a,dis])=>`<button class="${a.t==='disc'||a.t==='uneq'?'':a.side==='m'||a.t==='curse'||a.t==='buff'?'bad':'go'}" ${dis?'disabled':''} data-a="${esc(JSON.stringify(a))}">${esc(l)}</button>`).join('')}<button data-close>Закрити</button></div></div></div>`;$('#sheet').hidden=false}
 function closeSheet(){sheet=null;$('#sheet').hidden=true;$('#sheet').innerHTML=''}
@@ -1577,10 +1710,11 @@ function botOwn(g,i){const s=g.seats[i],L=botPrep(g,i),C=E();
   return L}
 function botFighter(g,i){const cb=g.cb,s=g.seats[i],L=[],late=Date.now()>=S.rdyAt-900||allPassed(g),mp=monPow(g),sp=sidePow(g);
   if(!botWait('f'+cb.fid+'.'+cb.rv,700,1600))return L;
+  if(cb.rr)return rrOpts(g).map(x=>({t:'rr',k:x.k})).concat([{t:'rr',k:'ok'}]);
   if(canWin(g)){if(cb.h<0)for(const j of cb.off)L.push({t:'decline',j});if(late)L.push({t:'fight'});return L}
   if(cb.h<0&&cb.off.length){const ok=cb.off.filter(j=>sp-knB(g)+seatPow(g.seats[j])>mp).sort((a,b)=>((cb.oq||{})[a]||0)-((cb.oq||{})[b]||0));for(const j of ok)L.push({t:'accept',j})}
   const gap=mp-sp+1;let have=0;const pots=[],burn=[],weak=[];
-  for(const id of s.hd){const c=cd(id);if(!c)continue;if(c.t==='p'&&!c.esc){pots.push(id);have+=potV(s,c)}else if(c.t==='mb'&&c.b<0){weak.push({t:'buff',id});have-=c.b}else if(c.t==='sp'&&(c.x==='cave'||c.x==='merc')){weak.push({t:'special',id});have+=4}else if(clsOf(s)==='mage'&&cb.sp<1&&c.t!=='p')burn.push(id)}
+  for(const id of s.hd){const c=cd(id);if(!c)continue;if(c.t==='p'&&!c.esc&&!c.ext){pots.push(id);have+=potV(s,c,'p',g)}else if(c.t==='mb'&&c.b<0){weak.push({t:'buff',id});have-=c.b}else if(c.t==='sp'&&(c.x==='cave'||c.x==='merc')){weak.push({t:'special',id});have+=4}else if(clsOf(s)==='mage'&&cb.sp<1&&c.t!=='p')burn.push(id)}
   have+=Math.min(1-cb.sp,burn.length)*3;const K=clsOf(s),R=raceOf(s),fod=s.hd.filter(id=>{const c=cd(id);return c&&c.t!=='p'&&c.t!=='lv'}).sort((a,b)=>(cd(a).g||0)-(cd(b).g||0));
   if(K==='knight'&&!cb.oath)have+=3;if(K==='archer'&&!(cb.ar||[]).includes(i)&&fod.length)have+=2;
   if(have>=gap){if(K==='knight'&&!cb.oath)L.push({t:'abil',k:'oath'});if(K==='archer'&&fod.length)L.push({t:'abil',k:'arrow',id:fod[fod.length>1?1:0],side:'p'});L.push(...weak);for(const id of pots)L.push({t:'pot',id,side:'p'});for(const id of burn.sort((a,b)=>(cd(a).g||0)-(cd(b).g||0)))L.push({t:'spell',id})}
@@ -1589,7 +1723,7 @@ function botFighter(g,i){const cb=g.cb,s=g.seats[i],L=[],late=Date.now()>=S.rdyA
 function botOther(g,i){const cb=g.cb,s=g.seats[i],f=g.seats[g.cur],L=[];if(cb.h===i)return L;
   if(!botWait('o'+i+'.'+cb.fid+'.'+cb.rv,1200,3500))return L;
   const m=cd(cb.m),C=E(),danger=canWin(g)&&(f.lv+(m.lu||1)>=C.wl||(f.lv>=s.lv+2&&f.lv>=C.wl-4));
-  if(danger&&!botSab[i+'.'+cb.fid]){for(const id of s.hd){const c=cd(id);if(c&&((c.t==='mb'&&c.b>0)||(c.t==='p'&&!c.esc)||(c.t==='sp'&&c.x==='alarm'))){botSab[i+'.'+cb.fid]=1;L.push(c.t==='mb'?{t:'buff',id}:c.t==='sp'?{t:'special',id}:{t:'pot',id,side:'m'});break}}}
+  if(danger&&!botSab[i+'.'+cb.fid]){for(const id of s.hd){const c=cd(id);if(c&&((c.t==='mb'&&c.b>0)||(c.t==='p'&&!c.esc&&!c.ext)||(c.t==='sp'&&c.x==='alarm'))){botSab[i+'.'+cb.fid]=1;L.push(c.t==='mb'?{t:'buff',id}:c.t==='sp'?{t:'special',id}:{t:'pot',id,side:'m'});break}}}
   const sp=sidePow(g),mp=monPow(g),K=clsOf(s),fod=s.hd.filter(id=>{const c=cd(id);return c&&c.t!=='p'&&c.t!=='lv'&&c.t!=='mb'}).sort((a,b)=>(cd(a).g||0)-(cd(b).g||0));
   if(!L.length&&fod.length){if(K==='archer'&&danger&&!(cb.ar||[]).includes(i))L.push({t:'abil',k:'arrow',id:fod[0],side:'m'});else if(K==='bard'&&!danger&&!canWin(g)&&sp+2>mp&&!(cb.bd||[]).includes(i)&&f.lv+(m.lu||1)<C.wl)L.push({t:'abil',k:'song',id:fod[0]})}
   if(!L.length&&cb.h<0&&!f.nh&&!cb.off.includes(i)&&!canWin(g)&&sp-knB(g)+seatPow(s)>mp&&f.lv+(m.lu||1)<C.wl&&s.lv<C.wl-1)L.push({t:'offer',q:Math.min(trOf(g),Math.ceil(trOf(g)/2))});
@@ -1606,7 +1740,7 @@ function botTick(){if(!(LOCAL||HOST)||!S||!S.g||S.g.ph!=='play')return;const g=S
 /* ---------- нова карта крупним планом ---------- */
 let REV=[],REVon=false,REVbusy=false;
 function showRev(){if(REVon||view!=='game'||!G)return;while(REV.length&&!cd(REV[0]))REV.shift();if(!REV.length)return;REVon=true;REVbusy=true;
-  const id=REV[0],c=cd(id),o=$('#rev'),door=isDoor(c.t);
+  const id=REV[0],c=cd(id),o=$('#rev'),door=isDoorC(c);
   o.innerHTML=`<p class="rvh">${door?'Нова карта з колоди дверей':'Новий скарб'}${REV.length>1?` · ${1} з ${REV.length}`:''}</p><div class="rvs"><div class="rvf" id="rvf">${cardFace(c,'tabindex="-1"','big rvc')}<div class="rvb ${door?'d':'t'}"></div></div></div><p class="rvt">${esc(howTo(c))}</p><p class="rvn">Натисни будь-де, щоб забрати в руку</p>${REV.length>1?`<button class="rva" data-x="revall">Забрати всі (${REV.length})</button>`:''}`;
   o.hidden=false;o.focus({preventScroll:true});const f=$('#rvf');
   if(RM()||!f.animate){REVbusy=false;return}
@@ -1746,7 +1880,7 @@ const FLT=[['all','Усі'],['m','Монстри'],['mb','Підсилення']
 const DKF=[['all','Усі'],['door','Двері'],['tr','Скарби']];
 function renderEd(){if(view!=='ed')return;
   let body='';
-  if(edTab==='cards'){const ok=c=>(edD==='all'||(edD==='door')===isDoor(c.t))&&(edF==='all'||edF===c.t)&&(edS==='all'||c.set===edS);
+  if(edTab==='cards'){const ok=c=>(edD==='all'||(edD==='door')===isDoorC(c))&&(edF==='all'||edF===c.t)&&(edS==='all'||c.set===edS);
     const L=EFF.map((c,x)=>[c,x]).filter(([c])=>ok(c));
     const sw=(k,arr,cur)=>`<div class="sw txt edf" role="group">${arr.map(([v,l])=>`<button aria-pressed="${cur===v}" data-x="${k}:${v}">${esc(l)}</button>`).join('')}</div>`;
     body=`<div class="galf"><div class="galr"><span>Колода</span>${sw('dk',DKF,edD)}</div><div class="galr"><span>Вид</span>${sw('flt',FLT,edF)}</div>${SETS.length>1?`<div class="galr"><span>Набір</span>${sw('set',[['all','Усі']].concat(SETS.map(z=>[z.id,z.n])),edS)}</div>`:''}</div>
@@ -1771,7 +1905,7 @@ let locals=store.get('dv_lp')||[];
 let SETON=cleanSets(store.get('dv_sets'));
 /* перемикачі колод: act(on) дає атрибут для кнопки, null = лише перегляд */
 function setsHTML(on,act){const cnt=id=>EFF.filter(c=>c.set===id).reduce((p,c)=>p+Math.min(6,cpOf(c)),0);
-  return`<div class="sets"><p class="setsh">Колоди в грі</p><div class="setl">${SETS.map(z=>{const has=on.includes(z.id),nx=has?on.filter(x=>x!==z.id):on.concat(z.id),last=has&&on.length===1;
+  return`<div class="sets"><p class="setsh">Колоди в грі</p><div class="setl">${SETS.map(z=>{const has=on.includes(z.id),nx=has?on.filter(x=>x!==z.id):on.concat(z.id),last=has&&!z.add&&on.filter(x=>!isAddSet(x)).length===1;
     return`<button class="setb" aria-pressed="${has}" ${act&&!last?act(nx):'disabled'} title="${esc(z.d||'')}${last?' Потрібна хоча б одна колода.':''}"><span class="setk" aria-hidden="true">${has?'✓':''}</span><span><b>${esc(z.n)}</b><small>${cnt(z.id)} карт</small></span></button>`}).join('')}</div>${act?'':'<p class="hint">Колоди обирає ведучий.</p>'}</div>`}
 function renderHome(){
   $('#swHr').innerHTML=HERO.map(([t,i])=>`<button aria-pressed="${hrOf(prof)===i}" data-lk="hr:${i}">${avatar({lk:Object.assign({},prof.lk,{hr:i})},{still:1})}<span>${t}</span></button>`).join('');
