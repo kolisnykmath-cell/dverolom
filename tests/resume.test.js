@@ -14,6 +14,7 @@ let shim = fs.readFileSync(path.join(ROOT, 'web', 'claude-shim.js'), 'utf8');
 if (RELAY) shim = shim.replace('var RTC_WAIT = 6000', 'var RTC_WAIT = 200');
 html = html.replace(/<link[^>]*fonts[^>]*>/g, '')
   .replace('<script src="web/peerjs.min.js"></script>', '')
+  .replace(/<script type="module" src="web\/account\.js[^"]*"><\/script>/, '')
   .replace(/<script src="web\/claude-shim\.js[^"]*"><\/script>/, () => '<script>' + shim + '</script>');
 
 let fails = 0;

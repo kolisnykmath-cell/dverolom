@@ -711,7 +711,7 @@ html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
 <link rel="icon" href="art/c/hen.webp" type="image/webp">
 <script src="web/peerjs.min.js"></script>
 <script src="web/claude-shim.js?v=ad80bc85bd"></script>
-<script type="module" src="web/account.js?v=33ccf61b16"></script>
+<script type="module" src="web/account.js?v=137104b7c4"></script>
 </head>
 <body>
 <header class="top">
@@ -1335,6 +1335,8 @@ async function enterTable(code,asHost,restore){
   if(!room)return toast('Гра з друзями тут недоступна');
   code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4)return toast('Код столу має 4 літери');
   /* на сайті за стіл з друзями сідають лише після входу (web/account.js); у Claude цієї перевірки немає */
+  /* web/account.js вантажиться модулем і може не встигнути до першого входу за стіл (посилання ?t=, повернення в гру) */
+  if(!window.dvGate&&document.querySelector('script[src*="web/account.js"]'))for(let i=0;i<80&&!window.dvGate&&!window.dvAccOff;i++)await new Promise(r=>setTimeout(r,100));
   if(window.dvGate){if(enterTable.busy)return;enterTable.busy=1;let okG=false;try{okG=await window.dvGate(code,asHost)}catch(e){}enterTable.busy=0;if(!okG||view==='game')return;
     if(/[?&]t=/.test(location.search))try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])t=[A-Za-z]{4}&?/,'$1').replace(/[?&]$/,''))}catch(e){}}
   prof.nm=clean($('#nm').value||prof.nm);if(!$('#nm').value.trim())return toast('Спершу введи ім’я персонажа');saveProf();

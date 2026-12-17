@@ -575,4 +575,5 @@ if (CFG) {
   else readyRes();
 } else {
   delete window.dvOver;
+  window.dvAccOff = true;
 }
