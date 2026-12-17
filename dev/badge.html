@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>badge test</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>:root{--gold:#ffcf5e;--red:#ef5a48}body{background:#16110e;color:#f5e9d4;font:16px/1.5 Rubik,system-ui,sans-serif;padding:20px}
+button{display:inline-flex;align-items:center;gap:8px;background:#5a3a1e;border:0;border-radius:10px;min-height:40px;padding:6px 14px;color:#fff8e6;font:700 14px Rubik,sans-serif;text-shadow:0 2px 0 #0008,0 0 3px #000c}
+.old #bAcc, .new #bAcc{}
+.old .lv{background:var(--gold);color:#2a1406;border-radius:999px;padding:1px 7px;font-weight:800;font-size:12px}
+.old .dot{background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;font-weight:800}
+.new .lv,.new .dot{display:inline-grid;place-items:center;box-sizing:border-box;min-width:22px;height:22px;padding:0 6px;border-radius:999px;font-weight:800;font-size:12px;line-height:1;text-shadow:none;font-variant-numeric:lining-nums tabular-nums}
+.new .lv{background:var(--gold);color:#2a1406}
+.new .dot{background:var(--red);color:#fff}
+.flv{display:inline-grid;place-items:center;box-sizing:border-box;line-height:1;text-shadow:none;font-variant-numeric:lining-nums tabular-nums;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:#2a1406;font-size:12px;font-weight:900;vertical-align:1px}
+.row{display:flex;gap:16px;margin:10px 0;align-items:center}
+</style></head><body>
+<p>Було:</p><div class="row"><div class="old"><button><span>Bohdan</span><span class="lv">1</span><span class="dot">2</span></button></div><div class="old"><button><span>Bohdan</span><span class="lv">12</span><span class="dot">2</span></button></div></div>
+<p>Стало:</p><div class="row"><div class="new"><button><span>Bohdan</span><span class="lv">1</span><span class="dot">2</span></button></div><div class="new"><button><span>Bohdan</span><span class="lv">12</span><span class="dot">2</span></button></div><div class="new"><button><span>Bohdan</span><span class="lv">7</span><span class="dot">2</span></button></div></div>
+<p>Лобі: <span style="font-weight:700">Bohdan <b class="flv">1</b></span> <span style="font-weight:700">Друг <b class="flv">12</b></span></p>
+</body></html>

@@ -184,8 +184,9 @@ css.textContent = `
 #bAcc img,#bAcc .ini{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}
 #bAcc .ini,.accf .ini{display:grid;place-items:center;background:var(--fire);color:#1b120c;font-weight:800;font-size:14px}
 #bAcc .g{width:18px;height:18px;flex:none}
-#bAcc .lv{background:var(--gold);color:#2a1406;border-radius:999px;padding:1px 7px;font-weight:800;font-size:12px}
-#bAcc .dot{background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;font-weight:800}
+#bAcc .lv,#bAcc .dot{display:inline-grid;place-items:center;box-sizing:border-box;min-width:22px;height:22px;padding:0 6px;border-radius:999px;font-weight:800;font-size:12px;line-height:1;text-shadow:none;font-variant-numeric:lining-nums tabular-nums}
+#bAcc .lv{background:var(--gold);color:#2a1406}
+#bAcc .dot{background:var(--red);color:#fff}
 body:has(#home[hidden]) #bAcc,body:has(#home[hidden]) #bTop{display:none}
 #accNote{margin:0;color:var(--gold);font-weight:600}
 #accNote[hidden]{display:none}
@@ -210,7 +211,7 @@ body:has(#home[hidden]) #bAcc,body:has(#home[hidden]) #bTop{display:none}
 #accv .who p{margin:2px 0 0;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #accv .x{min-width:44px;padding:0}
 .acclv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.acclv .big{grid-row:1/3;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 45%,#a8780f);color:#2a1406;font-weight:900;font-size:28px;box-shadow:0 0 0 3px #6b4a12,0 6px 14px #0008}
+.acclv .big{grid-row:1/3;display:grid;place-items:center;line-height:1;text-shadow:none;font-variant-numeric:lining-nums;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 45%,#a8780f);color:#2a1406;font-weight:900;font-size:28px;box-shadow:0 0 0 3px #6b4a12,0 6px 14px #0008}
 .acclv .t{font-weight:700;color:var(--ink)}
 .acclv .bar{height:14px;border-radius:999px;background:#0006;border:1px solid var(--line);overflow:hidden}
 .acclv .bar i{display:block;height:100%;background:linear-gradient(90deg,#e5731d,var(--gold));border-radius:999px}
