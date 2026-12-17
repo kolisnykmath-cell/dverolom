@@ -201,6 +201,8 @@ body:has(#home[hidden]) #bAcc,body:has(#home[hidden]) #bTop{display:none}
 .accm .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .accm .row>input{flex:1;min-width:160px}
 .accm .end{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.accm .end button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;height:auto;min-height:44px;padding:10px 18px;flex:0 0 auto}
+.accm button svg,.accm button img{width:20px;height:20px;flex:none}
 #accv .hd{display:flex;align-items:center;gap:14px}
 #accv .hd img,#accv .hd .ini{width:56px;height:56px;border-radius:50%;object-fit:cover}
 #accv .hd .ini{display:grid;place-items:center;background:var(--fire);color:#1b120c;font-weight:800;font-size:26px}
