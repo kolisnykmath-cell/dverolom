@@ -1689,9 +1689,11 @@ function fit(){const w=innerWidth,h=innerHeight,on=view==='game'&&w>=900&&w>=h*1
 function fitStage(){const st=$('#stage'),i=st&&st.querySelector('.sgi');if(!i)return;i.style.transform='';i.style.width='';i.style.flex='';
   if(!document.body.classList.contains('fit'))return;
   const cs=getComputedStyle(st),aw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  i.style.flex='none';let h=i.scrollHeight;if(/dbg=1/.test(location.search)){let d=$('#dbgx');if(!d){d=document.createElement('div');d.id='dbgx';d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:12px monospace;padding:4px';document.body.appendChild(d)}d.textContent=`pre ah=${ah} h=${h} oh=${i.offsetHeight} sh=${st.scrollHeight} ch=${st.clientHeight} t=${Date.now()%100000}`}if(h<=ah+1){i.style.flex='';return}
-  let k=Math.max(.5,ah/h);for(let n=0;n<3;n++){i.style.width=(aw/k)+'px';h=i.scrollHeight;const k2=Math.max(.5,Math.min(1,ah/h));if(Math.abs(k2-k)<.005){k=k2;break}k=k2}
-  i.style.width=(aw/k)+'px';i.style.transform=`scale(${k.toFixed(4)})`;if(/dbg=1/.test(location.search)){let d=$('#dbgx');if(!d){d=document.createElement('div');d.id='dbgx';d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:12px monospace;padding:4px';document.body.appendChild(d)}d.textContent=`ah=${ah} aw=${aw} h=${i.scrollHeight} k=${k} sh=${st.scrollHeight} ch=${st.clientHeight} st=${st.scrollTop}`}
+  i.style.flex='none';const h0=i.scrollHeight;if(h0<=ah+1){i.style.flex='';return}
+  /* найбільший масштаб, за якого вміст уміщується: ширший вміст стає нижчим, тож шукаємо поділом навпіл */
+  let lo=Math.max(.5,ah/h0),hi=1;const fits=k=>{i.style.width=(aw/k)+'px';return i.scrollHeight*k<=ah+1};
+  for(let n=0;n<7;n++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
+  i.style.width=(aw/lo)+'px';i.style.transform=`scale(${lo.toFixed(4)})`;
   st.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',fitStage,{once:true})})}
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function toggleFs(){const no=()=>toast('Тут браузер не дозволив повний екран. Натисни F11 або відкрий сторінку в окремій вкладці.');
