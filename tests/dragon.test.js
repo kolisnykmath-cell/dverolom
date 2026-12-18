@@ -128,7 +128,8 @@ const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }
   const av = (hr, race, cls) => E(`(()=>{const s=JSON.parse(JSON.stringify(S.g.seats[0]));s.lk={hr:${hr}};s._r=${race?`'${race}'`:'undefined'};s.eq=[];s.cc=0;s._c=${cls?`'${cls}'`:'undefined'};return avatar(s,{})})()`);
   ok(/art\/v3\/drake\.webp/.test(av(4,'drake')), 'Драконороджений Рудий uses the drake picture');
   ok(/big_drake\.webp/.test(av(6,'drake')), 'Драконороджений Здоровило uses his drake picture');
-  ok(/blonde_human\.webp/.test(av(5,'drake')) && !/art\/v3\/drake\.webp/.test(av(5,'drake')), 'Білявка without drake pictures stays herself');
+  ok(/blonde_drake\.webp/.test(av(5,'drake')), 'Драконороджена Білявка uses her drake picture');
+  ok(/slim_drake\.webp/.test(av(7,'drake')), 'Драконороджений Хитрун uses his drake picture');
   ok(/cl_slayer_f\.webp/.test(av(4,null,'slayer')) && av(6,'cat','slayer') !== av(6,'cat'), 'Драконоборець shows on the hero');
   // Centre card opens
   E(`T_reset();S.g.st='door';S.g.door=T_('d_burn');render()`); await wait(50);
