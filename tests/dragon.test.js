@@ -121,8 +121,15 @@ const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }
   const fi = [...w.document.querySelectorAll('#hand .card.full img.fi')].map(i => i.getAttribute('src'));
   ok(fi.includes('art/c/d_scale.webp') && fi.some(x=>x.startsWith('art/c/d_smoke.webp')) && !w.document.querySelector('#hand .phs'), 'dragon cards show their full art, no placeholder: ' + fi.join(','));
   ok(E('EFF.filter(c=>c.set==="dragon").every(c=>!c.ph&&c.full.startsWith("art/c/"+c.k+".webp"))'), 'every dragon card has its own picture');
+  E(`S.g.seats[0].lk={hr:4};S.g.seats[0].eq=[];S.g.seats[0].rc=0;S.g.seats[0].cc=0`);
   const av0 = E('avatar(S.g.seats[0],{})'); E(`S.g.seats[0].eq.push(T_('d_scale'),T_('d_horns'),T_('d_harp'))`);
-  ok(E('avatar(S.g.seats[0],{})') === av0, 'dragon items do not change the hero picture');
+  const av1 = E('avatar(S.g.seats[0],{})');
+  ok(av1 !== av0 && /it_44\.webp/.test(av1) && /it_45\.webp/.test(av1) && /h_50\.webp/.test(av1), 'dragon items show on Рудий (helmet, armour, harpoon)');
+  const av = (hr, race, cls) => E(`(()=>{const s=JSON.parse(JSON.stringify(S.g.seats[0]));s.lk={hr:${hr}};s._r=${race?`'${race}'`:'undefined'};s.eq=[];s.cc=0;s._c=${cls?`'${cls}'`:'undefined'};return avatar(s,{})})()`);
+  ok(/art\/v3\/drake\.webp/.test(av(4,'drake')), 'Драконороджений Рудий uses the drake picture');
+  ok(/big_drake\.webp/.test(av(6,'drake')), 'Драконороджений Здоровило uses his drake picture');
+  ok(/blonde_human\.webp/.test(av(5,'drake')) && !/art\/v3\/drake\.webp/.test(av(5,'drake')), 'Білявка without drake pictures stays herself');
+  ok(/cl_slayer_f\.webp/.test(av(4,null,'slayer')) && av(6,'cat','slayer') !== av(6,'cat'), 'Драконоборець shows on the hero');
   // Centre card opens
   E(`T_reset();S.g.st='door';S.g.door=T_('d_burn');render()`); await wait(50);
   const cc = $('#stage .center [data-view]');
