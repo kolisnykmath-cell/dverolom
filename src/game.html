@@ -300,6 +300,10 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .galf{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
 .galr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.galr>span{min-width:62px;color:var(--dim);font-size:14px}
 .galr .edf{margin:0}
+.fitw{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:18px;align-items:start}
+.fitbox{position:sticky;top:10px;background:var(--parch);border-radius:14px;padding:8px}
+.fitbox svg.av{display:block;width:100%;height:auto}
+@media(max-width:720px){.fitw{grid-template-columns:1fr}.fitbox{position:static;width:min(300px,80vw);margin:0 auto}}
 .sets{margin:12px 0;text-align:left}.setsh{margin:0 0 6px;font-weight:700}
 .setl{display:flex;flex-wrap:wrap;gap:8px}
 .setb{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;min-width:200px}
@@ -744,6 +748,7 @@ html.tav body:not(.fit) #stage .sgi>.acts{position:static;box-shadow:none}}
       </div>
       <div><div class="lbl">Герой</div><div class="hpick" id="swHr"></div></div>
       <p class="hint">Расу, клас і спорядження персонаж отримує вже в грі, з карт.</p>
+      <button data-x="fitroom">Примірочна</button>
     </section>
 
     <section class="panel">
@@ -1874,7 +1879,9 @@ function doX(x){const k=x.indexOf(':'),a=k<0?x:x.slice(0,k),v=k<0?'':x.slice(k+1
   if(a==='chat'){const c=$('#chat');c.hidden=!c.hidden;$('#bChat').setAttribute('aria-pressed',String(!c.hidden));if(!c.hidden){$('#log').hidden=true;$('#bLog').setAttribute('aria-pressed','false');chUn=0;renderChat();const l=$('#chl');l.scrollTop=l.scrollHeight;setTimeout(()=>$('#chi').focus(),30)}else renderChat();return}
   if(a==='ed'){if(view!=='ed')prevView=view;closeSheet();show('ed');return}
   if(a==='back'){closeSheet();show(prevView==='game'&&G?'game':'home');return}
-  if(a==='tab'){edTab=v==='rules'?'rules':'cards';renderEd();return}
+  if(a==='tab'){edTab=v==='rules'?'rules':v==='fit'?'fit':'cards';renderEd();return}
+  if(a==='fitroom'){if(view!=='ed')prevView=view;edTab='fit';closeSheet();show('ed');return}
+  if(a==='fit'){const j=v.indexOf(':'),k=j<0?v:v.slice(0,j),x=j<0?'':v.slice(j+1);if(k==='hr')FIT.hr=+x;else if(k==='rc'){FIT.rc=x;if(x!=='drake'&&FIT.h===47)FIT.h=0}else if(k==='c')FIT.c=x;else if(k==='clr')Object.assign(FIT,{c:'',h:0,b:0,f:0,w:0,o:0});else if(k==='dr')Object.assign(FIT,{c:'slayer',h:FIT.rc==='drake'?47:44,b:45,f:46,w:49,o:51});else if('hbfwo'.includes(k)&&k)FIT[k]=+x;store.set('dv_fit',FIT);renderEd();return}
   if(a==='flt'){edF=v;renderEd();return}
   if(a==='dk'){edD=v;renderEd();return}
   if(a==='set'){edS=v;renderEd();return}
@@ -1882,16 +1889,28 @@ function doX(x){const k=x.indexOf(':'),a=k<0?x:x.slice(0,k),v=k<0?'':x.slice(k+1
   if(a==='rreset')return saveRules(true)}
 const FLT=[['all','Усі'],['m','Монстри'],['mb','Підсилення'],['cu','Прокляття'],['race','Раси'],['cls','Класи'],['sp','Особливі'],['g','Речі'],['p','Зілля'],['lv','Рівні']];
 const DKF=[['all','Усі'],['door','Двері'],['tr','Скарби']];
+/* Примірочна: будь-який герой, раса, клас і речі, той самий малюнок, що й у грі */
+let FIT=Object.assign({hr:4,rc:'human',c:'',h:0,b:0,f:0,w:0,o:0},store.get('dv_fit')||{});
+const FITK=n=>n<=43?KITK[n-1]:['d_horns','d_scale','d_claws','d_maw','d_tooth','d_blade','d_harp','d_lid'][n-44];
+const fitN=n=>{const k=FITK(n),c=EFF.find(x=>x.k===k)||D.find(x=>x.k===k);return c?c.n:k};
+const fitR=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const FITS=[['h','Голова',[...fitR(1,8),44,47]],['b','Тіло',[...fitR(9,16),45]],['f','Ноги',[...fitR(17,20),46]],['w','У руці',[...fitR(21,37),48,49,50]],['o','Друга рука',[...fitR(38,43),51]]];
+function fitAv(){const F=FIT,hr=F.hr>=4&&F.hr<=7?F.hr:4,rc=RACE[F.rc]?F.rc:'human',pre=['','blonde_','big_','slim_'][hr-4],rr=V3RACE.has(rc);let vk=pre+(rr?rc:'human');if(rc==='drake'&&!V3R[vk])vk=pre+'human';
+  const kk=vk==='human'||!V3R[vk]?(rr&&rc!=='drake'&&V3R[rc]?rc:''):vk,c=KITCL.has(F.c)?F.c:'';
+  return avatarV3(null,{still:1},c,{},'ok',F.h||KIT[KITDEF[c]]||0,F.b||(c==='knight'?KIT.chain:0),F.f,F.w,TWOH(F.w)?0:F.o,kk)}
+function fitBody(){const F=FIT,sw=(k,arr,cur)=>`<div class="sw txt edf" role="group">${arr.map(([v,l])=>`<button aria-pressed="${cur===v}" data-x="fit:${k}:${v}">${esc(l)}</button>`).join('')}</div>`,row=(t,h)=>`<div class="galr"><span>${t}</span>${h}</div>`;
+  const RCS=['human','elf','gnome','cat','stone','drake'],CLL=['','knight','mage','archer','bard','alch','slayer'];
+  return`<div class="fitw"><div class="fitbox">${fitAv()}</div><div class="galf">${row('Герой',sw('hr',HERO.map(([n,i])=>[i,n]),F.hr))}${row('Раса',sw('rc',RCS.map(r=>[r,RACE[r].n]),F.rc))}${row('Клас',sw('c',CLL.map(c=>[c,c?CLS[c].n:'Без класу']),F.c))}${FITS.map(([k,t,a])=>row(t,sw(k,[[0,'нічого'],...a.filter(n=>n!==47||F.rc==='drake').map(n=>[n,fitN(n)])],F[k]))).join('')}<div class="row2"><button class="go" data-x="fit:dr">Усе драконяче</button><button data-x="fit:clr">Роздягнути</button></div><p class="hint">Тут видно, як речі сидять на героях. У грі персонаж отримує їх із карт. Паща на прокат буває лише в Драконородженого, а з дворучною зброєю друга рука порожня.</p></div></div>`}
 function renderEd(){if(view!=='ed')return;
   let body='';
-  if(edTab==='cards'){const ok=c=>(edD==='all'||(edD==='door')===isDoorC(c))&&(edF==='all'||edF===c.t)&&(edS==='all'||c.set===edS);
+  if(edTab==='fit')body=fitBody();else if(edTab==='cards'){const ok=c=>(edD==='all'||(edD==='door')===isDoorC(c))&&(edF==='all'||edF===c.t)&&(edS==='all'||c.set===edS);
     const L=EFF.map((c,x)=>[c,x]).filter(([c])=>ok(c));
     const sw=(k,arr,cur)=>`<div class="sw txt edf" role="group">${arr.map(([v,l])=>`<button aria-pressed="${cur===v}" data-x="${k}:${v}">${esc(l)}</button>`).join('')}</div>`;
     body=`<div class="galf"><div class="galr"><span>Колода</span>${sw('dk',DKF,edD)}</div><div class="galr"><span>Вид</span>${sw('flt',FLT,edF)}</div>${SETS.length>1?`<div class="galr"><span>Набір</span>${sw('set',[['all','Усі']].concat(SETS.map(z=>[z.id,z.n])),edS)}</div>`:''}</div>
     <p class="hint">${L.length?`Показано ${L.length} з ${EFF.length} карт. Натисни на картку, щоб роздивитися її ближче.`:'Таких карт немає. Зміни фільтри.'}</p>
     <div class="edg">${L.map(([c,x])=>`<div class="edc">${cardFace(c,`data-view="${(x+1)*10}" aria-label="Роздивитися: ${esc(c.n)}"`,'')}<span class="cpb">${cpOf(c)>1?`${cpOf(c)} копії · `:''}${esc(setN(c.set))}</span></div>`).join('')}</div>`}
   else{const R=RULES,dis=CAN_EDIT?'':'disabled';body=`<div class="rform">${RULEF.map(([k,l,a,b])=>`<label class="ef"><span>${l}</span><input type="number" data-r="${k}" min="${a}" max="${b}" value="${R[k]}" ${dis}></label>`).join('')}<p class="hint wide">${CAN_EDIT?(DB?'Правила спільні для всіх, хто відкриває цю сторінку. ':'Правила зберігаються в цьому браузері. '):'Змінювати правила може власник сторінки. '}Нові правила діють з наступної партії.</p>${CAN_EDIT?`<div class="row2 wide"><button class="go" data-x="rsave">Зберегти правила</button><button data-x="rreset">Повернути як було</button></div>`:''}</div>`}
-  $('#ed').innerHTML=`<div class="edh"><button data-x="back">← Назад</button><h2>Карти гри</h2></div><div class="sw txt edt" role="tablist"><button role="tab" aria-pressed="${edTab==='cards'}" data-x="tab:cards">Карти</button><button role="tab" aria-pressed="${edTab==='rules'}" data-x="tab:rules">Правила гри</button></div>${body}`}
+  $('#ed').innerHTML=`<div class="edh"><button data-x="back">← Назад</button><h2>${edTab==='fit'?'Примірочна':'Карти гри'}</h2></div><div class="sw txt edt" role="tablist"><button role="tab" aria-pressed="${edTab==='cards'}" data-x="tab:cards">Карти</button><button role="tab" aria-pressed="${edTab==='rules'}" data-x="tab:rules">Правила гри</button><button role="tab" aria-pressed="${edTab==='fit'}" data-x="tab:fit">Примірочна</button></div>${body}`}
 async function saveRules(reset){if(!CAN_EDIT)return;const o={};if(!reset)document.querySelectorAll('[data-r]').forEach(i=>o[i.dataset.r]=i.value);const R=cleanRules(reset?DEF_RULES:o);
   try{if(DB)await DB.doc('settings/rules').set(R);else store.set('dv_rules',R);RULES=R;toast(reset?'Правила повернуто як було':'Правила збережено');renderEd()}catch(e){toast('Не вдалося зберегти правила')}}
 function refresh(){if(view==='ed')renderEd();else if(view==='game')render();else renderHome()}

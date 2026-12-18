@@ -136,6 +136,21 @@ const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }
   const cc = $('#stage .center [data-view]');
   ok(!!cc, 'opened door card in the centre is clickable'); if (cc) { click(cc); await wait(50); }
   ok(!!$('#sheet') && !$('#sheet').hidden && /Підпалена/.test($('#sheet').textContent), 'clicking it opens the big card');
+  // Fitting room: every hero as Драконороджений with the dragon gear and Драконоборець
+  E(`show('home')`); await wait(30);
+  const fb = $('[data-x="fitroom"]'); ok(!!fb, 'home screen has a «Примірочна» button'); click(fb); await wait(30);
+  ok(!$('#ed').hidden && /Примірочна/.test($('#ed h2').textContent), 'fitting room opens');
+  const pick = x => { const b = $(`#ed [data-x="${x}"]`); ok(!!b, 'fitting room has ' + x); if (b) click(b); };
+  pick('fit:rc:drake'); pick('fit:dr');
+  for (const [hr, key] of [[4, 'drake'], [5, 'blonde_drake'], [6, 'big_drake'], [7, 'slim_drake']]) {
+    pick('fit:hr:' + hr); const sv = $('#ed .fitbox svg.av'), h = sv ? sv.outerHTML : '';
+    const vb = id => { const L = E(`V3R['${key}'].L['${id}']`); return L ? h.includes(`viewBox="${L[4]} ${L[5]} ${L[6]} ${L[7]}"`) : false; };
+    ok(h.includes(`art/v3/${key}.webp`) && ['it_47', 'it_45', 'it_46', 'cl_slayer_f'].every(vb) && /h_49\.webp/.test(h) && /h_51\.webp/.test(h), 'fitting room: hero ' + hr + ' drake wears maw, scale, claws, slayer, blade and lid');
+  }
+  pick('fit:rc:human'); pick('fit:hr:4'); pick('fit:h:44'); pick('fit:w:50');
+  { const h = $('#ed .fitbox svg.av').outerHTML; ok(/art\/v3\/it_44\.webp/.test(h) && /h_50\.webp/.test(h) && !/h_51\.webp/.test(h), 'red human: horned helmet, two-handed harpoon hides the off-hand'); }
+  ok(!$('#ed [data-x="fit:h:47"]'), 'maw is offered only to Драконороджений');
+  pick('fit:clr'); click($('#ed [data-x="back"]')); await wait(30);
   // bots play a game with the dragon deck for a while
   E(`for(const s of S.g.seats){s.bot=1}T_reset();S.g.cur=0;S.g.st='start';pub()`);
   const lg0 = E('S.g.ev.i'), t0 = E('S.g.rv'); await wait(+process.env.SOAK || 15000);

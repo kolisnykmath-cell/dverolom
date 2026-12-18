@@ -29,16 +29,16 @@ main{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:16px;padding
 <header><h1 id="ttl">Примірка V3 · Рудий</h1><span class="tabs"><button id="t1" class="on">Одягнути</button> <button id="t2">Усі поєднання</button></span></header>
 <main id="one"><div class="stage"><canvas id="cv" width="1084" height="1660"></canvas></div>
 <div class="panel"><div class="bar"><button id="rnd">Випадково</button><button id="clr">Роздягнути</button></div><div id="slots"></div>
-<p class="note">Шари вирізані автоматично з картинок ChatGPT: для кожного героя й раси основа + 25 варіантів, предмети в руку спільні для всіх рас.</p></div></main>
+<p class="note">Шари вирізані автоматично з картинок ChatGPT: для кожного героя й раси основа та всі речі, предмети в руку спільні для всіх рас. Паща на прокат є лише в Драконородженого.</p></div></main>
 <section id="grid"><div class="ctl">Рядки: <select id="ga"></select> Стовпці: <select id="gb"></select> Герой: <select id="gh"></select> Раса: <select id="gr"></select> <span id="gn"></span></div><div class="g" id="gg"></div></section>
 <script>
-const PADX=30,PADY=130,CW=1084,CH=1660,TWO=new Set([32,33,34,35,36,37]);
+const PADX=30,PADY=130,CW=1084,CH=1660,TWO=new Set([32,33,34,35,36,37,50]);
 let M,IMG={},MS={},RACE='human',HERO='red';
 const HEROS={red:'Рудий',blonde:'Білявка',big:'Здоровило',slim:'Хитрун'};const DIR=rc=>HERO==='red'?(rc==='human'?'':rc+'/'):HERO+'/'+rc+'/';
-const RACES={human:'Людина',elf:'Ельф',gnome:'Гном',cat:'Котолюд',stone:'Кам’яний'};
+const RACES={human:'Людина',elf:'Ельф',gnome:'Гном',cat:'Котолюд',stone:'Кам’яний',drake:'Драконороджений'};
 const S={head:null,body:null,legs:null,cls:null,hand:null,off:null};
-const CLS={knight:'Лицар',mage:'Маг',archer:'Лучник',bard:'Бард',alch:'Алхімік'};
-const SLOTS=[['head','Голова',range(1,8)],['body','Тіло',range(9,16)],['legs','Ноги',range(17,20)],['cls','Клас',Object.keys(CLS)],['hand','У руці',range(21,37)],['off','Друга рука',range(38,43)]];
+const CLS={knight:'Лицар',mage:'Маг',archer:'Лучник',bard:'Бард',alch:'Алхімік',slayer:'Драконоборець'};
+const SLOTS=[['head','Голова',[...range(1,8),'44','47']],['body','Тіло',[...range(9,16),'45']],['legs','Ноги',[...range(17,20),'46']],['cls','Клас',Object.keys(CLS)],['hand','У руці',[...range(21,37),'48','49','50']],['off','Друга рука',[...range(38,43),'51']]];
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i<10?'0'+i:''+i);return r}
 const nm=(s,v)=>s==='cls'?CLS[v]:M.names[v][1];
 function ld(n,rc){const p=(n.startsWith('h_')?'':DIR(rc))+'l/'+n+'.webp';return IMG[p]||(IMG[p]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=p}))}
@@ -46,10 +46,10 @@ function lm(rc){const k=DIR(rc);return MS[k]||(MS[k]=fetch(k+'manifest.json').th
 async function draw(cv,st,sc){const tok=(cv._t=(cv._t||0)+1);const rc=st.race||RACE,M=await lm(rc);if(tok!==cv._t)return;sc=sc||M.ws||0.8;
  const ops=[];const put=n=>{if(M.layers[n])ops.push(['p',n])};const item=(n,ax,ay,ang)=>ops.push(['i',n,ax,ay,ang]);
  if(st.cls)put('cl_'+st.cls+'_b');
- put('base_core');put(st.legs?'it_'+st.legs:'base_legs');put(st.body?'it_'+st.body:'base_body');put(st.head?'it_'+st.head:'base_head');
+ put('base_core');const it=(v,b)=>v&&M.layers['it_'+v]?'it_'+v:b;put(it(st.legs,'base_legs'));put(it(st.body,'base_body'));put(it(st.head,'base_head'));
  if(st.cls)put('cl_'+st.cls+'_f');
  if(st.hand){const h=+st.hand;item(h,M.fistR[0],M.fistR[1],TWO.has(h)?12:8);put('fist')}
- if(st.off){const o=+st.off,[hx,hy]=M.handL;o<=40?item(o,hx+30,hy+70,0):o==41?item(o,hx,hy+20,0):item(o,hx+10,hy+30,0)}
+ if(st.off){const o=+st.off,[hx,hy]=M.handL;o<=40||o==51?item(o,hx+30,hy+70,0):o==41?item(o,hx,hy+20,0):item(o,hx+10,hy+30,0)}
  const imgs=await Promise.all(ops.map(o=>ld(o[0]=='p'?o[1]:'h_'+o[1],rc)));if(tok!==cv._t)return;
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const k=cv.width/CW;c.save();c.scale(k,k);c.translate(PADX,PADY);
  ops.forEach((o,j)=>{const i=imgs[j];if(!i)return;if(o[0]=='p'){const L=M.layers[o[1]];c.drawImage(i,L[0],L[1],L[2],L[3])}
@@ -57,7 +57,7 @@ async function draw(cv,st,sc){const tok=(cv._t=(cv._t||0)+1);const rc=st.race||R
  c.restore()}
 function ui(){const box=document.getElementById('slots');box.innerHTML='';document.getElementById('ttl').textContent='Примірка V3 · '+HEROS[HERO];{const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>Герой</h3>';const ch=document.createElement('div');ch.className='chips';for(const k in HEROS){const b=document.createElement('button');b.textContent=HEROS[k];if(HERO===k)b.className='on';b.onclick=()=>{HERO=k;ui();draw(cv,S);if(document.getElementById('gg').children.length)grid()};ch.appendChild(b)}d.appendChild(ch);box.appendChild(d)}{const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>Раса</h3>';const ch=document.createElement('div');ch.className='chips';for(const k in RACES){const b=document.createElement('button');b.textContent=RACES[k];if(RACE===k)b.className='on';b.onclick=()=>{RACE=k;ui();draw(cv,S);if(document.getElementById('gg').children.length)grid()};ch.appendChild(b)}d.appendChild(ch);box.appendChild(d)}
  for(const [s,t,vals] of SLOTS){const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>'+t+'</h3>';const ch=document.createElement('div');ch.className='chips';
-  for(const v of [null,...vals]){const b=document.createElement('button');b.textContent=v===null?'нічого':(s==='cls'?'':v+' ')+nm(s,v);if(S[s]===v)b.className='on';b.onclick=()=>{S[s]=v;ui();draw(cv,S)};ch.appendChild(b)}
+  for(const v of [null,...vals]){if(v==='47'&&RACE!=='drake')continue;const b=document.createElement('button');b.textContent=v===null?'нічого':(s==='cls'?'':v+' ')+nm(s,v);if(S[s]===v)b.className='on';b.onclick=()=>{S[s]=v;ui();draw(cv,S)};ch.appendChild(b)}
   d.appendChild(ch);box.appendChild(d)}}
 const cv=document.getElementById('cv');
 document.getElementById('rnd').onclick=()=>{for(const [s,,v] of SLOTS)S[s]=Math.random()<.15?null:v[Math.floor(Math.random()*v.length)];ui();draw(cv,S)};
