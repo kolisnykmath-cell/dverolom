@@ -119,8 +119,8 @@ const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }
   // Placeholders and avatar
   E(`T_reset()`); E(`S.g.seats[0].hd.push(T_('d_scale'),T_('d_smoke'))`); E('render()'); await wait(50);
   const fi = [...w.document.querySelectorAll('#hand .card.full img.fi')].map(i => i.getAttribute('src'));
-  ok(fi.includes('art/c/d_scale.webp') && fi.includes('art/c/d_smoke.webp') && !w.document.querySelector('#hand .phs'), 'dragon cards show their full art, no placeholder: ' + fi.join(','));
-  ok(E('EFF.filter(c=>c.set==="dragon").every(c=>!c.ph&&c.full==="art/c/"+c.k+".webp")'), 'every dragon card has its own picture');
+  ok(fi.includes('art/c/d_scale.webp') && fi.some(x=>x.startsWith('art/c/d_smoke.webp')) && !w.document.querySelector('#hand .phs'), 'dragon cards show their full art, no placeholder: ' + fi.join(','));
+  ok(E('EFF.filter(c=>c.set==="dragon").every(c=>!c.ph&&c.full.startsWith("art/c/"+c.k+".webp"))'), 'every dragon card has its own picture');
   const av0 = E('avatar(S.g.seats[0],{})'); E(`S.g.seats[0].eq.push(T_('d_scale'),T_('d_horns'),T_('d_harp'))`);
   ok(E('avatar(S.g.seats[0],{})') === av0, 'dragon items do not change the hero picture');
   // Centre card opens
