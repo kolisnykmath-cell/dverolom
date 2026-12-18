@@ -37,17 +37,23 @@ const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }
   // Too many cards at the end of the turn: pop-up for the player
   E(`(()=>{const g=S.g;g.cur=0;g.cb=null;g.st='end';g.last={r:'loot'};const s=g.seats[0];s.hd=[];for(const id of S.td.splice(0,8))s.hd.push(id);viewSeat=0;pub()})()`);
   await wait(150);
-  ok(!$('#hn').hidden, 'pop-up shows when the hand is over the limit');
+  ok($('#hn').hidden, 'no pop-up on its own when the hand is over the limit');
+  const endB = () => w.document.querySelector('[data-a=\'{"t":"end"}\']');
+  ok(!!endB() && endB().classList.contains('off'), 'end-turn button looks inactive');
+  click(endB()); await wait(50);
+  ok(!$('#hn').hidden, 'pop-up shows after pressing «Завершити хід» with too many cards');
+  ok(E('S.g.cur') === 0 && E('S.g.st') === 'end', 'turn did not end');
   ok(/Не можна завершити хід/.test($('#hnh').textContent) && /8 карт, а можна лише 5/.test($('#hnt').textContent) && /Позбудься 3/.test($('#hnt').textContent), 'pop-up says why: ' + $('#hnt').textContent);
-  ok(!!w.document.querySelector('[data-a=\'{"t":"end"}\'][disabled]'), 'end-turn button still waits (logic unchanged)');
-  ok(/забагато карт/.test(E('A(0,{t:"end"})') || ''), 'engine still refuses to end the turn');
+    ok(/забагато карт/.test(E('A(0,{t:"end"})') || ''), 'engine still refuses to end the turn');
   click($('#hnx')); ok($('#hn').hidden, '«Зрозуміло» closes the pop-up');
   E(`pub()`); await wait(100); ok($('#hn').hidden, 'pop-up stays closed while nothing changes');
   E(`(()=>{const s=S.g.seats[0];const x=s.hd.pop();discard(x);pub()})()`); await wait(100);
-  ok(!$('#hn').hidden && /Позбудься 2/.test($('#hnt').textContent), 'pop-up comes back with the new count after a discard: ' + $('#hnt').textContent);
+  ok($('#hn').hidden, 'pop-up does not come back by itself after a discard');
+  click(endB()); await wait(50);
+  ok(!$('#hn').hidden && /Позбудься 2/.test($('#hnt').textContent), 'pressing again shows the new count: ' + $('#hnt').textContent);
   E(`(()=>{const s=S.g.seats[0];while(s.hd.length>5)discard(s.hd.pop());pub()})()`); await wait(100);
   ok($('#hn').hidden, 'pop-up hides once the hand fits');
-  ok(!w.document.querySelector('[data-a=\'{"t":"end"}\'][disabled]') && !!w.document.querySelector('[data-a=\'{"t":"end"}\']'), 'end-turn button is enabled');
+  ok(!!endB() && !endB().classList.contains('off'), 'end-turn button is active');
   // Other players see why the turn waits
   E(`(()=>{const s=S.g.seats[0];for(const id of S.td.splice(0,3))s.hd.push(id);viewSeat=1;pub()})()`); await wait(100);
   const ctr = (w.document.querySelector('.center') || {}).textContent || '';

@@ -25,6 +25,8 @@ button.go{background:linear-gradient(#ffb560,#e5731d);color:#2a1406;border-color
 button.go:active{transform:translateY(2px);box-shadow:0 2px 0 #8f420f}
 button.bad{background:linear-gradient(#f0705f,#b8382b);color:#fff;border-color:#ff9d90;box-shadow:0 4px 0 #6d1c14}
 button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+button.off{opacity:.45;box-shadow:none;transform:none}
+html.tav #stage .acts button.off{filter:grayscale(.75) brightness(.8);opacity:.75}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#100b08;color:var(--ink);width:100%}
 .top{display:flex;align-items:center;gap:12px;padding:8px max(3vw,14px);border-bottom:1px solid var(--line);background:#110c09e6;position:sticky;top:0;z-index:30;flex-wrap:wrap;backdrop-filter:blur(6px)}
@@ -1429,9 +1431,10 @@ if(!store.get('dv_v3')){if(prof.lk&&!prof.lk.hr){prof.lk.hr=4;if(store.get('dv_m
 const clean=n=>(String(n||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16))||'Гравець';
 const ci=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(+v||0)));
 const cleanLk=l=>({s:ci(l&&l.s,0,4),h:ci(l&&l.h,0,6),hs:ci(l&&l.hs,0,2),hr:hrOf({lk:l})});
-function overNote(g){const e=$('#hn');let key='',txt='';
+function overNote(g,show){const e=$('#hn');let key='',txt='';
   if(g&&g.ph==='play'&&me>=0&&g.cur===me&&g.st==='end'){const s=g.seats[me],lim=handLimit(s),n=s.hd.length;if(n>lim){key=`${g.tn||0}:${n}`;txt=`У руці ${n} карт, а можна лише ${lim}. Позбудься ${n-lim}: натисни на карту в руці й обери «Продати», «Вдягнути» чи «Скинути». Тоді хід можна завершити.`}}
-  if(!key){e.hidden=true;overNote.k='';return}if(key!==overNote.k){overNote.k=key;$('#hnt').textContent=txt;e.hidden=false;sfx('pop')}}
+  /* вікно лише після натискання «Завершити хід» із зайвими картами; при оновленні гри тільки ховаємо */
+  if(!key){e.hidden=true;return false}if(!show)return true;$('#hnt').textContent=txt;e.hidden=false;sfx('pop');return true}
 const OCD=15000,offAt={};
 setInterval(()=>{const e=document.querySelector('.ocd');if(!e)return;const w=me>=0&&offAt[me]?OCD-(Date.now()-offAt[me]):0;if(w<=0)render();else e.textContent=`Наступна пропозиція через ${Math.ceil(w/1000)} с`},1000);
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
@@ -1610,7 +1613,7 @@ function stageHTML(){const g=G,isH=LOCAL||(me>=0&&g.seats[me].u===g.host);
     else if(L&&L.r==='loot')res=`<p>Кімнату обшукано, нова карта в руці.</p>`;
     else if(L&&(L.r==='alarm'||L.r==='peace'))res=`<div data-view="${L.m}" role="button" tabindex="0" aria-label="Роздивитися карту" class="zv res">${monsterArt(c)}<span class="stamp">${L.r==='alarm'?'Тривога':'Мир'}</span></div><p>${L.r==='alarm'?'Бій скасовано: ніхто нічого не отримав і не втратив.':'Монстр пішов без бою. Скарб є, рівня немає.'}</p>`;
     const s=g.seats[g.cur],over=s.hd.length-handLimit(s);
-    return`${news}<div class="center">${res}${mine?`<p>${over>0?`У руці ${s.hd.length} карт, можна ${handLimit(s)}. Продай, вдягни, зіграй або скинь ${over} перед кінцем ходу.`:'Можеш вдягнути речі чи продати зайве, а потім завершити хід.'}</p>`:(over>0?`<p>${nm} не може завершити хід: у руці забагато карт (${s.hd.length} з ${handLimit(s)}). Чекаємо, поки позбудеться зайвих.</p>`:`<p>${nm} завершує хід.</p>`)}<div class="acts">${mine?`<button class="go" data-a='{"t":"end"}' ${over>0?'disabled':''}>Завершити хід</button>`:''}${skip}</div></div>`}
+    return`${news}<div class="center">${res}${mine?`<p>${over>0?`У руці ${s.hd.length} карт, можна ${handLimit(s)}. Продай, вдягни, зіграй або скинь ${over} перед кінцем ходу.`:'Можеш вдягнути речі чи продати зайве, а потім завершити хід.'}</p>`:(over>0?`<p>${nm} не може завершити хід: у руці забагато карт (${s.hd.length} з ${handLimit(s)}). Чекаємо, поки позбудеться зайвих.</p>`:`<p>${nm} завершує хід.</p>`)}<div class="acts">${mine?`<button class="go${over>0?' off':''}" data-a='{"t":"end"}' ${over>0?'aria-disabled="true"':''}>Завершити хід</button>`:''}${skip}</div></div>`}
   return news}
 function handHTML(){const g=G;if(g.ph==='lobby')return'';if(me<0)return'<p style="margin:0;color:var(--dim)">Ти дивишся гру. Сісти за стіл можна до старту наступної партії.</p>';
   const s=g.seats[me],lim=handLimit(s),n=s.hd.length,playable=id=>cardActs(id,'hand').some(x=>x[1].t!=='disc'&&x[1].t!=='sell'&&!x[2]);
@@ -1946,7 +1949,7 @@ document.addEventListener('click',e=>{
   if(!b){if(e.target.id==='sheet')closeSheet();return}
   const d=b.dataset;
   if(d.x){doX(d.x);return}
-  if(d.a){closeSheet();try{const a=JSON.parse(d.a);if(a.t==='offer'&&me>=0){const w=offAt[me]?OCD-(Date.now()-offAt[me]):0;if(w>0){toast(`Наступну пропозицію можна зробити через ${Math.ceil(w/1000)} с`);return}offAt[me]=Date.now();setTimeout(render,0)}send(a)}catch(x){}return}
+  if(d.a){closeSheet();try{const a=JSON.parse(d.a);if(a.t==='end'&&overNote(G,1))return;if(a.t==='offer'&&me>=0){const w=offAt[me]?OCD-(Date.now()-offAt[me]):0;if(w>0){toast(`Наступну пропозицію можна зробити через ${Math.ceil(w/1000)} с`);return}offAt[me]=Date.now();setTimeout(render,0)}send(a)}catch(x){}return}
   if(d.card){if(me>=0&&G&&G.ph==='play')openSheet(+d.card,'hand');return}
   if(d.eq){if(+d.eq)openSheet(+d.eq,'eq');return}
   if(d.view){if(+d.view)openSheet(+d.view,'view');return}
